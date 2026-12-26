@@ -757,10 +757,12 @@ function M.show(tab)
     -- Clamp scrollable list height dynamically to the current viewport so the
     -- header & Close button never clip off-screen at smaller windowed resolutions or high UI scale.
     if love and love.graphics and love.graphics.getHeight then
-        local scale = (SETTINGS and tonumber(SETTINGS.interface_scale)) or 1
+        local scale = (C and tonumber(C.runtime_UIscale)) or (SETTINGS and tonumber(SETTINGS.UIscale)) or 1
         if scale <= 0 then scale = 1 end
-        local avail_h = math.floor((love.graphics.getHeight() / scale) - 180)
-        local clamped_h = math.max(180, math.min(list_h, avail_h))
+        local chrome_h = math.floor(180 * scale)
+        local avail_h = math.floor(love.graphics.getHeight() - chrome_h)
+        local min_h = math.min(list_h, math.max(120, math.floor(140 * scale)))
+        local clamped_h = math.max(min_h, math.min(list_h, avail_h))
         c_list:set_scrolling(clamped_h)
     end
     c_panel:hide(false)

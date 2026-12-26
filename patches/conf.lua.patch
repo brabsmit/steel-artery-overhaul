@@ -1,11 +1,11 @@
 diff --git a/conf.lua b/conf.lua
-index 1b80945..8605435 100644
+index 1b80945..8c3864a 100644
 --- a/conf.lua
 +++ b/conf.lua
 @@ -1,8 +1,27 @@
  ﻿VERSION_TYPE = 'Release'
  VERSION_CODE = '1.0.6'
-+OVERHAUL_VERSION = '2.1.0'
++OVERHAUL_VERSION = '2.2.0'
  MIN_WINDOW_WIDTH = 1366
  MIN_WINDOW_HEIGHT = 768
  

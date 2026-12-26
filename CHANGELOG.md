@@ -2,6 +2,17 @@
 
 All notable changes for this community overhaul mod targeting **Steel Artery: Train City Builder v1.0.6**.
 
+## [2.2.0] — Handcrafted Steampunk Art Overhaul
+
+### Complete Visual Overhaul (All 25 Modded Buildings)
+- **100% Original Handcrafted Cutaway Pixel Art (`16 px/tile`):** Replaced all 25 programmatic placeholder building sprites with detailed, side-view cross-section steampunk pixel art tailored to match *Steel Artery*'s native dark-indigo steel, warm mahogany, brass, and glowing hearth/cyan palette:
+  - **Dreadnought Locomotive Stack:** 6-story **Dreadnought Sovereign Bridge (`cabin_t3`)** with glass observation nose, imperial golden eagle prow, war room, spiral stairs & armored cowcatcher; 8-wheel heavy **Dreadnought Chassis III (`chassis_t3`)**; twin-boiler **Engine III (`engine_t3`)**; and glowing cyan **Leviathan Electric Engine IV (`engine_t4`)**.
+  - **Grand Monuments & Civic Halls:** **Cathedral of the Iron Rail** (gothic stained-glass rose window & pipe organ), **Imperial Observatory** (domed brass telescope & star charts), **Grand Rail Amphitheater** (velvet curtain stage & balconies), **The Verdant Dome** (arched glass botanical conservatory), **Imperial Pleasure Palace**, **Grand Rail Bazaar**, **Hall of Law and Justice**, and **Imperial Tax Office** (vault door & ledger hall).
+  - **Endgame Industry & Starters:** **Imperial Dynamo Generator** (crackling cyan Tesla coils), **Automaton Foundry** (clockwork brass gantry), **Steaming Bathhouse**, **Steam Distillation Plant**, **Imperial Apothecary**, **Charcoal Kiln**, **Small Forge**, **Sand Filter**, **Grand Restaurant**, **General Store**, **Grand Sleeper Suite**, **Capsule Cabin**, and **Compact Warehouse**.
+- **UI Polish:** Fixed Train Directory viewport height clamping (`panel_directory.lua`) to use `C.runtime_UIscale` so tall tabs clamp accurately at every UI scale.
+
+---
+
 ## [2.1.0] — The Living Empire & Standalone Installer
 
 ### Gameplay & Endgame Depth

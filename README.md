@@ -2,7 +2,7 @@
   <img src="workshop/preview.jpg" alt="Steel Artery: Grand Rail-Empire Overhaul" width="840">
 </p>
 
-<h1 align="center">Steel Artery: Grand Rail-Empire Overhaul (v2.1.0)</h1>
+<h1 align="center">Steel Artery: Grand Rail-Empire Overhaul (v2.2.0)</h1>
 
 <p align="center">
   <strong>Open-source community overhaul &amp; modding foundation for <em>Steel Artery: Train City Builder</em> (v1.0.6, LÖVE 11.5)</strong>
@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-2.1.0-brightgreen.svg" alt="Version 2.1.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-2.2.0-brightgreen.svg" alt="Version 2.2.0"></a>
   <img src="https://img.shields.io/badge/Base%20Game-Steam%20v1.0.6-orange.svg" alt="Base Game v1.0.6">
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-Welcome-brightgreen.svg" alt="PRs Welcome"></a>
 </p>
@@ -29,7 +29,7 @@ This project is an **open-source, clean-room community overhaul** that fixes the
 
 Your original Steam installation is **never modified**, and overhaul saves live in a separate folder (`%APPDATA%\LOVE\Steel Artery Train City Builder`) so your vanilla saves stay completely safe.
 
-1. Download **`SteelArtery-Overhaul-Setup-v2.1.0.exe`** from **[GitHub Releases](https://github.com/brabsmit/steel-artery-overhaul/releases/latest)** and double-click it.
+1. Download **`SteelArtery-Overhaul-Setup-v2.2.0.exe`** from **[GitHub Releases](https://github.com/brabsmit/steel-artery-overhaul/releases/latest)** and double-click it.
 2. Confirm your auto-detected Steam folder and click **Install Overhaul**.
    - Automatically verifies your Steam v1.0.6 base `.exe` SHA-256 hash, applies and verifies all 268 overhaul files into `%LOCALAPPDATA%\Steel Artery - Overhaul`, bundles LÖVE 11.5, copies `sa_path_native.dll` from your Steam install for full-speed C++ pathfinding, and creates clean **Desktop & Start Menu shortcuts** (no `.bat` files or console windows).
 3. Click **Launch Overhaul** (or double-click the **Steel Artery - Overhaul** Desktop shortcut)!
@@ -38,19 +38,21 @@ To uninstall anytime, use **Windows Settings → Installed Apps** (or run the **
 
 ---
 
-## Screenshots (v2.1.0 In-Game)
+## Screenshots (v2.2.0 In-Game — New Handcrafted Pixel Art)
 
-| Grand Monuments & Leviathan Engine IV | Governance, Standing & Factions (`F2`) |
+| Dreadnought Bridge III, Chassis III & Leviathan Engine IV | Grand Monuments & Civic District |
 |---|---|
-| ![Grand Train](workshop/screenshots/01_grand_train.png) | ![Governance](workshop/screenshots/02_governance_directory.png) |
-| **Sovereign Wonder & Living Continental Crises** | **18 Handcrafted Rail Journey Events** |
-| ![Endgame Crises](workshop/screenshots/03_endgame_crises.png) | ![Journey Event](workshop/screenshots/04_journey_event.png) |
+| ![Dreadnought Prow](workshop/screenshots/05_dreadnought_prow.png) | ![Grand Train](workshop/screenshots/01_grand_train.png) |
+| **Governance, Standing & Factions (`F2`)** | **Sovereign Wonder & Living Continental Crises** |
+| ![Governance](workshop/screenshots/02_governance_directory.png) | ![Endgame Crises](workshop/screenshots/03_endgame_crises.png) |
+| **18 Handcrafted Rail Journey Events** | |
+| ![Journey Event](workshop/screenshots/04_journey_event.png) | |
 
 ---
 
 ## Major Overhaul Highlights
 
-- **25 New & Revived Buildings + 19 Unlocked Research Lines:** Compact Warehouse, Small Forge, Sand Filter, Charcoal Kiln, Capsule Cabin, Steaming Bathhouse, Grand Restaurant, General Store, Grand Sleeper Suite, Imperial Apothecary, Steam Distillation Plant, **The Verdant Dome**, **Imperial Tax Office**, **6 Grand Monuments** (Imperial Observatory, Cathedral of the Iron Rail, Grand Rail Amphitheater, Hall of Law and Justice, Grand Rail Bazaar, Imperial Pleasure Palace), **Dreadnought Tier III Trio** (Chassis III, Engine III, Bridge III), and the **Endgame Pinnacle** (Automaton Foundry, Imperial Dynamo Generator, Leviathan Electric Engine IV at 32,000 power).
+- **25 New & Revived Buildings with Handcrafted Cutaway Pixel Art + 19 Unlocked Research Lines:** Compact Warehouse, Small Forge, Sand Filter, Charcoal Kiln, Capsule Cabin, Steaming Bathhouse, Grand Restaurant, General Store, Grand Sleeper Suite, Imperial Apothecary, Steam Distillation Plant, **The Verdant Dome**, **Imperial Tax Office**, **6 Grand Monuments** (Imperial Observatory, Cathedral of the Iron Rail, Grand Rail Amphitheater, Hall of Law and Justice, Grand Rail Bazaar, Imperial Pleasure Palace), **Dreadnought Tier III Trio** (Chassis III, Engine III, Bridge III), and the **Endgame Pinnacle** (Automaton Foundry, Imperial Dynamo Generator, Leviathan Electric Engine IV at 32,000 power) — all featuring 100% original dark-indigo cutaway steampunk pixel art crafted to match the core game's exact visual style.
 - **The Grand Endgame (`Directory -> Endgame`):** Electrify your train, construct the 5-stage **Imperial Sovereign Wonder** (research-gated with clear prerequisite labels) to trigger **Golden Age Ascension**, climb infinite **Prestige Ranks**, and survive **Living Continental Crises** that actively erupt with 5-day deadlines, top-bar crimson alerts, empire-wide pressures, and **+25% Hero Bonuses**.
 - **Living World & 4-Season Climate:** Spring Thaw, High Summer, Autumn Harvest, and The Long Frost (mitigated by warming buildings & electrification), plus **Dynamic Supply/Demand City Markets** (piecewise curve pricing with zero exploit loops) and rotating 3-day **Continental Market Waves**.
 - **Songs of Syx-Inspired Governance & Factions:** Sign 1 of **4 Rail Baron Founding Charters** (Origins), balance **Multi-Species Civic Harmony** (Humans, Elves, Orcs), enact **Imperial Rail Edicts** & **4 timed Frostpunk-style Emergency Protocols**, manage **3 Political Factions**, climb **5 Imperial Standing Tiers** (*Outlaw → Grand Viceroy* with a 3rd Edict slot & daily stipend), spend reputation on **5 Imperial Favors**, collect daily Taxes & Depot Tribute, dispatch **Off-Map Expeditions**, and read your **Imperial Chronicle**.
