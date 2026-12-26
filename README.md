@@ -38,6 +38,16 @@ To uninstall anytime, use **Windows Settings → Installed Apps** (or run the **
 
 ---
 
+## Screenshots (v2.1.0 In-Game)
+
+| Grand Monuments & Leviathan Engine IV | Governance, Standing & Factions (`F2`) |
+|---|---|
+| ![Grand Train](workshop/screenshots/01_grand_train.png) | ![Governance](workshop/screenshots/02_governance_directory.png) |
+| **Sovereign Wonder & Living Continental Crises** | **18 Handcrafted Rail Journey Events** |
+| ![Endgame Crises](workshop/screenshots/03_endgame_crises.png) | ![Journey Event](workshop/screenshots/04_journey_event.png) |
+
+---
+
 ## Major Overhaul Highlights
 
 - **25 New & Revived Buildings + 19 Unlocked Research Lines:** Compact Warehouse, Small Forge, Sand Filter, Charcoal Kiln, Capsule Cabin, Steaming Bathhouse, Grand Restaurant, General Store, Grand Sleeper Suite, Imperial Apothecary, Steam Distillation Plant, **The Verdant Dome**, **Imperial Tax Office**, **6 Grand Monuments** (Imperial Observatory, Cathedral of the Iron Rail, Grand Rail Amphitheater, Hall of Law and Justice, Grand Rail Bazaar, Imperial Pleasure Palace), **Dreadnought Tier III Trio** (Chassis III, Engine III, Bridge III), and the **Endgame Pinnacle** (Automaton Foundry, Imperial Dynamo Generator, Leviathan Electric Engine IV at 32,000 power).
