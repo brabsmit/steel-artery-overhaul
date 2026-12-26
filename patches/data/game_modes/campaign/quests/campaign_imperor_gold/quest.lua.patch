@@ -1,0 +1,51 @@
+diff --git a/data/game_modes/campaign/quests/campaign_imperor_gold/quest.lua b/data/game_modes/campaign/quests/campaign_imperor_gold/quest.lua
+index ef4e485..abab77d 100644
+--- a/data/game_modes/campaign/quests/campaign_imperor_gold/quest.lua
++++ b/data/game_modes/campaign/quests/campaign_imperor_gold/quest.lua
+@@ -1,23 +1,23 @@
+-return {
+-    id = 'campaign_imperor_gold',
+-    order = 5,
+-    author = 'imperor',
+-    win_cond = {
+-        destination = 'closest_capital_chain',
+-    },
+-    reward = {
+-        reputation = {
+-            imperor = 500,
+-        },
+-    },
+-    decline_penalty = {
+-        game_over = true,
+-    },
+-    next_quest = {
+-        win = 'campaign_imperor_never_again',
+-    },
+-    description_placeholders = {
+-        name = 'target_city',
+-        name2 = 'next_target_city',
+-    },
+-}
++return {
++    id = 'campaign_imperor_gold',
++    order = 5,
++    author = 'imperor',
++    win_cond = {
++        destination = 'closest_capital_chain',
++    },
++    reward = {
++        reputation = {
++            imperor = 500,
++        },
++    },
++    decline_penalty = {
++        reputation = { imperor = -100 },
++    },
++    next_quest = {
++        win = 'campaign_imperor_never_again',
++    },
++    description_placeholders = {
++        name = 'target_city',
++        name2 = 'next_target_city',
++    },
++}

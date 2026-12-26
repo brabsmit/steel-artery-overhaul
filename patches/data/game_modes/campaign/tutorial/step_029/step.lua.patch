@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_029/step.lua b/data/game_modes/campaign/tutorial/step_029/step.lua
+index d5e3a4c..b9c5e6d 100644
+--- a/data/game_modes/campaign/tutorial/step_029/step.lua
++++ b/data/game_modes/campaign/tutorial/step_029/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_029',
+-    order = 30,
++    order = 29,
+     buildings_check = {
+         eatery = {state = {'builded'}, is_showed = true},
+     },

@@ -1,0 +1,46 @@
+diff --git a/agents/tasks/task_events.lua b/agents/tasks/task_events.lua
+index 2cb31b4..d3a1b41 100644
+--- a/agents/tasks/task_events.lua
++++ b/agents/tasks/task_events.lua
+@@ -1,6 +1,7 @@
+ local M = {}
+ 
+ local correct = require 'build.correct'
++local engine_fuel = require 'build.engine_fuel'
+ local prototype_storage = require 'build.prototype_storage'
+ local resource_flow = require 'build.resource_flow'
+ local status_runtime = require 'build.status_runtime'
+@@ -772,7 +773,7 @@ local function build_builded_task_sync_signature(b, context, cart_capacity, coun
+         add_signature_part(parts, context.buffer_costs[resource])
+         add_signature_part(parts, context.products[resource] and 1 or 0)
+         add_signature_part(parts, context.extraction_resources[resource] and 1 or 0)
+-        add_signature_part(parts, b.p.engine and b.p.engine.fuel and b.p.engine.fuel[resource])
++        add_signature_part(parts, engine_fuel.get_delivery_fuel(b)[resource])
+         append_task_ref_signature(parts, tasks, resource)
+     end
+ 
+@@ -1024,8 +1025,8 @@ function M.tasks_for_buildings(b, opts)
+                 take_away = true
+             end
+ 
+-            -- Топливо для двигателя
+-            if b.p.engine and b.p.engine.fuel and b.p.engine.fuel[resource] and storage_amount < max_storage_amount then
++            -- Топливо для двигателя (active fuel option, avoiding hoarding unused alternatives)
++            if engine_fuel.get_delivery_fuel(b)[resource] and storage_amount < max_storage_amount then
+                 hard_deliver = true
+             end
+ 
+@@ -1460,6 +1461,13 @@ function M.tasks_for_resources()
+ end
+ 
+ function M.tasks_for_dirt()
++    -- Skip the full-grid scan when no dirt/corpse was added since the
++    -- last pass; fall back to a full scan every 60 game-minutes so a
++    -- missed flag can never strand a cleanup task.
++    if not T.dirt_scan_needed and ((S.last_min or 0) % 60 ~= 0) then
++        return
++    end
++    T.dirt_scan_needed = nil
+     local cart_capacity = runtime_tuning.get_cart_capacity()
+     for _, cell in pairs(S.grid) do
+         if cell and cell.dirt then

@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_016/step.lua b/data/game_modes/campaign/tutorial/step_016/step.lua
+index cfe8569..a79cb0a 100644
+--- a/data/game_modes/campaign/tutorial/step_016/step.lua
++++ b/data/game_modes/campaign/tutorial/step_016/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_016',
+-    order = 17,
++    order = 16,
+     buildings_check = {
+         loaders_workshop = {state = {'builded'}, is_showed = true, tile = {{44, 53}}},
+     },

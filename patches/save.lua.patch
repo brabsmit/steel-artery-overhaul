@@ -1,0 +1,28 @@
+diff --git a/save.lua b/save.lua
+index 2e9fd28..6aabedb 100644
+--- a/save.lua
++++ b/save.lua
+@@ -250,12 +250,22 @@ function M.save(savename, is_autosave, autosave_day, filename)
+     return pending_filename
+ end
+ 
+-function M.complete_save()
++-- Draw-time half of a save: capture the just-rendered frame into the
++-- save thumbnail and flag the pending write. Serialization and the
++-- file write happen later, in M.complete_save(), on the update path
++-- so the draw pipeline is never held while the whole state is dumped.
++function M.capture_save_screenshot()
+     S.save.pending_screenshot = false
+ 
+     local screenshot_imagedata = create_screenshot()
+     S.save.screenshot = screenshot_imagedata:encode('png'):getString()
+     S.save.screenshot_format = 'png'
++    S.save.pending_write = true
++end
++
++function M.complete_save()
++    if not S.save.pending_write then return false end
++    S.save.pending_write = false
+ 
+     if not S.save.map_id or not map_storage.has_map_file(S.save.map_id) then
+         pending_filename = nil

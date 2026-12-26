@@ -1,0 +1,759 @@
+diff --git a/main.lua b/main.lua
+index 465fd29..cf1570a 100644
+--- a/main.lua
++++ b/main.lua
+@@ -1,330 +1,424 @@
+-APP_DEBUG = false
+-STEAM_DEBUG = false
+-TELEMETRY = false
+-PATHFINDING_BACKEND = 'native' -- 'lua' keeps the current backend; 'native' enables libs/native/sa_path_native.dll.
+-local profiler, lovebird, debug
+-if APP_DEBUG then profiler = require 'libs.sa_profiler'	 end
+-
+-SURVEY_URL = 'https://forms.gle/DCfJenvhaMD8YooL6'
+-BUG_URL = 'https://forms.gle/xK9LCGeGwDriC1TR6'
+-
+-local function telemetry_enabled()
+-    return TELEMETRY ~= false
+-end
+-
+-local function print_debug_controls()
+-    if not APP_DEBUG then
+-        return
+-    end
+-
+-    print('[debug controls]')
+-    print('Alt+F6+F7: переключить sandbox mode в кампании')
+-    print('F6: редактор building light pixels')
+-    print('  1/2/3: режим blocker/open/window')
+-    print('  ЛКМ/ПКМ: добавить/удалить pixels в текущем режиме')
+-    print('  MMB: переключить visual state здания, если states есть')
+-    print('  Ctrl+Mouse wheel или Numpad +/-: размер кисти 1x1..40x40')
+-    print('  dim blue/pink/green: исходные blockers/open/windows')
+-    print('  yellow/pink/cyan circles: добавленные pixels, red/orange circles: удаленные исходные pixels')
+-end
+-
+-print_debug_controls()
+-
+--- math.randomseed(os.time())
+-
+-love.graphics.setDefaultFilter("nearest", "nearest", 16)
+-
+-local steam_telemetry = require 'stats.steam_debug_telemetry'
+-steam_telemetry.reset()
+-steam_telemetry.log('boot', 'app boot', {
+-    app_debug = APP_DEBUG,
+-    steam_debug = STEAM_DEBUG,
+-})
+-
+-local Steam
+-local function log_steam_boot(message)
+-    if STEAM_DEBUG ~= true or not telemetry_enabled() then
+-        return
+-    end
+-    local line = '[steam_boot] ' .. tostring(message)
+-    print(line)
+-    if love and love.filesystem and love.filesystem.append then
+-        pcall(love.filesystem.append, 'steam_boot_debug.log', line .. '\n')
+-    end
+-    steam_telemetry.log('boot', message)
+-end
+-
+-if STEAM_DEBUG == true and telemetry_enabled() and love and love.filesystem and love.filesystem.write then
+-    pcall(love.filesystem.write, 'steam_boot_debug.log', '')
+-end
+-
+-local ok, steam_error = pcall(function()
+-	-- local windows = package.config:sub(1, 1) == '\\'
+-	-- local ext = windows and 'dll' or 'so'
+-	-- local function add_path(base)
+-	-- 	if base and #base > 0 then
+-	-- 		local path = base:gsub('/', package.config:sub(1, 1)) .. package.config:sub(1, 1) .. '?.' .. ext
+-	-- 		package.cpath = path .. ';' .. package.cpath
+-	-- 	end
+-	-- end
+-	-- if love.filesystem.getSourceBaseDirectory then
+-	-- 	add_path(love.filesystem.getSourceBaseDirectory())
+-	-- end
+-	-- add_path(love.filesystem.getSource())
+-	Steam = require 'luasteam'
+-	log_steam_boot('luasteam loaded; Init=' .. tostring(type(Steam.Init)) .. ' UserStats=' .. tostring(type(Steam.UserStats)))
+-	steam_telemetry.log('boot', 'luasteam loaded', {
+-        init_type = type(Steam.Init),
+-        user_stats_type = type(Steam.UserStats),
+-        friends_type = type(Steam.Friends),
+-        apps_type = type(Steam.Apps),
+-    })
+-	if type(Steam.Init) ~= 'function' then
+-		Steam = nil
+-		log_steam_boot('disabled: Steam.Init missing')
+-		return
+-	end
+-	local init_ok = Steam.Init()
+-	log_steam_boot('Steam.Init=' .. tostring(init_ok) .. ' UserStats=' .. tostring(type(Steam.UserStats)))
+-    local app_id
+-    if init_ok and type(Steam.Utils) == 'table' and type(Steam.Utils.GetAppID) == 'function' then
+-        local app_ok, result = pcall(Steam.Utils.GetAppID)
+-        if app_ok then
+-            app_id = result
+-        end
+-    end
+-	steam_telemetry.log('boot', 'Steam.Init result', {
+-        init_ok = init_ok,
+-        app_id = app_id,
+-        user_stats_type = type(Steam.UserStats),
+-        friends_type = type(Steam.Friends),
+-        apps_type = type(Steam.Apps),
+-    })
+-	if not init_ok then Steam = nil end
+-end)
+-if not ok then
+-	log_steam_boot('require/init failed: ' .. tostring(steam_error))
+-	Steam = nil
+-end
+-
+-local file = require 'libs.sa_file'
+-local loaded_settings = file.load('settings')
+-SETTINGS = loaded_settings or require 'data.settings'
+-local settings_language = require 'data.settings_language'
+-local save_settings_after_boot = settings_language.apply_steam_language(SETTINGS, Steam, loaded_settings)
+-if not SETTINGS.UIscale then	
+-	local w, h = love.window.getDesktopDimensions()
+-    if w < 1680 or h < 1050 then SETTINGS.UIscale = 1
+-    elseif w <= 1920 or h<=1080 then SETTINGS.UIscale = 1.5
+-    elseif w <= 2560 or h<=1440 then SETTINGS.UIscale = 2
+-	else SETTINGS.UIscale = 2.5
+-    end 
+-end
+-if save_settings_after_boot then
+-    file.save(SETTINGS, 'settings', nil, true)
+-end
+-
+--- Функция для смены графических настроек
+-local app_resize, game_events
+-local building_atlas = require 'render.building_atlas'
+-function UPDATE_GRAPHICS()
+-    local before_w, before_h, before_flags = love.window.getMode()
+-    building_atlas.reset()
+-    if SETTINGS.fullscreen then
+-        love.window.setMode(0, 0, {
+-            fullscreen = true,
+-            fullscreentype = 'desktop',
+-            vsync = SETTINGS.vert_sync and 1 or 0, 
+-			minwidth = MIN_WINDOW_WIDTH,
+-			minheight = MIN_WINDOW_HEIGHT,
+-        })
+-		local w, h = love.window.getMode()
+-		app_resize(w, h)
+-    else        
+-        love.window.setMode(SETTINGS.window_width, SETTINGS.window_height, {
+-            fullscreen = false,
+-            vsync = SETTINGS.vert_sync and 1 or 0,
+-            resizable = true,
+-			x = SETTINGS.window_x,
+-			y = SETTINGS.window_y,
+-			minwidth = MIN_WINDOW_WIDTH,
+-			minheight = MIN_WINDOW_HEIGHT,
+-        })
+-		app_resize(SETTINGS.window_width, SETTINGS.window_height)
+-    end
+-    if game_events then
+-        local after_w, after_h, after_flags = love.window.getMode()
+-        local render_target_changed = before_w ~= after_w
+-            or before_h ~= after_h
+-            or (before_flags and before_flags.fullscreen) ~= (after_flags and after_flags.fullscreen)
+-        if render_target_changed and game_events.event_render_target_changed then
+-            game_events.event_render_target_changed()
+-        elseif game_events.event_graphics_changed then
+-            game_events.event_graphics_changed()
+-        else
+-            game_events.event_fullscreen_changed()
+-        end
+-    end
+-    building_atlas.init()
+-end
+-
+-local prev_mouse_x, prev_mouse_y
+-UTF8 = require 'utf8'
+-C = require 'data.constant'
+-B = require 'libs.sa_batteries'
+-I = B.table_to_string
+-if APP_DEBUG then
+-	lovebird = require 'libs.lovebird'
+-	debug = require 'libs.sa_debug.engine'
+-end
+-local sa_ui_events = require 'libs.sa_UI.events'
+-MT = require 'libs.sa_UI.mouse_tip'
+-SA_UI = require 'libs.sa_UI.public'
+-NOTIFY = require 'libs.sa_UI.notify'
+-local render = require 'render.app'
+-R = require 'render.render_batteries'
+-L = require 'libs.sa_light.light'
+-GAME = require 'GAME'
+-game_events = require 'game_events'
+-local steam_rich_presence = require 'steam_rich_presence'
+-steam_rich_presence.init(Steam)
+-local steam_stats = require 'stats.steam_stats'
+-steam_stats.init(Steam)
+-local achievements = require 'stats.achievements'
+-achievements.init(Steam)
+-local pipeline = require 'render.pipeline'
+-
+-function love.mousemoved(x, y, dx, dy, istouch)	
+-	game_events.event_mousemoved(x, y, dx, dy, istouch)
+-	sa_ui_events.event_mousemoved(x, y, dx, dy, istouch)
+-end
+-
+-local function event_mousechanged(is_tile_changed)
+-	game_events.event_mousechanged(is_tile_changed)
+-	MT.event_mousechanged()
+-end
+-
+-local function trigger_event_mousechanged()    
+-    if prev_mouse_x and prev_mouse_y then
+-        if prev_mouse_x ~= WORLD_MOUSE_X or prev_mouse_y ~= WORLD_MOUSE_Y then
+-            local prev_tile_x, prev_tile_y = GRID.x_to_tile(prev_mouse_x), GRID.y_to_tile(prev_mouse_y)
+-            local is_tile_changed = false
+-            if prev_tile_x ~= TILE_MOUSE_X or prev_tile_y ~= TILE_MOUSE_Y then is_tile_changed = true end
+-            event_mousechanged(is_tile_changed)        
+-        end
+-    end
+-    prev_mouse_x, prev_mouse_y = WORLD_MOUSE_X, WORLD_MOUSE_Y    
+-end
+-
+-function love.mousepressed(x, y, button, istouch, presses)
+-	game_events.event_mousepressed(x, y, button, istouch, presses)
+-	sa_ui_events.event_mousepressed(x, y, button, istouch, presses)
+-
+-	if APP_DEBUG then
+-		debug.event_mousepressed(x, y, button, istouch, presses)
+-	end
+-end
+-
+-function love.mousereleased(x, y, button, istouch, presses)
+-	game_events.event_mousereleased(x, y, button, istouch, presses)
+-	sa_ui_events.event_mousereleased(x, y, button, istouch, presses)
+-end
+-
+-function love.wheelmoved(x, y)	
+-	game_events.event_wheelmoved(x, y)
+-	sa_ui_events.event_wheelmoved(x, y)	
+-end
+-
+-function love.keypressed(key, scancode, isrepeat)
+-	game_events.event_keypressed(key, scancode, isrepeat)
+-	sa_ui_events.event_keypressed(key, scancode, isrepeat)
+-
+-	if APP_DEBUG then	
+-		profiler.handle_input(key)
+-	end
+-end
+-
+-function love.keyreleased(key, scancode, isrepeat)
+-	game_events.event_keyreleased(key, scancode, isrepeat)	
+-	sa_ui_events.event_keyreleased(key, scancode, isrepeat)	
+-end
+-
+-function love.textinput(text)
+-	sa_ui_events.event_textinput(text)
+-end
+-
+-function love.update(dt)
+-	if Steam then Steam.RunCallbacks() end
+-    steam_stats.event_update(dt)
+-    achievements.event_update()
+-	
+-	if GAME.loading() then return end	
+-    steam_rich_presence.update(dt)
+-	
+-	TIME.init_frame_time(love.timer.getTime())	
+-	
+-	WINDOW_MOUSE_X, WINDOW_MOUSE_Y = love.mouse.getPosition()
+-	WORLD_MOUSE_X, WORLD_MOUSE_Y = CAMERA.screen_to_world(render.getX(WINDOW_MOUSE_X), render.getY(WINDOW_MOUSE_Y))
+-	TILE_MOUSE_X, TILE_MOUSE_Y = GRID.x_to_tile(WORLD_MOUSE_X), GRID.y_to_tile(WORLD_MOUSE_Y)  
+-
+-	render.event_update(dt) -- update viewport
+-
+-	MT.update()  
+-	
+-	TIME.reset_frame_time_budget(love.timer.getTime())
+-	game_events.event_update(dt)	
+-	sa_ui_events.event_update(dt)		
+-	trigger_event_mousechanged()
+-	
+-	if APP_DEBUG then
+-		lovebird.update()	
+-		profiler.update()		
+-	end	
+-	
+-	local x, y = love.window.getPosition()
+-	if (SETTINGS.window_x ~= x or SETTINGS.window_y ~= y) and not SETTINGS.fullscreen then		
+-		SETTINGS.window_x, SETTINGS.window_y = x, y
+-		file.save(SETTINGS, 'settings', nil, true)
+-	end
+-end
+-
+-function love.draw()	
+-	pipeline.event_draw()
+-	if SETTINGS.show_fps then
+-		local fps = love.timer.getFPS()		
+-		love.graphics.setColor(1, 1, 1)
+-		love.graphics.setFont(B.fonts['XS_bold'])
+-		love.graphics.print(fps, 2, 2)
+-	end
+-	if APP_DEBUG then		
+-		debug.event_draw()			
+-		profiler.draw()
+-	end	
+-end
+-
+-app_resize = function(w, h, is_save_wh)
+-	game_events.event_resize(w, h)	
+-	sa_ui_events.event_resize(w, h)	
+-	if is_save_wh then
+-		SETTINGS.window_width = w
+-		SETTINGS.window_height = h	
+-		file.save(SETTINGS, 'settings', nil, true)
+-	end
+-	render.event_resize(w, h)	
+-end
+-function love.resize(w, h)		
+-	app_resize(w, h, true)				
+-end
+-
+-function love.focus(status)    
+-    game_events.event_focus(status) 	
+-end
+-
+-function love.quit()
+-    achievements.shutdown()
+-    steam_stats.shutdown()
+-    steam_rich_presence.shutdown()
+-	if Steam then Steam.Shutdown() end
+-end
+-
+-UPDATE_GRAPHICS()
++do
++    local is_probe = false
++    if arg then
++        for i = 1, #arg do
++            if arg[i] == '--probe' then
++                is_probe = true
++                break
++            end
++        end
++    end
++
++    local function write_crash_log(trace)
++        pcall(function()
++            if love and love.filesystem and love.filesystem.write then
++                local stamp = os.date('%Y-%m-%d %H:%M:%S')
++                local header = string.format('Steel Artery Overhaul v%s (Base %s) — Crash Log [%s]\n',
++                    tostring(OVERHAUL_VERSION or '2.0.0'), tostring(VERSION_CODE or '1.0.6'), tostring(stamp))
++                love.filesystem.write('overhaul_crash.log', header .. tostring(trace) .. '\n')
++            end
++        end)
++    end
++
++    if is_probe then
++        pcall(function() io.stdout:setvbuf('no') end)
++        love.errorhandler = function(msg)
++            local trace = tostring(debug.traceback('ERROR: ' .. tostring(msg), 2))
++            write_crash_log(trace)
++            print('[probe] BOOT/RUNTIME CRASH:\n' .. trace)
++            pcall(function() io.stdout:flush() end)
++            return function() return 1 end
++        end
++    else
++        local default_handler = love.errorhandler
++        love.errorhandler = function(msg)
++            local trace = tostring(debug.traceback('ERROR: ' .. tostring(msg), 2))
++            write_crash_log(trace)
++            if type(default_handler) == 'function' then
++                return default_handler(msg)
++            end
++            return function() return 1 end
++        end
++    end
++end
++
++APP_DEBUG = false
++STEAM_DEBUG = false
++TELEMETRY = false
++PATHFINDING_BACKEND = 'native' -- 'lua' keeps the current backend; 'native' enables libs/native/sa_path_native.dll.
++local profiler, lovebird, debug
++if APP_DEBUG then profiler = require 'libs.sa_profiler'	 end
++
++SURVEY_URL = 'https://forms.gle/DCfJenvhaMD8YooL6'
++BUG_URL = 'https://forms.gle/xK9LCGeGwDriC1TR6'
++
++local function telemetry_enabled()
++    return TELEMETRY ~= false
++end
++
++local function print_debug_controls()
++    if not APP_DEBUG then
++        return
++    end
++
++    print('[debug controls]')
++    print('F6: редактор building light pixels')
++    print('  1/2/3: режим blocker/open/window')
++    print('  ЛКМ/ПКМ: добавить/удалить pixels в текущем режиме')
++    print('  MMB: переключить visual state здания, если states есть')
++    print('  Ctrl+Mouse wheel или Numpad +/-: размер кисти 1x1..40x40')
++    print('  dim blue/pink/green: исходные blockers/open/windows')
++    print('  yellow/pink/cyan circles: добавленные pixels, red/orange circles: удаленные исходные pixels')
++end
++
++print_debug_controls()
++
++-- math.randomseed(os.time())
++
++love.graphics.setDefaultFilter("nearest", "nearest", 16)
++
++local steam_telemetry = require 'stats.steam_debug_telemetry'
++steam_telemetry.reset()
++steam_telemetry.log('boot', 'app boot', {
++    app_debug = APP_DEBUG,
++    steam_debug = STEAM_DEBUG,
++})
++
++local Steam
++local function log_steam_boot(message)
++    if STEAM_DEBUG ~= true or not telemetry_enabled() then
++        return
++    end
++    local line = '[steam_boot] ' .. tostring(message)
++    print(line)
++    if love and love.filesystem and love.filesystem.append then
++        pcall(love.filesystem.append, 'steam_boot_debug.log', line .. '\n')
++    end
++    steam_telemetry.log('boot', message)
++end
++
++if STEAM_DEBUG == true and telemetry_enabled() and love and love.filesystem and love.filesystem.write then
++    pcall(love.filesystem.write, 'steam_boot_debug.log', '')
++end
++
++local ok, steam_error = pcall(function()
++	-- local windows = package.config:sub(1, 1) == '\\'
++	-- local ext = windows and 'dll' or 'so'
++	-- local function add_path(base)
++	-- 	if base and #base > 0 then
++	-- 		local path = base:gsub('/', package.config:sub(1, 1)) .. package.config:sub(1, 1) .. '?.' .. ext
++	-- 		package.cpath = path .. ';' .. package.cpath
++	-- 	end
++	-- end
++	-- if love.filesystem.getSourceBaseDirectory then
++	-- 	add_path(love.filesystem.getSourceBaseDirectory())
++	-- end
++	-- add_path(love.filesystem.getSource())
++	Steam = require 'luasteam'
++	log_steam_boot('luasteam loaded; Init=' .. tostring(type(Steam.Init)) .. ' UserStats=' .. tostring(type(Steam.UserStats)))
++	steam_telemetry.log('boot', 'luasteam loaded', {
++        init_type = type(Steam.Init),
++        user_stats_type = type(Steam.UserStats),
++        friends_type = type(Steam.Friends),
++        apps_type = type(Steam.Apps),
++    })
++	if type(Steam.Init) ~= 'function' then
++		Steam = nil
++		log_steam_boot('disabled: Steam.Init missing')
++		return
++	end
++	local init_ok = Steam.Init()
++	log_steam_boot('Steam.Init=' .. tostring(init_ok) .. ' UserStats=' .. tostring(type(Steam.UserStats)))
++    local app_id
++    if init_ok and type(Steam.Utils) == 'table' and type(Steam.Utils.GetAppID) == 'function' then
++        local app_ok, result = pcall(Steam.Utils.GetAppID)
++        if app_ok then
++            app_id = result
++        end
++    end
++	steam_telemetry.log('boot', 'Steam.Init result', {
++        init_ok = init_ok,
++        app_id = app_id,
++        user_stats_type = type(Steam.UserStats),
++        friends_type = type(Steam.Friends),
++        apps_type = type(Steam.Apps),
++    })
++	if not init_ok then Steam = nil end
++end)
++if not ok then
++	log_steam_boot('require/init failed: ' .. tostring(steam_error))
++	Steam = nil
++end
++
++local file = require 'libs.sa_file'
++local loaded_settings = file.load('settings')
++SETTINGS = loaded_settings or require 'data.settings'
++local settings_language = require 'data.settings_language'
++local save_settings_after_boot = settings_language.apply_steam_language(SETTINGS, Steam, loaded_settings)
++if not SETTINGS.UIscale then	
++	local w, h = love.window.getDesktopDimensions()
++    if w < 1680 or h < 1050 then SETTINGS.UIscale = 1
++    elseif w <= 1920 or h<=1080 then SETTINGS.UIscale = 1.5
++    elseif w <= 2560 or h<=1440 then SETTINGS.UIscale = 2
++	else SETTINGS.UIscale = 2.5
++    end 
++end
++if save_settings_after_boot then
++    file.save(SETTINGS, 'settings', nil, true)
++end
++
++-- Функция для смены графических настроек
++local app_resize, game_events
++local building_atlas = require 'render.building_atlas'
++function UPDATE_GRAPHICS()
++    local before_w, before_h, before_flags = love.window.getMode()
++    building_atlas.reset()
++    if SETTINGS.fullscreen then
++        love.window.setMode(0, 0, {
++            fullscreen = true,
++            fullscreentype = 'desktop',
++            vsync = SETTINGS.vert_sync and 1 or 0, 
++			minwidth = MIN_WINDOW_WIDTH,
++			minheight = MIN_WINDOW_HEIGHT,
++        })
++		local w, h = love.window.getMode()
++		app_resize(w, h)
++    else        
++        love.window.setMode(SETTINGS.window_width, SETTINGS.window_height, {
++            fullscreen = false,
++            vsync = SETTINGS.vert_sync and 1 or 0,
++            resizable = true,
++			x = SETTINGS.window_x,
++			y = SETTINGS.window_y,
++			minwidth = MIN_WINDOW_WIDTH,
++			minheight = MIN_WINDOW_HEIGHT,
++        })
++		app_resize(SETTINGS.window_width, SETTINGS.window_height)
++    end
++    if game_events then
++        local after_w, after_h, after_flags = love.window.getMode()
++        local render_target_changed = before_w ~= after_w
++            or before_h ~= after_h
++            or (before_flags and before_flags.fullscreen) ~= (after_flags and after_flags.fullscreen)
++        if render_target_changed and game_events.event_render_target_changed then
++            game_events.event_render_target_changed()
++        elseif game_events.event_graphics_changed then
++            game_events.event_graphics_changed()
++        else
++            game_events.event_fullscreen_changed()
++        end
++    end
++    building_atlas.init()
++end
++
++local prev_mouse_x, prev_mouse_y
++UTF8 = require 'utf8'
++C = require 'data.constant'
++B = require 'libs.sa_batteries'
++I = B.table_to_string
++if APP_DEBUG then
++	lovebird = require 'libs.lovebird'
++	debug = require 'libs.sa_debug.engine'
++end
++local sa_ui_events = require 'libs.sa_UI.events'
++MT = require 'libs.sa_UI.mouse_tip'
++SA_UI = require 'libs.sa_UI.public'
++NOTIFY = require 'libs.sa_UI.notify'
++local render = require 'render.app'
++R = require 'render.render_batteries'
++L = require 'libs.sa_light.light'
++GAME = require 'GAME'
++game_events = require 'game_events'
++local steam_rich_presence = require 'steam_rich_presence'
++steam_rich_presence.init(Steam)
++local steam_stats = require 'stats.steam_stats'
++steam_stats.init(Steam)
++local achievements = require 'stats.achievements'
++achievements.init(Steam)
++local pipeline = require 'render.pipeline'
++
++function love.mousemoved(x, y, dx, dy, istouch)	
++	game_events.event_mousemoved(x, y, dx, dy, istouch)
++	sa_ui_events.event_mousemoved(x, y, dx, dy, istouch)
++end
++
++local function event_mousechanged(is_tile_changed)
++	game_events.event_mousechanged(is_tile_changed)
++	MT.event_mousechanged()
++end
++
++-- Dev tool: `love game --shot [seconds] [name]` captures a PNG after N seconds.
++-- Dev tool: `love game --probe [sim_seconds]` starts a campaign headlessly and dumps state.
++local shot_timer = nil
++local shot_name = nil
++local probe = nil
++do
++    local argv = {}
++    if arg then
++        for i = 2, #arg do argv[i] = arg[i] end
++    end
++    for i = 2, #argv do
++        if argv[i] == '--shot' then
++            shot_timer = tonumber(argv[i + 1]) or 8
++            shot_name = argv[i + 2] or ('auto_' .. os.date('%Y%m%d_%H%M%S'))
++            print('[screenshot] auto-capture armed: ' .. shot_timer .. 's -> ' .. shot_name .. '.png')
++        elseif argv[i] == '--probe' then
++            probe = require 'dev.probe'
++            probe.configure(argv[i + 1])
++        end
++    end
++end
++
++local function capture_screenshot(name)
++    local path = 'screenshots/' .. name .. '.png'
++    love.graphics.captureScreenshot(function(image)
++        love.filesystem.createDirectory('screenshots')
++        local ok, err = pcall(function()
++            love.filesystem.write(path, image:encode('png'))
++        end)
++        if ok then
++            print('[screenshot] saved ' .. path)
++        else
++            print('[screenshot] FAILED: ' .. tostring(err))
++        end
++    end)
++end
++
++local function trigger_event_mousechanged()
++    if prev_mouse_x and prev_mouse_y then
++        if prev_mouse_x ~= WORLD_MOUSE_X or prev_mouse_y ~= WORLD_MOUSE_Y then
++            local prev_tile_x, prev_tile_y = GRID.x_to_tile(prev_mouse_x), GRID.y_to_tile(prev_mouse_y)
++            local is_tile_changed = false
++            if prev_tile_x ~= TILE_MOUSE_X or prev_tile_y ~= TILE_MOUSE_Y then is_tile_changed = true end
++            event_mousechanged(is_tile_changed)        
++        end
++    end
++    prev_mouse_x, prev_mouse_y = WORLD_MOUSE_X, WORLD_MOUSE_Y    
++end
++
++function love.mousepressed(x, y, button, istouch, presses)
++	game_events.event_mousepressed(x, y, button, istouch, presses)
++	sa_ui_events.event_mousepressed(x, y, button, istouch, presses)
++
++	if APP_DEBUG then
++		debug.event_mousepressed(x, y, button, istouch, presses)
++	end
++end
++
++function love.mousereleased(x, y, button, istouch, presses)
++	game_events.event_mousereleased(x, y, button, istouch, presses)
++	sa_ui_events.event_mousereleased(x, y, button, istouch, presses)
++end
++
++function love.wheelmoved(x, y)	
++	game_events.event_wheelmoved(x, y)
++	sa_ui_events.event_wheelmoved(x, y)	
++end
++
++function love.keypressed(key, scancode, isrepeat)
++	game_events.event_keypressed(key, scancode, isrepeat)
++	sa_ui_events.event_keypressed(key, scancode, isrepeat)
++
++	-- Dev tool: F12 captures a PNG screenshot into the save directory.
++	if key == 'f12' then
++		capture_screenshot('shot_' .. os.date('%Y%m%d_%H%M%S'))
++	end
++
++	if APP_DEBUG then
++		profiler.handle_input(key)
++	end
++end
++
++function love.keyreleased(key, scancode, isrepeat)
++	game_events.event_keyreleased(key, scancode, isrepeat)	
++	sa_ui_events.event_keyreleased(key, scancode, isrepeat)	
++end
++
++function love.textinput(text)
++	sa_ui_events.event_textinput(text)
++end
++
++function love.update(dt)
++	if probe then probe.update(dt) end
++	if Steam then Steam.RunCallbacks() end
++    steam_stats.event_update(dt)
++    achievements.event_update()
++	
++	if GAME.loading() then return end	
++    steam_rich_presence.update(dt)
++	
++	TIME.init_frame_time(love.timer.getTime())	
++	
++	WINDOW_MOUSE_X, WINDOW_MOUSE_Y = love.mouse.getPosition()
++	WORLD_MOUSE_X, WORLD_MOUSE_Y = CAMERA.screen_to_world(render.getX(WINDOW_MOUSE_X), render.getY(WINDOW_MOUSE_Y))
++	TILE_MOUSE_X, TILE_MOUSE_Y = GRID.x_to_tile(WORLD_MOUSE_X), GRID.y_to_tile(WORLD_MOUSE_Y)  
++
++	render.event_update(dt) -- update viewport
++
++	MT.update()
++
++	if shot_timer then
++		shot_timer = shot_timer - dt
++		if shot_timer <= 0 then
++			capture_screenshot(shot_name)
++			shot_timer = nil
++		end
++	end
++
++	TIME.reset_frame_time_budget(love.timer.getTime())
++	game_events.event_update(dt)	
++	sa_ui_events.event_update(dt)		
++	trigger_event_mousechanged()
++	
++	if APP_DEBUG then
++		lovebird.update()	
++		profiler.update()		
++	end	
++	
++	local x, y = love.window.getPosition()
++	if (SETTINGS.window_x ~= x or SETTINGS.window_y ~= y) and not SETTINGS.fullscreen then		
++		SETTINGS.window_x, SETTINGS.window_y = x, y
++		file.save(SETTINGS, 'settings', nil, true)
++	end
++end
++
++function love.draw()	
++	pipeline.event_draw()
++	if SETTINGS.show_fps then
++		local fps = love.timer.getFPS()		
++		love.graphics.setColor(1, 1, 1)
++		love.graphics.setFont(B.fonts['XS_bold'])
++		love.graphics.print(fps, 2, 2)
++	end
++	if APP_DEBUG then		
++		debug.event_draw()			
++		profiler.draw()
++	end	
++end
++
++app_resize = function(w, h, is_save_wh)
++	game_events.event_resize(w, h)	
++	sa_ui_events.event_resize(w, h)	
++	if is_save_wh then
++		SETTINGS.window_width = w
++		SETTINGS.window_height = h	
++		file.save(SETTINGS, 'settings', nil, true)
++	end
++	render.event_resize(w, h)	
++end
++function love.resize(w, h)		
++	app_resize(w, h, true)				
++end
++
++function love.focus(status)    
++    game_events.event_focus(status) 	
++end
++
++function love.quit()
++    achievements.shutdown()
++    steam_stats.shutdown()
++    steam_rich_presence.shutdown()
++	if Steam then Steam.Shutdown() end
++end
++
++UPDATE_GRAPHICS()

@@ -1,0 +1,8 @@
+# Preserve exact line endings inside unified diffs so patches apply cleanly
+# against both LF and CRLF files extracted from the Steam v1.0.6 baseline.
+patches/** -text
+overlay/**/*.lua text eol=lf
+overlay/**/*.png binary
+workshop/*.jpg binary
+scripts/*.ps1 text eol=crlf
+*.bat text eol=crlf

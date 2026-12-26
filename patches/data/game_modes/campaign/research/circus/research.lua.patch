@@ -1,0 +1,18 @@
+diff --git a/data/game_modes/campaign/research/circus/research.lua b/data/game_modes/campaign/research/circus/research.lua
+index fd8bcc3..908c281 100644
+--- a/data/game_modes/campaign/research/circus/research.lua
++++ b/data/game_modes/campaign/research/circus/research.lua
+@@ -1,10 +1,10 @@
+ return {
+     id = 'circus',
+     name = 'circus',
+-    disabled_hidden = true,
+-    cost = 20,
++    cost = 10,
+     requires = {
+-        tourisim = {0.5, 1, 0.5, 0},
++        restaurant = true,
++        shop = true,
+     },
+     pos = {6, 12},
+ }

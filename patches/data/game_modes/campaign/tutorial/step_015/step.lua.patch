@@ -1,0 +1,11 @@
+diff --git a/data/game_modes/campaign/tutorial/step_015/step.lua b/data/game_modes/campaign/tutorial/step_015/step.lua
+index 5703e1b..8626acf 100644
+--- a/data/game_modes/campaign/tutorial/step_015/step.lua
++++ b/data/game_modes/campaign/tutorial/step_015/step.lua
+@@ -1,5 +1,5 @@
+ return {
+     id = 'step_015',
+-    order = 16,
++    order = 15,
+     rectangle = {{46, 56, 48, 57}},
+ }

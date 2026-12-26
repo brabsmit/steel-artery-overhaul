@@ -1,0 +1,418 @@
+diff --git a/UI/in_game/map.lua b/UI/in_game/map.lua
+index 9b2f5a1..15ffeb1 100644
+--- a/UI/in_game/map.lua
++++ b/UI/in_game/map.lua
+@@ -15,6 +15,10 @@ local content_registry = require 'data.game_modes.content_registry'
+ local quest_text = require 'UI.quest.content_text'
+ local region_text = require 'UI.region.content_text'
+ local politics = require 'politics'
++local trade = require 'train.trade'
++local contracts = require 'train.contracts'
++local resource_icon = require 'UI.resource.content_icon'
++local resource_text = require 'UI.resource.content_text'
+ local panel_top = require 'UI.in_game.top.panel_top'
+ 
+ local c_region, c_city
+@@ -815,10 +819,12 @@ c_city:set_size(C.wraplimit_long, C.wraplimit_long, nil, nil)
+     local div_city_tabs = tab_style.create_rail_divider(1)
+ 
+     local city_tab_buttons = {}
+-    local city_tab_states = {'route', 'politics'}
++    local city_tab_states = {'route', 'politics', 'trade', 'contracts'}
+     local city_tab_labels = {
+         route = 'city_tab_route',
+         politics = 'city_tab_politics',
++        trade = 'city_tab_trade',
++        contracts = 'city_tab_contracts',
+     }
+ 
+     -- Контент-область
+@@ -833,6 +839,9 @@ c_city:set_size(C.wraplimit_long, C.wraplimit_long, nil, nil)
+ 
+         local t_city_route_info = SA_UI.text_long()
+ 
++        local t_city_market_intel = SA_UI.text_long()
++        t_city_market_intel:hide(true)
++
+         local t_city_fuel_title = SA_UI.text_long()
+         t_city_fuel_title:hide(true)
+ 
+@@ -864,14 +873,24 @@ c_city:set_size(C.wraplimit_long, C.wraplimit_long, nil, nil)
+             refresh_route_panel_after_route_set()
+         end)
+ 
+-    c_route_content:add_children(t_city_route_info, t_city_fuel_title, c_city_fuel_required, t_city_fuel_missing_title, c_city_fuel_missing, b_city_set_route)
++    c_route_content:add_children(t_city_route_info, t_city_market_intel, t_city_fuel_title, c_city_fuel_required, t_city_fuel_missing_title, c_city_fuel_missing, b_city_set_route)
+ 
+     -- === Таб "Политика" ===
+     local c_politics_content = SA_UI.zero()
+     c_politics_content:set_behaviour('v', nil, C.panel_gap)
+     c_politics_content:hide(true)
+ 
+-    c_city_content:add_children(c_route_content, c_politics_content)
++    -- === Таб "Торговля" ===
++    local c_trade_content = SA_UI.zero()
++    c_trade_content:set_behaviour('v', nil, C.panel_gap)
++    c_trade_content:hide(true)
++
++    -- === Таб "Контракты" ===
++    local c_contracts_content = SA_UI.zero()
++    c_contracts_content:set_behaviour('v', nil, C.panel_gap)
++    c_contracts_content:hide(true)
++
++    c_city_content:add_children(c_route_content, c_politics_content, c_trade_content, c_contracts_content)
+ 
+     local function update_city_route_tab()
+         if not T.current_city_cell or not T.current_city_idx then return end
+@@ -897,6 +916,39 @@ c_city:set_size(C.wraplimit_long, C.wraplimit_long, nil, nil)
+         local target_text = format_target_info(point, speed_kmh)
+         t_city_route_info:set_text(target_text)
+ 
++        -- Regional trade intel: show cheap exports and high-demand imports
++        -- right in the Route tab so players can plan cargo runs ahead of time.
++        local region = T.current_city_cell.region
++        if region then
++            local cheap, high = {}, {}
++            for _, res in ipairs(trade.TRADE_RESOURCES) do
++                local tier = trade.get_price_tier(res, region)
++                if tier == 'cheap' and #cheap < 4 then
++                    cheap[#cheap + 1] = resource_text.get_name(res)
++                elseif tier == 'high' and #high < 4 then
++                    high[#high + 1] = resource_text.get_name(res)
++                end
++            end
++            local lines = {}
++            if trade.has_depot(T.current_city_cell) then
++                lines[#lines + 1] = LI.depot_owned_badge
++            end
++            if #cheap > 0 then
++                lines[#lines + 1] = string.format(LI.map_market_cheap, table.concat(cheap, ', '))
++            end
++            if #high > 0 then
++                lines[#lines + 1] = string.format(LI.map_market_high, table.concat(high, ', '))
++            end
++            if #lines > 0 then
++                t_city_market_intel:set_text(table.concat(lines, '\n'))
++                t_city_market_intel:hide(false)
++            else
++                t_city_market_intel:hide(true)
++            end
++        else
++            t_city_market_intel:hide(true)
++        end
++
+         update_fuel_ui(point, speed_kmh, t_city_fuel_title, c_city_fuel_required, t_city_fuel_missing_title, c_city_fuel_missing)
+ 
+         local railways = S.map_data and S.map_data.railways
+@@ -905,8 +957,10 @@ c_city:set_size(C.wraplimit_long, C.wraplimit_long, nil, nil)
+         local already_routed = S.map_train.destination
+             and S.map_train.destination.is_city
+             and S.map_train.destination.segment_id == point.segment_id
++            and math.abs((S.map_train.destination.t or 0) - (point.t or 0)) < 0.01
++        local already_here = trade.is_at_this_city(T.current_city_cell)
+ 
+-        b_city_set_route:disable(not has_railway or already_routed)
++        b_city_set_route:disable(not has_railway or already_routed or already_here)
+         b_city_set_route:hide(false)
+     end
+ 
+@@ -983,15 +1037,290 @@ c_city:set_size(C.wraplimit_long, C.wraplimit_long, nil, nil)
+         end
+     end
+ 
++    local trade_batch = 10 -- 10, 50, 100, or 'max'
++
++    local function update_city_trade_tab()
++        c_trade_content:destroy_children()
++        if not trade.is_unlocked() then
++            local t_no = SA_UI.text_long()
++            t_no:set_text(LI.trade_hint_unlocked)
++            c_trade_content:add_children(t_no)
++            return
++        end
++        if not trade.is_at_city() then
++            local t_no = SA_UI.text_long()
++            t_no:set_text(LI.trade_hint_at_city)
++            c_trade_content:add_children(t_no)
++            return
++        end
++        if not trade.is_at_this_city(T.current_city_cell) then
++            local t_no = SA_UI.text_long()
++            t_no:set_text(string.format(LI.trade_hint_other_city, tostring(S.at_city.name or '')))
++            c_trade_content:add_children(t_no)
++            return
++        end
++        local coins_warehouse = trade.find_coins_warehouse()
++        if not coins_warehouse then
++            local t_no = SA_UI.text_long()
++            t_no:set_text(LI.trade_hint_coins)
++            c_trade_content:add_children(t_no)
++            return
++        end
++        local t_header = SA_UI.text_long()
++        t_header:set_text(string.format(LI.trade_header, tostring(S.at_city.name or ''),
++            tostring(S.at_city.region or ''), trade.get_total_coins()))
++        c_trade_content:add_children(t_header)
++
++        local mkt_ok, market = pcall(require, 'train.market')
++        if mkt_ok and market and market.get_wave then
++            local wave = market.get_wave()
++            local t_wave = SA_UI.text_long()
++            t_wave:set_text(string.format(LI.trade_market_wave, wave.name, wave.desc))
++            t_wave:set_text_color(C.game_colors.warning)
++            c_trade_content:add_children(t_wave)
++        end
++
++        -- Rail Depot status / upgrade / investment button
++        if trade.has_depot(S.at_city) then
++            local ch_ok, charters = pcall(require, 'train.charters')
++            local dinfo = ch_ok and charters and charters.get_depot_tier_info and charters.get_depot_tier_info(S.at_city)
++            local t_dep = SA_UI.text_long()
++            t_dep:set_text(dinfo
++                and string.format('%s — %s (+%dc, +%d coal/day)', dinfo.name, LI.depot_owned_detail, dinfo.daily_coins, dinfo.daily_coal)
++                or LI.depot_owned_detail)
++            t_dep:set_text_color(C.UI_colors.increase)
++            c_trade_content:add_children(t_dep)
++            local up_cost = ch_ok and charters and charters.get_upgrade_cost and charters.get_upgrade_cost(S.at_city)
++            if up_cost then
++                local b_up = SA_UI.small_button()
++                b_up:set_text(string.format(LI.depot_upgrade_btn, (dinfo and dinfo.tier or 1) + 1, up_cost))
++                b_up:add_event('released', function()
++                    local ok, err = charters.upgrade_depot(S.at_city)
++                    if not ok then NOTIFY.new(LI[err] or tostring(err), 'error') end
++                    update_city_trade_tab()
++                end)
++                c_trade_content:add_children(b_up)
++            end
++        else
++            local b_depot = SA_UI.small_button()
++            b_depot:set_text(string.format(LI.depot_build_btn, trade.get_depot_cost()))
++            b_depot:add_event('released', function()
++                local ok, err = trade.build_depot()
++                if not ok then NOTIFY.new(LI[err] or tostring(err), 'error') end
++                update_city_trade_tab()
++            end)
++            c_trade_content:add_children(b_depot)
++        end
++
++        -- Batch selector (x10 / x50 / x100 / Max)
++        local c_batch = SA_UI.zero()
++        c_batch:set_behaviour('h', nil, C.element_gap)
++        local t_batch = SA_UI.text()
++        t_batch:set_text(LI.trade_batch_label)
++        c_batch:add_children(t_batch)
++        for _, opt in ipairs({10, 50, 100, 'max'}) do
++            local b_opt = SA_UI.small_button()
++            b_opt:set_selectable(true)
++            b_opt:set_text(opt == 'max' and LI.trade_batch_max or ('x' .. tostring(opt)))
++            if trade_batch == opt then b_opt:select(true) end
++            b_opt:add_event('released', function()
++                trade_batch = opt
++                update_city_trade_tab()
++            end)
++            c_batch:add_children(b_opt)
++        end
++        c_trade_content:add_children(c_batch)
++
++        -- City recruitment row (hire passengers/workers directly at cities)
++        local c_recruit = SA_UI.zero()
++        c_recruit:set_behaviour('h', nil, C.element_gap)
++        local t_rec = SA_UI.text()
++        t_rec:set_text(LI.trade_recruit_label)
++        c_recruit:add_children(t_rec)
++        for _, race in ipairs({'human', 'elf', 'orc'}) do
++            local cost = trade.get_recruit_cost(race, S.at_city.size)
++            local b_rec = SA_UI.small_button()
++            local race_label = LI['race_' .. race] or race
++            b_rec:set_text(string.format(LI.trade_recruit_btn, race_label, cost))
++            b_rec:add_event('released', function()
++                local ok, res = trade.recruit(race)
++                if ok then
++                    NOTIFY.new(string.format(LI.trade_recruit_done, race_label), 'info')
++                else
++                    NOTIFY.new(LI[res] or tostring(res), 'error')
++                end
++                update_city_trade_tab()
++            end)
++            c_recruit:add_children(b_rec)
++        end
++        c_trade_content:add_children(c_recruit)
++
++        for _, resource in ipairs(trade.TRADE_RESOURCES) do
++            local stock = trade.get_warehouse_stock(resource)
++            local tier = trade.get_price_tier(resource, S.at_city.region)
++            local buy_unit = trade.get_price(resource, S.at_city.region, S.at_city.size, 'buy')
++            local sell_unit = trade.get_price(resource, S.at_city.region, S.at_city.size, 'sell')
++            local buy_qty = trade_batch == 'max' and math.max(1, trade.get_max_buy(resource)) or trade_batch
++            local sell_qty = trade_batch == 'max' and math.max(1, trade.get_max_sell(resource)) or trade_batch
++
++            local c_row = SA_UI.zero()
++            c_row:set_behaviour('h', nil, C.element_gap)
++            local icon = SA_UI.icon()
++            resource_icon.set_icon(icon, resource)
++            local t_name = SA_UI.text()
++            local tier_tag = tier == 'cheap' and (' [' .. LI.trade_tier_cheap .. ']')
++                or (tier == 'high' and (' [' .. LI.trade_tier_high .. ']') or '')
++            local pressure_tag = ''
++            if mkt_ok and market and market.get_local_pressure then
++                local lp = market.get_local_pressure(trade.get_city_key(S.at_city), resource)
++                if lp >= 0.05 then
++                    pressure_tag = string.format(' (+%.0f%%)', lp * 100)
++                elseif lp <= -0.05 then
++                    pressure_tag = string.format(' (%.0f%%)', lp * 100)
++                end
++            end
++            t_name:set_text(resource_text.get_name(resource) .. ' (' .. tostring(stock) .. ')' .. tier_tag .. pressure_tag)
++            if tier == 'cheap' then
++                t_name:set_text_color(C.UI_colors.increase)
++            elseif tier == 'high' then
++                t_name:set_text_color(C.game_colors.warning)
++            end
++            local b_buy = SA_UI.small_button()
++            local buy_total = trade.quote_order(resource, S.at_city.region, S.at_city.size, 'buy', buy_qty)
++            b_buy:set_text(string.format(LI.trade_buy_qty, buy_qty, buy_total))
++            b_buy:add_event('released', function()
++                local qty = trade_batch == 'max' and trade.get_max_buy(resource) or trade_batch
++                local ok, err = trade.buy(resource, qty)
++                if not ok then NOTIFY.new(LI[err] or err, 'error') end
++                update_city_trade_tab()
++            end)
++            local b_sell = SA_UI.small_button()
++            local sell_total = trade.quote_order(resource, S.at_city.region, S.at_city.size, 'sell', sell_qty)
++            b_sell:set_text(string.format(LI.trade_sell_qty, sell_qty, sell_total))
++            b_sell:add_event('released', function()
++                local qty = trade_batch == 'max' and trade.get_max_sell(resource) or trade_batch
++                local ok, err = trade.sell(resource, qty)
++                if not ok then NOTIFY.new(LI[err] or err, 'error') end
++                update_city_trade_tab()
++            end)
++            local rule = trade.get_auto_rule(resource)
++            local auto_label = LI.auto_trade_off
++            if rule then
++                if rule.buy_below and rule.sell_above then
++                    auto_label = string.format(LI.auto_trade_band, rule.buy_below, rule.sell_above)
++                elseif rule.buy_below then
++                    auto_label = string.format(LI.auto_trade_buy, rule.buy_below)
++                elseif rule.sell_above then
++                    auto_label = string.format(LI.auto_trade_sell, rule.sell_above)
++                end
++            end
++            local b_auto = SA_UI.small_button()
++            b_auto:set_text(auto_label)
++            if rule then b_auto:select(true) end
++            b_auto:add_event('released', function()
++                trade.cycle_auto_rule(resource)
++                update_city_trade_tab()
++            end)
++            c_row:add_children(icon, t_name, b_buy, b_sell, b_auto)
++            c_trade_content:add_children(c_row)
++        end
++    end
++
++    local function update_city_contracts_tab()
++        c_contracts_content:destroy_children()
++        if not T.current_city_cell or not T.current_city_cell.city then return end
++
++        local active = contracts.get_active()
++        local t_avail_title = SA_UI.h3()
++        t_avail_title:set_text(LI.contracts_available_title)
++        c_contracts_content:add_children(t_avail_title)
++
++        local offers = contracts.get_city_offers(T.current_city_cell)
++        for _, offer in ipairs(offers) do
++            local c_card = SA_UI.zero()
++            c_card:set_behaviour('v', nil, C.element_gap)
++            c_card:set_padding(C.element_gap, C.element_gap, C.element_gap, C.element_gap)
++            c_card:set_bg_color(C.UI_colors.bar_bg, nil, nil, nil, nil, nil, nil)
++            local t_desc = SA_UI.text_long()
++            t_desc:set_text(string.format(LI.contract_offer_line,
++                offer.amount, resource_text.get_name(offer.resource), offer.city_name,
++                offer.reward_coins, offer.reward_rep))
++            c_card:add_children(t_desc)
++            local b_acc = SA_UI.small_button()
++            local already = contracts.is_offer_accepted(offer.offer_key)
++            b_acc:set_text(already and LI.contract_accepted or LI.contract_accept)
++            b_acc:disable(already)
++            b_acc:add_event('released', function()
++                local ok, err = contracts.accept(offer)
++                if not ok then NOTIFY.new(LI[err] or tostring(err), 'error') end
++                update_city_contracts_tab()
++            end)
++            c_card:add_children(b_acc)
++            c_contracts_content:add_children(c_card)
++        end
++
++        local t_act_title = SA_UI.h3()
++        t_act_title:set_text(string.format(LI.contracts_active_title, #active, 3))
++        c_contracts_content:add_children(t_act_title)
++
++        if #active == 0 then
++            local t_none = SA_UI.text_long()
++            t_none:set_text(LI.contracts_none)
++            c_contracts_content:add_children(t_none)
++            return
++        end
++
++        for _, c in ipairs(active) do
++            local c_card = SA_UI.zero()
++            c_card:set_behaviour('v', nil, C.element_gap)
++            c_card:set_padding(C.element_gap, C.element_gap, C.element_gap, C.element_gap)
++            c_card:set_bg_color(C.UI_colors.bar_bg, nil, nil, nil, nil, nil, nil)
++            local stock = trade.get_warehouse_stock(c.resource)
++            local t_desc = SA_UI.text_long()
++            t_desc:set_text(string.format(LI.contract_active_line,
++                c.amount, resource_text.get_name(c.resource), c.city_name, stock, c.amount,
++                c.reward_coins, c.reward_rep))
++            c_card:add_children(t_desc)
++
++            local c_btns = SA_UI.zero()
++            c_btns:set_behaviour('h', nil, C.element_gap)
++            local can_ok = contracts.can_complete(c)
++            local cid = c.id
++            local b_deliver = SA_UI.small_button()
++            b_deliver:set_text(LI.contract_deliver)
++            b_deliver:disable(not can_ok)
++            b_deliver:add_event('released', function()
++                local ok, err = contracts.complete(cid)
++                if not ok then NOTIFY.new(LI[err] or tostring(err), 'error') end
++                update_city_contracts_tab()
++            end)
++            local b_drop = SA_UI.small_button()
++            b_drop:set_text(LI.contract_abandon)
++            b_drop:add_event('released', function()
++                contracts.abandon(cid)
++                update_city_contracts_tab()
++            end)
++            c_btns:add_children(b_deliver, b_drop)
++            c_card:add_children(c_btns)
++            c_contracts_content:add_children(c_card)
++        end
++    end
++
+     local function select_city_tab(tab)
+         city_current_tab = tab
+         c_route_content:hide(tab ~= 'route')
+         c_politics_content:hide(tab ~= 'politics')
++        c_trade_content:hide(tab ~= 'trade')
++        c_contracts_content:hide(tab ~= 'contracts')
+ 
+         if tab == 'route' then
+             update_city_route_tab()
+         elseif tab == 'politics' then
+             update_city_politics_tab()
++        elseif tab == 'trade' then
++            update_city_trade_tab()
++        elseif tab == 'contracts' then
++            update_city_contracts_tab()
+         end
+     end
+ 
+@@ -1024,6 +1353,8 @@ function M.show_city(cell, cell_idx)
+ 
+     c_route_content:hide(true)
+     c_politics_content:hide(true)
++    c_trade_content:hide(true)
++    c_contracts_content:hide(true)
+ 
+     city_current_tab = 'route'
+     if not city_tab_buttons['route'].selected then

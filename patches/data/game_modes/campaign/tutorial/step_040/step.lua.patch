@@ -1,0 +1,11 @@
+diff --git a/data/game_modes/campaign/tutorial/step_040/step.lua b/data/game_modes/campaign/tutorial/step_040/step.lua
+index 101558d..a41adbb 100644
+--- a/data/game_modes/campaign/tutorial/step_040/step.lua
++++ b/data/game_modes/campaign/tutorial/step_040/step.lua
+@@ -1,5 +1,5 @@
+ return {
+     id = 'step_040',
+-    order = 13,
++    order = 40,
+     interface = {'demolish', 'freeze', 'priority'},
+ }

@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_025/step.lua b/data/game_modes/campaign/tutorial/step_025/step.lua
+index a99f2e1..b28fbde 100644
+--- a/data/game_modes/campaign/tutorial/step_025/step.lua
++++ b/data/game_modes/campaign/tutorial/step_025/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_025',
+-    order = 26,
++    order = 25,
+     buildings_check = {
+         research_center = {state = {'builded'}, is_showed = true},
+     },

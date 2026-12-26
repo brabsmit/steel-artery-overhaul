@@ -1,0 +1,29 @@
+diff --git a/UI/building/engine.lua b/UI/building/engine.lua
+index 8affd51..30d21dd 100644
+--- a/UI/building/engine.lua
++++ b/UI/building/engine.lua
+@@ -1,6 +1,7 @@
+ local M = {}
+ 
+ local time = require 'TIME'
++local engine_fuel = require 'build.engine_fuel'
+ 
+ local c_engine = SA_UI.zero()
+ c_engine:set_behaviour('v', nil, C.panel_gap)
+@@ -39,8 +40,14 @@ function M.show()
+     if b.p.engine then
+         c_engine:hide(false)
+         
+-        for resource, value in pairs(b.p.engine.fuel) do
+-            c_engine_fuel:set_str(resource, value)
++        local shown = {}
++        for _, fuel in ipairs(engine_fuel.get_options(b)) do
++            for resource, value in pairs(fuel) do
++                if not shown[resource] then
++                    shown[resource] = true
++                    c_engine_fuel:set_str(resource, value)
++                end
++            end
+         end
+ 
+         t_engine_warming_up_time:set_text(string.format(LI.engine_warming_up_time_title, time.format_duration(b.p.engine.warming_up_time)))

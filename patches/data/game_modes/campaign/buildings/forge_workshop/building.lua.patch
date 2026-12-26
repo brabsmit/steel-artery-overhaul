@@ -1,0 +1,18 @@
+diff --git a/data/game_modes/campaign/buildings/forge_workshop/building.lua b/data/game_modes/campaign/buildings/forge_workshop/building.lua
+index 3fdebf9..ab71ffd 100644
+--- a/data/game_modes/campaign/buildings/forge_workshop/building.lua
++++ b/data/game_modes/campaign/buildings/forge_workshop/building.lua
+@@ -1,11 +1,11 @@
+ return {
+     id = 'forge_workshop',
+-    category = 'production',
++    category = 'production',
+     category_order = 2,
+     type = 'base',
+     research_required = 'forge',
+     costs = {iron_plates = 15, copper_parts = 20, iron_parts = 30, planks = 10, ceramic = 10},
+-    points = {manual = 50, intellectual = 50},
++    points = {manual = 30, intellectual = 30},
+     w = 10,
+     h = 3,
+     work = {

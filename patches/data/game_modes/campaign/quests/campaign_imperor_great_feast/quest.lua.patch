@@ -1,0 +1,45 @@
+diff --git a/data/game_modes/campaign/quests/campaign_imperor_great_feast/quest.lua b/data/game_modes/campaign/quests/campaign_imperor_great_feast/quest.lua
+index 8f2f17b..0d97065 100644
+--- a/data/game_modes/campaign/quests/campaign_imperor_great_feast/quest.lua
++++ b/data/game_modes/campaign/quests/campaign_imperor_great_feast/quest.lua
+@@ -1,20 +1,20 @@
+-return {
+-    id = 'campaign_imperor_great_feast',
+-    order = 8,
+-    author = 'imperor',
+-    win_cond = {
+-        destination = 'start_capital',
+-    },
+-    reward = {
+-        reputation = {
+-            imperor = 3000,
+-        },
+-    },
+-    decline_penalty = {
+-        game_over = true,
+-    },
+-    description_placeholders = {
+-        name = 'train_name',
+-    },
+-    completion_screen = 'campaign_complete',
+-}
++return {
++    id = 'campaign_imperor_great_feast',
++    order = 8,
++    author = 'imperor',
++    win_cond = {
++        destination = 'start_capital',
++    },
++    reward = {
++        reputation = {
++            imperor = 3000,
++        },
++    },
++    decline_penalty = {
++        reputation = { imperor = -100 },
++    },
++    description_placeholders = {
++        name = 'train_name',
++    },
++    completion_screen = 'campaign_complete',
++}

@@ -1,0 +1,22 @@
+diff --git a/sandbox_mode.lua b/sandbox_mode.lua
+index 3fd1083..245fe35 100644
+--- a/sandbox_mode.lua
++++ b/sandbox_mode.lua
+@@ -192,6 +192,17 @@ function M.clear_runtime_settings()
+     M.disable_infinite_region_resources()
+ end
+ 
++-- Seed saved sandbox settings for a fresh Freeplay/sandbox game: every
++-- cheat on and the sandbox panel open, so apply_saved_settings() at load
++-- turns them all on. New games only; loading a save never reseeds.
++function M.seed_freeplay_settings()
++    local settings = normalize_saved_settings()
++    for key in pairs(VALID_SETTING_KEYS) do
++        settings[key] = true
++    end
++    S.sandbox_settings = settings
++end
++
+ function M.apply_saved_settings()
+     local settings = normalize_saved_settings()
+ 

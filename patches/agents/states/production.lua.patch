@@ -1,0 +1,121 @@
+diff --git a/agents/states/production.lua b/agents/states/production.lua
+index 1743df0..7ba7057 100644
+--- a/agents/states/production.lua
++++ b/agents/states/production.lua
+@@ -52,9 +52,26 @@ local function check_costs_products(b, recipe)
+     return true
+ end
+ 
++local function get_train_resource_total(resource)
++    local total = 0
++    for _, building in pairs(S and S.buildings or {}) do
++        if building and building.storage and building.storage[resource] then
++            total = total + building.storage[resource]
++        end
++    end
++    return total
++end
++
+ check_product_space = function(b, products)
+     if products then
+         for product, value in pairs(products) do
++            -- Player-set production limit: stop starting new batches
++            -- once total train-wide stock of any product reaches the
++            -- cap (so hauling products into warehouses still respects
++            -- the limit; in-flight batches finish).
++            if b.production_cap and get_train_resource_total(product) >= b.production_cap then
++                return false, 'production_reason_cap_reached'
++            end
+             local stored = b.storage and b.storage[product] or 0
+             local max_storage = b.max_storage and b.max_storage[product] or 0
+             if stored + value > max_storage then
+@@ -123,11 +140,18 @@ function M.check_ready_for_production(b) -- проверяем наличие р
+         return
+     end
+ 
+-    if b.freezed then 
++    if b.freezed then
+         status_runtime.set_ready_reason(b, 'ready_for_production', false, 'production_reason', 'production_reason_freezed')
+         return
+     end
+ 
++    -- Non-destructive pause (unlike freeze, employees and storage stay).
++    -- An in-flight batch stalls but resumes on unpause.
++    if b.paused_production then
++        status_runtime.set_ready_reason(b, 'ready_for_production', false, 'production_reason', 'production_reason_paused')
++        return
++    end
++
+     -- не выбран рецепт    
+     if #b.recipe_queue == 0 then
+         status_runtime.set_ready_reason(b, 'ready_for_production', false, 'production_reason', 'production_reason_no_recipe')
+@@ -268,8 +292,16 @@ function M.every_minute(b) -- check EVERY.lua
+             return
+         end
+ 
++        local gov_ok, governance = pcall(require, 'train.governance')
++        local prod_mult = (gov_ok and governance and governance.get_production_multiplier)
++            and governance.get_production_multiplier() or 1.0
++        local dist_ok, districts = pcall(require, 'train.districts')
++        if dist_ok and districts and districts.get_building_production_multiplier then
++            prod_mult = prod_mult * districts.get_building_production_multiplier(b)
++        end
+         if points and points.time then
+-            progress.time = math.clamp(progress.time + b.prod_mods.time, 0, points.time)
++            local time_mult = math.min(2.5, math.max(0.5, prod_mult))
++            progress.time = math.clamp(progress.time + b.prod_mods.time * time_mult, 0, points.time)
+         end
+ 
+         b.prod_mods.manual = 0
+@@ -280,33 +312,44 @@ function M.every_minute(b) -- check EVERY.lua
+             local current_shift = shift.get_current_shift(b)
+             local employee_ids = current_shift and b.employees[current_shift] or nil
+             if employee_ids then
++                local vet_ok, veterancy = pcall(require, 'agents.veterancy')
++                local tr_ok, traits = pcall(require, 'agents.traits')
+                 for _, a_id in ipairs(employee_ids) do
+                     local a = S.agents[a_id]
+                     if a and (a.work_state == 'produce_products' or a.work_state == 'waiting_for_production') then
+                         local ap = a.properties
++                        local vmult = (vet_ok and veterancy and veterancy.get_work_multiplier)
++                            and veterancy.get_work_multiplier(a) or 1.0
++                        if tr_ok and traits and traits.get_work_multiplier then
++                            vmult = vmult * traits.get_work_multiplier(a)
++                        end
+                         if points.manual then
+-                            b.prod_mods.manual = b.prod_mods.manual + ap.manual_work.mod
++                            b.prod_mods.manual = b.prod_mods.manual + ap.manual_work.mod * vmult
+                         end
+                         if points.intellectual then
+-                            b.prod_mods.intellectual = b.prod_mods.intellectual + ap.intellectual_work.mod
++                            b.prod_mods.intellectual = b.prod_mods.intellectual + ap.intellectual_work.mod * vmult
+                         end
+                         if points.creative then
+-                            b.prod_mods.creative = b.prod_mods.creative + ap.creative_work.mod
++                            b.prod_mods.creative = b.prod_mods.creative + ap.creative_work.mod * vmult
++                        end
++                        if vet_ok and veterancy and veterancy.award_xp then
++                            veterancy.award_xp(a, 0.5)
+                         end
+                     end
+                 end
+             end
+         end
+ 
+-        -- Добавляем прогресс
++        -- Добавляем прогресс (scaled by active Imperial Edicts & Orc Harmony)
++        -- prod_mult computed above for both time and work progress
+         if points.manual and progress.manual < points.manual then 
+-            progress.manual = math.clamp(progress.manual + b.prod_mods.manual, 0, points.manual) 
++            progress.manual = math.clamp(progress.manual + b.prod_mods.manual * prod_mult, 0, points.manual) 
+         
+         elseif points.intellectual and progress.intellectual < points.intellectual then 
+-            progress.intellectual = math.clamp(progress.intellectual + b.prod_mods.intellectual, 0, points.intellectual) 
++            progress.intellectual = math.clamp(progress.intellectual + b.prod_mods.intellectual * prod_mult, 0, points.intellectual) 
+         
+         elseif points.creative and progress.creative < points.creative then 
+-            progress.creative = math.clamp(progress.creative + b.prod_mods.creative, 0, points.creative) 
++            progress.creative = math.clamp(progress.creative + b.prod_mods.creative * prod_mult, 0, points.creative) 
+         end       
+ 
+         -- Продукт пора создавать?

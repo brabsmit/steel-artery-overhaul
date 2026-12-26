@@ -1,0 +1,14 @@
+diff --git a/UI/building/panel_b.lua b/UI/building/panel_b.lua
+index 20a54e7..3b287ca 100644
+--- a/UI/building/panel_b.lua
++++ b/UI/building/panel_b.lua
+@@ -64,7 +64,8 @@ c_panel:hide(true)
+ c_panel:add_children(c_left_column, c_mid_column, c_right_column)
+ 
+ function M.event_update()  
+-    if T.selected and T.selected.object_type == 'building' then        
++    if T.selected and T.selected.object_type == 'building' then
++        common.event_update()
+         progress.event_update()
+         storage.event_update()                        
+         work.event_update()

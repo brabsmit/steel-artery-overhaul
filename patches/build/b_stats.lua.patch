@@ -1,0 +1,25 @@
+diff --git a/build/b_stats.lua b/build/b_stats.lua
+index 98e6fd7..3377c53 100644
+--- a/build/b_stats.lua
++++ b/build/b_stats.lua
+@@ -5,6 +5,7 @@ local content_registry = require 'data.game_modes.content_registry'
+ local recipe_index = require 'build.recipe_index'
+ local components = require 'build.building_components'
+ local price_policy = require 'build.price_policy'
++local engine_fuel = require 'build.engine_fuel'
+ 
+ local function ensure_stats_root(b)
+     if type(b.stats) ~= 'table' then
+@@ -452,10 +453,8 @@ end
+ local function get_engine_fuel_order(b, engine_efficiency)
+     local fuel_keys = {}
+ 
+-    if b and b.p and b.p.engine and type(b.p.engine.fuel) == 'table' then
+-        for resource in pairs(b.p.engine.fuel) do
+-            fuel_keys[resource] = true
+-        end
++    for resource in pairs(engine_fuel.get_union(b)) do
++        fuel_keys[resource] = true
+     end
+ 
+     collect_keys(engine_efficiency.history.fuel_spent, fuel_keys)

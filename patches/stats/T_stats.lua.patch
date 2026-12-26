@@ -1,0 +1,26 @@
+diff --git a/stats/T_stats.lua b/stats/T_stats.lua
+index 8083ce9..4f38051 100644
+--- a/stats/T_stats.lua
++++ b/stats/T_stats.lua
+@@ -6,6 +6,7 @@ local warehouse = require 'build.uniq.warehouse'
+ local shift = require 'agents.states.shift'
+ local runtime_lists = require 'build.runtime_lists'
+ local components = require 'build.building_components'
++local engine_fuel = require 'build.engine_fuel'
+ local profiler = require 'libs.sa_profiler'
+ 
+ -- UI reads only the last complete snapshot; partial refreshes fill the working buffer.
+@@ -121,11 +122,11 @@ local function add_resource_amounts(target, storage, target_key)
+ end
+ 
+ local function add_engine_fuel_amounts(target, b)
+-    if not b or not b.p or not b.p.engine or type(b.p.engine.fuel) ~= 'table' or type(b.storage) ~= 'table' then
++    if not b or not b.p or not b.p.engine or type(b.storage) ~= 'table' then
+         return
+     end
+ 
+-    for resource, _ in pairs(b.p.engine.fuel) do
++    for resource, _ in pairs(engine_fuel.get_union(b)) do
+         if resource ~= 'coins' then
+             local resource_data = ensure_resource_data(target, resource)
+             resource_data.engine_fuel_resource = true

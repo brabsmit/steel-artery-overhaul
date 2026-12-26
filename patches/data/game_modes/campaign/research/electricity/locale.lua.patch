@@ -1,0 +1,52 @@
+diff --git a/data/game_modes/campaign/research/electricity/locale.lua b/data/game_modes/campaign/research/electricity/locale.lua
+index e319d92..3cbb6f2 100644
+--- a/data/game_modes/campaign/research/electricity/locale.lua
++++ b/data/game_modes/campaign/research/electricity/locale.lua
+@@ -1,38 +1,38 @@
+ return {
+     de = {
+         name = 'Elektrizität',
+-        description = '??',
++        description = 'Unlocks the Imperial Dynamo Generator.\nElectrifies the entire train for +30% production speed, +30% research speed, and +15% locomotive power.',
+     },
+     en = {
+         name = 'Electricity',
+-        description = '??',
++        description = 'Unlocks the Imperial Dynamo Generator.\nElectrifies the entire train for +30% production speed, +30% research speed, and +15% locomotive power.',
+     },
+     es = {
+         name = 'Electricidad',
+-        description = '??',
++        description = 'Unlocks the Imperial Dynamo Generator.\nElectrifies the entire train for +30% production speed, +30% research speed, and +15% locomotive power.',
+     },
+     fr = {
+         name = 'Électricité',
+-        description = '??',
++        description = 'Unlocks the Imperial Dynamo Generator.\nElectrifies the entire train for +30% production speed, +30% research speed, and +15% locomotive power.',
+     },
+     ja = {
+         name = '電気',
+-        description = '??',
++        description = 'Unlocks the Imperial Dynamo Generator.\nElectrifies the entire train for +30% production speed, +30% research speed, and +15% locomotive power.',
+     },
+     pl = {
+         name = 'Elektryczność',
+-        description = '??',
++        description = 'Unlocks the Imperial Dynamo Generator.\nElectrifies the entire train for +30% production speed, +30% research speed, and +15% locomotive power.',
+     },
+     pt = {
+         name = 'Eletricidade',
+-        description = '??',
++        description = 'Unlocks the Imperial Dynamo Generator.\nElectrifies the entire train for +30% production speed, +30% research speed, and +15% locomotive power.',
+     },
+     ru = {
+         name = 'Электричество',
+-        description = '??',
++        description = 'Unlocks the Imperial Dynamo Generator.\nElectrifies the entire train for +30% production speed, +30% research speed, and +15% locomotive power.',
+     },
+     zh = {
+         name = '电力',
+-        description = '??',
++        description = 'Unlocks the Imperial Dynamo Generator.\nElectrifies the entire train for +30% production speed, +30% research speed, and +15% locomotive power.',
+     },
+ }

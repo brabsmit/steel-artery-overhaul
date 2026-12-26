@@ -1,0 +1,17 @@
+diff --git a/data/game_modes/campaign/research/taxes/research.lua b/data/game_modes/campaign/research/taxes/research.lua
+index ac45802..6a801b7 100644
+--- a/data/game_modes/campaign/research/taxes/research.lua
++++ b/data/game_modes/campaign/research/taxes/research.lua
+@@ -1,11 +1,9 @@
+ return {
+     id = 'taxes',
+     name = 'taxes',
+-    disabled_hidden = true,
+-    cost = 1,
++    cost = 4,
+     requires = {
+         price_regulation = {0.5, 1, 0.5, 0},
+-        law_enforcement = {1, 0, 0, 1},
+     },
+     pos = {1, 6},
+ }

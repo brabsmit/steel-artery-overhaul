@@ -1,0 +1,51 @@
+diff --git a/agents/runtime_lists.lua b/agents/runtime_lists.lua
+index b1966f0..1fd68a2 100644
+--- a/agents/runtime_lists.lua
++++ b/agents/runtime_lists.lua
+@@ -7,6 +7,14 @@ local function is_moving_state(a)
+     return a and (a.activity_state == 'move' or a.activity_state == 'walk')
+ end
+ 
++-- Bumped on every runtime_agents membership change (agent created,
++-- destroyed, or list rebuilt). Consumers that cache a snapshot of
++-- the agent set key validity on this revision instead of the table
++-- identity, which is mutated in place by add/remove.
++local function bump_runtime_revision()
++    T.agent_runtime_list_revision = (T.agent_runtime_list_revision or 0) + 1
++end
++
+ local function ensure_tables()
+     T.runtime_agents = T.runtime_agents or {}
+     T.runtime_agent_slots = T.runtime_agent_slots or {}
+@@ -14,6 +22,7 @@ local function ensure_tables()
+     T.agent_hour_marks = T.agent_hour_marks or {}
+     T.moving_agents = T.moving_agents or {}
+     T.moving_agent_slots = T.moving_agent_slots or {}
++    T.agent_runtime_list_revision = T.agent_runtime_list_revision or 0
+ end
+ 
+ local function clear_tables()
+@@ -23,6 +32,7 @@ local function clear_tables()
+     T.agent_hour_marks = {}
+     T.moving_agents = {}
+     T.moving_agent_slots = {}
++    bump_runtime_revision()
+ end
+ 
+ local function add_to_list(list, slots, a)
+@@ -38,6 +48,7 @@ local function add_to_list(list, slots, a)
+ 
+     if list == T.runtime_agents then
+         T.agent_runtime_list_dirty = true
++        bump_runtime_revision()
+     end
+ end
+ 
+@@ -60,6 +71,7 @@ local function remove_from_list(list, slots, agent_id)
+ 
+     if list == T.runtime_agents then
+         T.agent_runtime_list_dirty = true
++        bump_runtime_revision()
+     end
+ end
+ 

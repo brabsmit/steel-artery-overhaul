@@ -1,0 +1,16 @@
+diff --git a/data/game_modes/package_registry.lua b/data/game_modes/package_registry.lua
+index d15ea95..d35a79f 100644
+--- a/data/game_modes/package_registry.lua
++++ b/data/game_modes/package_registry.lua
+@@ -452,6 +452,11 @@ local function validate_current_building_refs(errors, record, references)
+ 
+     if type(building.engine) == 'table' then
+         validate_resource_map('engine.fuel', building.engine.fuel, 'engine fuel')
++        if type(building.engine.fuel_alternatives) == 'table' then
++            for index, alternative in ipairs(building.engine.fuel_alternatives) do
++                validate_resource_map('engine.fuel_alternatives.' .. tostring(index), alternative, 'engine fuel alternative')
++            end
++        end
+     end
+ 
+     if type(building.production) == 'table' then

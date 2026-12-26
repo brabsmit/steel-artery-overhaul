@@ -1,0 +1,13 @@
+diff --git a/data/game_modes/campaign/buildings/cabin_t1/building.lua b/data/game_modes/campaign/buildings/cabin_t1/building.lua
+index 68376f4..a9c5d71 100644
+--- a/data/game_modes/campaign/buildings/cabin_t1/building.lua
++++ b/data/game_modes/campaign/buildings/cabin_t1/building.lua
+@@ -4,7 +4,7 @@ return {
+     category_order = 3,
+     type = 'cabin',
+     costs = {iron_plates = 400, iron_parts = 300, copper_parts = 300, furniture = 50, glass = 100},
+-    points = {manual = 300, creative = 500, intellectual = 500},
++    points = {manual = 220, creative = 340, intellectual = 340},
+     w = 10,
+     h = 10,
+     work = {

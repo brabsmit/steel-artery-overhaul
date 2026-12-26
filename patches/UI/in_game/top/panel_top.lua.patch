@@ -1,0 +1,98 @@
+diff --git a/UI/in_game/top/panel_top.lua b/UI/in_game/top/panel_top.lua
+index a7f2b1b..5c5efc9 100644
+--- a/UI/in_game/top/panel_top.lua
++++ b/UI/in_game/top/panel_top.lua
+@@ -1,6 +1,11 @@
+ local M = {}
+ 
+ local panel_top_train = require 'UI.in_game.top.panel_top_train'
++local panel_directory = require 'UI.in_game.panel_directory'
++local seasons = require 'train.seasons'
++local market = require 'train.market'
++local reputation = require 'train.reputation'
++local protocols = require 'train.protocols'
+ local icon_atlas = require 'UI.icon_atlas'
+ 
+ local last_speed = 1
+@@ -93,10 +98,26 @@ local c_panel = SA_UI.zero('center', 'top', nil, nil, C.offset)
+ 
+         c_row1:add_children(b_pause, b_speed1, b_speed2, b_speed3, b_speed4, c_time)
+ 
++    local b_directory = SA_UI.small_button()
++    b_directory:set_text(LI.directory_button)
++    b_directory:add_event('released', function()
++        panel_directory.toggle()
++    end)
++
++    local b_telemetry = SA_UI.small_button()
++    b_telemetry:set_text(LI.top_telemetry_default)
++    b_telemetry:add_event('released', function()
++        panel_directory.show('governance')
++    end)
++
++    local c_top_bar = SA_UI.zero()
++    c_top_bar:set_behaviour('h', nil, C.element_gap)
++    c_top_bar:add_children(c_row1, b_directory, b_telemetry)
++
+     local c_region = panel_top_train.init()
+     c_region:set_size(c_row1.w, nil, nil, nil)
+ 
+-c_panel:add_children(c_row1, c_region)
++c_panel:add_children(c_top_bar, c_region)
+ c_panel:hide(true)
+ 
+ local function set_panel_centered()
+@@ -134,6 +155,7 @@ end
+ 
+ function M.hide()
+     c_panel:hide(true)
++    panel_directory.hide()
+ end
+ 
+ function M.show()
+@@ -154,11 +176,45 @@ function M.refresh_locale()
+     end
+ end
+ 
++local last_hud_refresh_t = -1
++
+ function M.event_update()
+     c_time:set_text(TIME.get_game_time(), 'S_light')
+     t_real_time:set_text(LI.time_realtime_desc .. ': ' .. TIME.get_real_time())
+ 
+     panel_top_train.event_update()
++
++    local now_t = love and love.timer and love.timer.getTime and love.timer.getTime() or 0
++    if last_hud_refresh_t < 0 or (now_t - last_hud_refresh_t) >= 0.25 then
++        last_hud_refresh_t = now_t
++        local blocked_count = #panel_directory.get_blocked_buildings()
++        if blocked_count > 0 then
++            b_directory:set_text(string.format(LI.directory_button_alert, blocked_count))
++            b_directory:set_text_color({love.math.colorFromBytes(245, 160, 120)})
++        else
++            b_directory:set_text(LI.directory_button)
++            b_directory:set_text_color(C.UI_colors.text)
++        end
++
++        local cur_season = seasons.get_current()
++        local cur_tier = reputation.get_tier()
++        local cur_wave = market.get_wave()
++        local active_prot = nil
++        for _, pr in ipairs(protocols.PROTOCOLS) do
++            if protocols.is_active(pr.id) then active_prot = pr.name break end
++        end
++        local tele_text = active_prot
++            and string.format('%s D%d | %s | [!] %s', cur_season.name, seasons.get_day_in_season(), cur_tier.name, active_prot)
++            or string.format('%s D%d | %s | %s', cur_season.name, seasons.get_day_in_season(), cur_tier.name, cur_wave.name)
++        b_telemetry:set_text(tele_text)
++        if active_prot or (cur_season.id == 'winter' and not seasons.is_train_warmed()) or cur_tier.id == 'outlaw' then
++            b_telemetry:set_text_color({love.math.colorFromBytes(245, 160, 120)})
++        elseif cur_tier.id == 'viceroy' or cur_season.id == 'autumn' then
++            b_telemetry:set_text_color(C.UI_colors.increase)
++        else
++            b_telemetry:set_text_color(C.UI_colors.text)
++        end
++    end
+     refresh_panel_position()
+ end
+ 

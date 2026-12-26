@@ -1,0 +1,17 @@
+diff --git a/data/game_modes/campaign/tutorial/step_008/step.lua b/data/game_modes/campaign/tutorial/step_008/step.lua
+index 6a274a9..96125c8 100644
+--- a/data/game_modes/campaign/tutorial/step_008/step.lua
++++ b/data/game_modes/campaign/tutorial/step_008/step.lua
+@@ -9,12 +9,6 @@ return {
+             state = {
+                 'builded',
+             },
+-            tile = {
+-                {
+-                    45,
+-                    56,
+-                },
+-            },
+         },
+     },
+     strings = {

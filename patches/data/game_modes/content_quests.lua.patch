@@ -1,0 +1,13 @@
+diff --git a/data/game_modes/content_quests.lua b/data/game_modes/content_quests.lua
+index 615af47..d91e7a8 100644
+--- a/data/game_modes/content_quests.lua
++++ b/data/game_modes/content_quests.lua
+@@ -10,4 +10,8 @@ function M.get_active_quest_description(quest_id, opts)
+     return content_locale.get_active_quest_description(quest_id, opts)
+ end
+ 
++function M.get_active_quest_hint(quest_id, opts)
++    return content_locale.get_active_quest_hint(quest_id, opts)
++end
++
+ return M

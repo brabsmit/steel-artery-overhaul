@@ -1,0 +1,43 @@
+diff --git a/data/game_modes/campaign/quests/campaign_imperor_visit_capitals/quest.lua b/data/game_modes/campaign/quests/campaign_imperor_visit_capitals/quest.lua
+index e1391c1..d103443 100644
+--- a/data/game_modes/campaign/quests/campaign_imperor_visit_capitals/quest.lua
++++ b/data/game_modes/campaign/quests/campaign_imperor_visit_capitals/quest.lua
+@@ -1,19 +1,19 @@
+-return {
+-    id = 'campaign_imperor_visit_capitals',
+-    order = 4,
+-    author = 'imperor',
+-    win_cond = {
+-        all_reachable_capitals = true,
+-    },
+-    reward = {
+-        reputation = {
+-            imperor = 5000,
+-        },
+-    },
+-    decline_penalty = {
+-        game_over = true,
+-    },
+-    description_placeholders = {
+-        name = 'train_name',
+-    },
+-}
++return {
++    id = 'campaign_imperor_visit_capitals',
++    order = 4,
++    author = 'imperor',
++    win_cond = {
++        all_reachable_capitals = true,
++    },
++    reward = {
++        reputation = {
++            imperor = 5000,
++        },
++    },
++    decline_penalty = {
++        reputation = { imperor = -100 },
++    },
++    description_placeholders = {
++        name = 'train_name',
++    },
++}

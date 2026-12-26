@@ -1,0 +1,18 @@
+diff --git a/data/game_modes/campaign/buildings/industrial_furnace/building.lua b/data/game_modes/campaign/buildings/industrial_furnace/building.lua
+index 33f0f04..bd3138b 100644
+--- a/data/game_modes/campaign/buildings/industrial_furnace/building.lua
++++ b/data/game_modes/campaign/buildings/industrial_furnace/building.lua
+@@ -1,11 +1,11 @@
+ return {
+     id = 'industrial_furnace',
+-    category = 'production',
++    category = 'production',
+     category_order = 1,
+     type = 'base',
+     research_required = 'smelting',
+     costs = {iron_plates = 100, iron_parts = 50, copper_parts = 30, ceramic = 50},
+-    points = {manual = 250, creative = 50, intellectual = 200},
++    points = {manual = 130, creative = 30, intellectual = 95},
+     w = 7,
+     h = 6,
+     work = {

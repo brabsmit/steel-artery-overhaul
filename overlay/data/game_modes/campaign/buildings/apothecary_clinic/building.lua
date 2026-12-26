@@ -1,0 +1,41 @@
+return {
+    id = 'apothecary_clinic',
+    category = 'service',
+    category_order = 8,
+    type = 'base',
+    research_required = 'apothecary',
+    components = {service_user_work_render = true},
+    costs = {iron_plates = 18, iron_parts = 16, glass = 24, ceramic = 18, furniture = 10},
+    points = {manual = 22, intellectual = 36, creative = 16},
+    w = 3,
+    h = 3,
+    work = {
+        salary = 13,
+        shifts = {
+            {0, 8},
+            {8, 16},
+            {16, 24},
+        },
+        max_employees = 1,
+    },
+    service = {
+        {
+            key = 'alchemical_tonic',
+            icon = 'alchemical_ingredients',
+            price = 38,
+            duration = 20,
+            benefits = {energy = 65, hygiene = 65, happiness = 40},
+            costs = {alchemical_ingredients = 2, clay = 2},
+            max_users = 3,
+        },
+        {
+            key = 'herbal_salve',
+            icon = 'herbs',
+            price = 26,
+            duration = 15,
+            benefits = {energy = 45, hygiene = 50, happiness = 25},
+            costs = {herbs = 4, water = 4},
+            max_users = 3,
+        },
+    },
+}

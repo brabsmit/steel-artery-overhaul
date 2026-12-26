@@ -1,0 +1,59 @@
+diff --git a/data/game_modes/campaign/quests/campaign1/quest.lua b/data/game_modes/campaign/quests/campaign1/quest.lua
+index 6ae710f..6482edb 100644
+--- a/data/game_modes/campaign/quests/campaign1/quest.lua
++++ b/data/game_modes/campaign/quests/campaign1/quest.lua
+@@ -1,27 +1,27 @@
+-return {
+-    id = 'campaign1',
+-    order = 1,
+-    author = 'imperor',
+-    win_cond = {
+-        build = {'engine_t1', 'cabin_t1'},
+-    },
+-    reward = {
+-        reputation = {
+-            imperor = 100,
+-        },
+-    },
+-    decline_penalty = {
+-        game_over = true,
+-    },
+-    next_quest = {
+-        win = 'campaign2',
+-    },
+-    next_quest_delay = {
+-        win = {
+-            quest = 'campaign_imperor_glory',
+-            distance_all_time_km = 50,
+-        },
+-    },
+-    start_quest = true,
+-    no_notify = true,
+-}
++return {
++    id = 'campaign1',
++    order = 1,
++    author = 'imperor',
++    win_cond = {
++        build = {'engine_t1', 'cabin_t1'},
++    },
++    reward = {
++        reputation = {
++            imperor = 100,
++        },
++    },
++    decline_penalty = {
++        reputation = { imperor = -100 },
++    },
++    next_quest = {
++        win = 'campaign2',
++    },
++    next_quest_delay = {
++        win = {
++            quest = 'campaign_imperor_glory',
++            distance_all_time_km = 15,
++        },
++    },
++    start_quest = true,
++    no_notify = true,
++}

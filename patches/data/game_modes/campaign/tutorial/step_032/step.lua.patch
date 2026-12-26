@@ -1,0 +1,11 @@
+diff --git a/data/game_modes/campaign/tutorial/step_032/step.lua b/data/game_modes/campaign/tutorial/step_032/step.lua
+index 4eea9d2..4ba4a54 100644
+--- a/data/game_modes/campaign/tutorial/step_032/step.lua
++++ b/data/game_modes/campaign/tutorial/step_032/step.lua
+@@ -1,5 +1,5 @@
+ return {
+     id = 'step_032',
+-    order = 33,
++    order = 32,
+     interface = {'dashboard_filters'},
+ }

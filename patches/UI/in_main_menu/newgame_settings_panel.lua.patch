@@ -1,0 +1,13 @@
+diff --git a/UI/in_main_menu/newgame_settings_panel.lua b/UI/in_main_menu/newgame_settings_panel.lua
+index cb373ea..550e6be 100644
+--- a/UI/in_main_menu/newgame_settings_panel.lua
++++ b/UI/in_main_menu/newgame_settings_panel.lua
+@@ -98,6 +98,8 @@ local function get_preset_display_options(fallback_settings)
+         default_name = LI.newgame_presets_default_name,
+         default_description = get_default_preset_description(),
+         new_preset_name = LI.newgame_presets_new,
++        freeplay_name = LI.newgame_presets_freeplay_name,
++        freeplay_description = LI.newgame_presets_freeplay_desc,
+         fallback_settings = fallback_settings,
+     }
+ end

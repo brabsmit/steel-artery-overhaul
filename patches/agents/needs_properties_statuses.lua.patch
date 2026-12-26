@@ -1,0 +1,14 @@
+diff --git a/agents/needs_properties_statuses.lua b/agents/needs_properties_statuses.lua
+index 839adf9..e4bcf9e 100644
+--- a/agents/needs_properties_statuses.lua
++++ b/agents/needs_properties_statuses.lua
+@@ -69,7 +69,8 @@ function M.remove_status(a, status)
+ end
+ 
+ function M.instant_need_change(a, need, value)
+-    a.needs[need].value = math.clamp(a.needs[need].value + value, 0, 100)    
++    if not (a and a.needs and a.needs[need]) then return end
++    a.needs[need].value = math.clamp(a.needs[need].value + value, 0, 100)
+ end
+ 
+ return M

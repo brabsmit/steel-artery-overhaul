@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/quests/campaign1/locale.lua b/data/game_modes/campaign/quests/campaign1/locale.lua
+index 7b276f2..feed850 100644
+--- a/data/game_modes/campaign/quests/campaign1/locale.lua
++++ b/data/game_modes/campaign/quests/campaign1/locale.lua
+@@ -5,6 +5,7 @@ return {
+     },
+     en = {
+         title = 'Assemble the heap of scrap',
++        hint = 'The starter chassis is full of workshops and storage. Extend the train with a new chassis first, then clear the old structures — prebuild frames under tall buildings to speed things up.',
+         desc = 'Congratulations, Mayor. This wreck on the rails is your problem now.\n\nScrounge something worthwhile from the junk that was scraped together through donations across the capital. Something missing? Not my concern. Figure it out yourself.\n\nHow touching that the people are so "inspired" by the revival of Steelpolis. The Imperial Council convenes soon, and I need tangible results. Let those chatterboxes choke when they see your heap of metal in action.\n\nThe city is crawling with layabouts who have the nerve to complain there\'s no work. Perfect. Plenty of desperate hands, ready to toil for pennies just to improve their miserable lot. Use them.\n\nYour task is to make this pile of metal move. Do it quickly. I won\'t tolerate failure.',
+     },
+     es = {

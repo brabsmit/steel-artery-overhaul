@@ -1,0 +1,125 @@
+diff --git a/train/distance.lua b/train/distance.lua
+index 0700a8b..23331bd 100644
+--- a/train/distance.lua
++++ b/train/distance.lua
+@@ -137,11 +137,57 @@ local function end_changing_region()
+     T.changing_region = nil
+ end
+ 
++local next_region_distance = nil
++local next_region_id = nil
++local destination_city_name = nil
++local destination_region = nil
++local destination_city_size = nil
++local destination_city_cx = nil
++local destination_city_cy = nil
++local update_destination_city_name
++local REGION_BORDER_EPSILON = 0.000001
++local DISTANCE_EPSILON_KM = 0.000001
++local AUTO_BRAKE_MARGIN_KM = 0.02
++local DESTINATION_STOP_SNAP_EPSILON_KM = 0.05
++local segment_region_spans_cache = setmetatable({}, {__mode = 'k'})
++
+ function M.on_destination_reached()
+     if not moving.stop_at_destination() then
+         return false
+     end
+ 
++    -- Record the city we stopped at (for trading); cleared when the
++    -- train departs again via moving.start().
++    if S.map_train.destination and S.map_train.destination.is_city then
++        if destination_city_name == nil and update_destination_city_name then
++            update_destination_city_name()
++        end
++        S.at_city = {
++            name = destination_city_name or S.map_train.destination.city_name,
++            region = destination_region or S.region,
++            size = destination_city_size,
++            cx = destination_city_cx,
++            cy = destination_city_cy,
++        }
++        local ok_trade, trade = pcall(require, 'train.trade')
++        local ok_ch, charters = pcall(require, 'train.charters')
++        -- Run depot refuel & Express fare BEFORE auto-trade so Express income
++        -- isn't blocked by auto-sell filling coins and can fund auto-buys.
++        if ok_trade and trade and trade.apply_depot_arrival_bonus then
++            trade.apply_depot_arrival_bonus()
++        end
++        if ok_ch and charters and charters.on_city_arrival then
++            charters.on_city_arrival(S.at_city)
++        end
++        if ok_trade and trade and trade.run_auto_trade then
++            trade.run_auto_trade()
++        end
++        local ok_e, empire = pcall(require, 'train.empire')
++        if ok_e and empire and empire.log_chronicle and S.at_city.name then
++            empire.log_chronicle('Arrived at ' .. tostring(S.at_city.name) .. ' (' .. tostring(S.at_city.region or '') .. ')')
++        end
++    end
++
+     S.map_train.destination = nil
+     S.map_train.route = nil
+ 
+@@ -152,21 +198,14 @@ function M.on_destination_reached()
+     return true
+ end
+  
+-local next_region_distance = nil
+-local next_region_id = nil
+-local destination_city_name = nil
+-local destination_region = nil
+-local REGION_BORDER_EPSILON = 0.000001
+-local DISTANCE_EPSILON_KM = 0.000001
+-local AUTO_BRAKE_MARGIN_KM = 0.02
+-local DESTINATION_STOP_SNAP_EPSILON_KM = 0.05
+-local segment_region_spans_cache = setmetatable({}, {__mode = 'k'})
+-
+ local function clear_route_cache()
+     next_region_distance = nil
+     next_region_id = nil
+     destination_city_name = nil
+     destination_region = nil
++    destination_city_size = nil
++    destination_city_cx = nil
++    destination_city_cy = nil
+ end
+ 
+ local function collect_segment_cell_candidates(cells, segment)
+@@ -354,9 +393,12 @@ local function get_cell_at_segment_t(cells, segment, t)
+     return polygon_map.get_cell_at_mouse(x, y)
+ end
+ 
+-local function update_destination_city_name()
++update_destination_city_name = function()
+     destination_city_name = nil
+     destination_region = nil
++    destination_city_size = nil
++    destination_city_cx = nil
++    destination_city_cy = nil
+     
+     if not S.map_train.destination or not S.map_data or not S.map_data.railways then return end
+     
+@@ -387,14 +429,19 @@ local function update_destination_city_name()
+     
+     -- Проверяем город (только если маршрут установлен именно в город)
+     if dest.is_city then
+-        if dest_cell and dest_cell.city then
+-            destination_city_name = generated_names.get_city_name(dest_cell.city, dest_cell.region)
+-        else
++        local city_cell = (dest_cell and dest_cell.city) and dest_cell or nil
++        if not city_cell then
+             local fallback_cell = dest.t < 0.5 and cells[dest_segment.cell_a] or cells[dest_segment.cell_b]
+             if fallback_cell and fallback_cell.city then
+-                destination_city_name = generated_names.get_city_name(fallback_cell.city, fallback_cell.region)
++                city_cell = fallback_cell
+             end
+         end
++        if city_cell then
++            destination_city_name = generated_names.get_city_name(city_cell.city, city_cell.region)
++            destination_city_size = city_cell.city.size
++            destination_city_cx = city_cell.cx
++            destination_city_cy = city_cell.cy
++        end
+     end
+ end
+ 

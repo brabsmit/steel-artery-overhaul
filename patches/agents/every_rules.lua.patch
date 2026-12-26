@@ -1,0 +1,23 @@
+diff --git a/agents/every_rules.lua b/agents/every_rules.lua
+index 496a261..526f850 100644
+--- a/agents/every_rules.lua
++++ b/agents/every_rules.lua
+@@ -181,9 +181,15 @@ function M.every_minute(a)
+ 
+     -- Богатство
+     if a.holdings.coins > a.p.holdings.max_coins then
+-        if not statuses.rich then nps.add_status(a, 'rich') end
+-        if a.holdings.workplace and get_work_state_module().dismiss_employee(a, false) then
+-            return
++        local vet_ok, veterancy = pcall(require, 'agents.veterancy')
++        local exempt = vet_ok and veterancy and veterancy.is_exempt_from_rich_quit and veterancy.is_exempt_from_rich_quit(a)
++        if not exempt then
++            if not statuses.rich then nps.add_status(a, 'rich') end
++            if a.holdings.workplace and get_work_state_module().dismiss_employee(a, false) then
++                return
++            end
++        elseif statuses.rich then
++            nps.remove_status(a, 'rich')
+         end
+     elseif statuses.rich then
+         nps.remove_status(a, 'rich')

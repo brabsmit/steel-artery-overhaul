@@ -1,0 +1,52 @@
+diff --git a/data/game_modes/campaign/research/cathedral/locale.lua b/data/game_modes/campaign/research/cathedral/locale.lua
+index 746ca90..6671b31 100644
+--- a/data/game_modes/campaign/research/cathedral/locale.lua
++++ b/data/game_modes/campaign/research/cathedral/locale.lua
+@@ -1,38 +1,38 @@
+ return {
+     de = {
+         name = 'Kathedrale',
+-        description = 'Schaltet ein neues Gebäude frei — Kathedrale.\nDies ist ein Superprojekt ???.',
++        description = 'Schaltet ein neues Gebäude frei — Kathedrale.\nDies ist ein Superprojekt.',
+     },
+     en = {
+         name = 'Cathedral',
+-        description = 'Unlocks a new building — Cathedral.\nThis is a superproject ???.',
++        description = 'Unlocks a Grand Monument — Cathedral of the Iron Rail.\nServes 10 citizens at once for soaring happiness and energy, inspiring all species aboard.',
+     },
+     es = {
+         name = 'Catedral',
+-        description = 'Desbloquea un nuevo edificio — Catedral.\nEste es un superproyecto ???.',
++        description = 'Desbloquea un nuevo edificio — Catedral.\nEste es un superproyecto.',
+     },
+     fr = {
+         name = 'Cathédrale',
+-        description = 'Débloque un nouveau bâtiment — Cathédrale.\nC\'est un superprojet ???.',
++        description = 'Débloque un nouveau bâtiment — Cathédrale.\nC\'est un superprojet.',
+     },
+     ja = {
+         name = '大聖堂',
+-        description = '新しい建物を解禁 — 大聖堂。\nスーパープロジェクト???',
++        description = '新しい建物を解禁 — 大聖堂。\nスーパープロジェクト。',
+     },
+     pl = {
+         name = 'Katedra',
+-        description = 'Odblokowuje nowy budynek — Katedra.\nTo superprojekt ???.',
++        description = 'Odblokowuje nowy budynek — Katedra.\nTo superprojekt.',
+     },
+     pt = {
+         name = 'Catedral',
+-        description = 'Desbloqueia um novo edifício — Catedral.\nEste é um superprojeto ???.',
++        description = 'Desbloqueia um novo edifício — Catedral.\nEste é um superprojeto.',
+     },
+     ru = {
+         name = 'Собор',
+-        description = 'Открывает новое здание — Собор.\nЭто сверхпроект ???.',
++        description = 'Открывает новое здание — Собор.\nЭто сверхпроект.',
+     },
+     zh = {
+         name = '大教堂',
+-        description = '解锁新建筑——大教堂。\n这是一个超级项目???。',
++        description = '解锁新建筑——大教堂。\n这是一个超级项目。',
+     },
+ }

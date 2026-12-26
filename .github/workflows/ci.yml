@@ -1,0 +1,83 @@
+name: Clean-Room & Syntax CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify clean-room repository hygiene (no base-game files or local paths)
+        run: |
+          set -euo pipefail
+          for forbidden in game extracted build dist tools; do
+            if [ -d "$forbidden" ]; then
+              echo "ERROR: Forbidden directory '$forbidden/' must not be committed to the clean-room repo."
+              exit 1
+            fi
+          done
+          if grep -rnI --exclude-dir=.git --exclude-dir=.github 'C:\\Users\\' . ; then
+            echo "ERROR: Hardcoded local user path found in tracked files."
+            exit 1
+          fi
+          echo "Clean-room hygiene check PASSED."
+
+      - name: Validate Lua 5.1 / LuaJIT syntax across all overlay/**/*.lua
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq luajit
+          python3 - <<'PY'
+          import pathlib, subprocess, sys
+          files = sorted(pathlib.Path("overlay").rglob("*.lua"))
+          bad = 0
+          for f in files:
+              res = subprocess.run(["luajit", "-bl", str(f)], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+              if res.returncode != 0:
+                  print(f"SYNTAX ERROR in {f}:\n{res.stderr}", file=sys.stderr)
+                  bad += 1
+          print(f"[CI] Checked {len(files)} overlay Lua files, errors={bad}")
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: Validate unified diff headers in patches/**/*.patch
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys
+          patches = sorted(pathlib.Path("patches").rglob("*.patch"))
+          if not patches:
+              print("ERROR: No patch files found under patches/", file=sys.stderr)
+              sys.exit(1)
+          bad = 0
+          for p in patches:
+              data = p.read_bytes()
+              if b"--- a/" not in data or b"+++ b/" not in data:
+                  print(f"INVALID PATCH HEADER: {p}", file=sys.stderr)
+                  bad += 1
+              if b"a/extracted/" in data or b"b/game/" in data:
+                  print(f"UNNORMALIZED PATH IN PATCH: {p}", file=sys.stderr)
+                  bad += 1
+          print(f"[CI] Validated {len(patches)} unified patch files, errors={bad}")
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: Validate PowerShell script syntax
+        run: |
+          pwsh -NoProfile -Command '
+            $errors = 0
+            foreach ($f in Get-ChildItem scripts -Filter *.ps1) {
+              $tokens = $null; $parseErrors = $null
+              [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$parseErrors)
+              if ($parseErrors.Count -gt 0) {
+                Write-Host "SYNTAX ERROR in $($f.Name):" -ForegroundColor Red
+                $parseErrors | ForEach-Object { Write-Host "  $_" }
+                $errors++
+              }
+            }
+            Write-Host "[CI] PowerShell syntax checked, errors=$errors"
+            if ($errors -gt 0) { exit 1 }
+          '

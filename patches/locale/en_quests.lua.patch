@@ -1,0 +1,12 @@
+diff --git a/locale/en_quests.lua b/locale/en_quests.lua
+index 4837e9b..2ef1796 100644
+--- a/locale/en_quests.lua
++++ b/locale/en_quests.lua
+@@ -21,6 +21,7 @@ return {
+     time_format = 'Day %d, %02d:%02d',
+     task_destination = 'Reach the city of %s',
+     task_build = 'Build: %s',
++    task_hint_prefix = 'Hint: ',
+     author_imperor = 'The Emperor',
+     reward_reputation = 'Reward: %+d reputation with %s',
+     penalty_reputation = 'Failure penalty: %+d reputation with %s',

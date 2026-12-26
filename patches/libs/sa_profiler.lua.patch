@@ -1,0 +1,874 @@
+diff --git a/libs/sa_profiler.lua b/libs/sa_profiler.lua
+index fadfa15..36c65c7 100644
+--- a/libs/sa_profiler.lua
++++ b/libs/sa_profiler.lua
+@@ -1,33 +1,33 @@
+----@diagnostic disable: duplicate-index
+-local M = {}
+-
+--- === UI (экран профайлера) ===
+-local UI_PANEL_X = 1100 -- X-координата панели профайлера
+-local UI_GRAPH_WIDTH = 350 -- Ширина графика FPS
+-local UI_GRAPH_HEIGHT = 40 -- Высота графика FPS
+-local UI_GRAPH_SPACING = 20 -- Отступ между графиками
+-local UI_FPS_TICK_SPACING = 10 -- Отступы для делений FPS
+-local UI_FPS_MAX_POINTS = 300 -- Максимальное количество точек FPS-графика
+-local UI_EXTREME_THRESHOLD = 0.001 -- Порог для отображаемых экстремальных функций (секунды)
+-local UI_EXTREME_TIMEOUT = 10.0 -- Время, через которое экстремальная функция исчезает из списка (секунды)
+-local UI_MAX_EXTREME_FUNCTIONS = 10 -- Максимальное количество экстремальных функций в списке
+-local UI_COLOR_FUNCTION = {1, 0.5, 0} -- Цвет для всех отображаемых функций (оранжевый)
+-
+--- === Общие константы ===
++---@diagnostic disable: duplicate-index
++local M = {}
++
++-- === UI (экран профайлера) ===
++local UI_PANEL_X = 1100 -- X-координата панели профайлера
++local UI_GRAPH_WIDTH = 350 -- Ширина графика FPS
++local UI_GRAPH_HEIGHT = 40 -- Высота графика FPS
++local UI_GRAPH_SPACING = 20 -- Отступ между графиками
++local UI_FPS_TICK_SPACING = 10 -- Отступы для делений FPS
++local UI_FPS_MAX_POINTS = 300 -- Максимальное количество точек FPS-графика
++local UI_EXTREME_THRESHOLD = 0.001 -- Порог для отображаемых экстремальных функций (секунды)
++local UI_EXTREME_TIMEOUT = 10.0 -- Время, через которое экстремальная функция исчезает из списка (секунды)
++local UI_MAX_EXTREME_FUNCTIONS = 10 -- Максимальное количество экстремальных функций в списке
++local UI_COLOR_FUNCTION = {1, 0.5, 0} -- Цвет для всех отображаемых функций (оранжевый)
++
++-- === Общие константы ===
+ local profiler_enabled, frame = false, 0
+ local extreme_functions, extreme_functions_map, fps_history = {}, {}, {}
+ local session_stats, session_start_time = {}, 0
+ local profiled_modules, wrapped_functions = {}, {}
+ local session_counters = {}
+ local current_frame_counters = {}
+-
+--- === Новые переменные для отслеживания кадров ===
++
++-- === Новые переменные для отслеживания кадров ===
+ local frame_start_time = 0
+ local current_frame_functions = {}
+ local frame_history = {}
+ local FRAME_THRESHOLD = 0.018 -- 17 мс порог для тяжелых кадров
+-
+--- === GPU замеры ===
++
++-- === GPU замеры ===
+ local gpu_stats = {}
+ local gpu_active_timers = {}
+ local table_unpack = table.unpack or unpack
+@@ -65,63 +65,63 @@ local function finish_frame_counters(frame_number)
+         end
+     end
+ end
+-
+-local function get_func_name(func, key, parent_name)
+-    if type(func) ~= 'function' then
+-        return tostring(key or 'not_a_function'), tostring(parent_name or 'unknown')
+-    end
+-    local info = debug.getinfo(func, 'nS')
+-    local name = info and info.name or key or 'anonymous'
+-    local src = info and info.short_src or parent_name or 'unknown'
+-    return name, src
+-end
+-
+--- В update_session_stats сохраняем время вызова функции для текущего кадра
+-local function update_session_stats(fname, dt, module_name, name)
+-    if module_name == 'libs.sa_profiler' then return end
+-    if is_filtered_func_name(name or fname) then return end
+-    if not session_stats[fname] then
+-        session_stats[fname] = { total_time = 0, call_count = 0, max_time = 0, module = module_name or 'unknown' }
+-    end
+-    local s = session_stats[fname]
+-    s.total_time = s.total_time + dt
+-    s.call_count = s.call_count + 1
+-    if dt > s.max_time then s.max_time = dt end
+-    s._last_frame = frame
+-    s._last_dt = dt
+-
+-    -- Добавляем функцию в текущий кадр
+-    if current_frame_functions[fname] then
+-        current_frame_functions[fname].total_time = current_frame_functions[fname].total_time + dt
+-        current_frame_functions[fname].call_count = current_frame_functions[fname].call_count + 1
+-    else
+-        current_frame_functions[fname] = {
+-            total_time = dt,
+-            call_count = 1,
+-            module = module_name or 'unknown'
+-        }
+-    end
+-end
+-
+-local function should_skip_module(module_name)
+-    local skip_patterns = {
+-        '^libs%.sa_profiler',
+-        '^libs%.lovebird',
+-        '^love$'
+-    }
+-    for _, pattern in ipairs(skip_patterns) do
+-        if module_name:match(pattern) then return true end
+-    end
+-    return false
+-end
+-
+-local function format_stat_line(stat, use_max_time)
+-    local time_value = use_max_time and stat.max_time or stat.total_time
++
++local function get_func_name(func, key, parent_name)
++    if type(func) ~= 'function' then
++        return tostring(key or 'not_a_function'), tostring(parent_name or 'unknown')
++    end
++    local info = debug.getinfo(func, 'nS')
++    local name = info and info.name or key or 'anonymous'
++    local src = info and info.short_src or parent_name or 'unknown'
++    return name, src
++end
++
++-- В update_session_stats сохраняем время вызова функции для текущего кадра
++local function update_session_stats(fname, dt, module_name, name)
++    if module_name == 'libs.sa_profiler' then return end
++    if is_filtered_func_name(name or fname) then return end
++    if not session_stats[fname] then
++        session_stats[fname] = { total_time = 0, call_count = 0, max_time = 0, module = module_name or 'unknown' }
++    end
++    local s = session_stats[fname]
++    s.total_time = s.total_time + dt
++    s.call_count = s.call_count + 1
++    if dt > s.max_time then s.max_time = dt end
++    s._last_frame = frame
++    s._last_dt = dt
++
++    -- Добавляем функцию в текущий кадр
++    if current_frame_functions[fname] then
++        current_frame_functions[fname].total_time = current_frame_functions[fname].total_time + dt
++        current_frame_functions[fname].call_count = current_frame_functions[fname].call_count + 1
++    else
++        current_frame_functions[fname] = {
++            total_time = dt,
++            call_count = 1,
++            module = module_name or 'unknown'
++        }
++    end
++end
++
++local function should_skip_module(module_name)
++    local skip_patterns = {
++        '^libs%.sa_profiler',
++        '^libs%.lovebird',
++        '^love$'
++    }
++    for _, pattern in ipairs(skip_patterns) do
++        if module_name:match(pattern) then return true end
++    end
++    return false
++end
++
++local function format_stat_line(stat, use_max_time)
++    local time_value = use_max_time and stat.max_time or stat.total_time
+     return string.format("%16.3f | %7d | %17.3f | %s (%s)",
+         time_value * 1000, stat.call_count, stat.avg_time * 1000,
+-        (stat.name:match('^([^(]+)') or stat.name), stat.module)
+-end
+-
++        (stat.name:match('^([^(]+)') or stat.name), stat.module)
++end
++
+ local function write_session_report()
+     if not session_start_time then return end
+     local session_duration = love.timer.getTime() - session_start_time
+@@ -145,78 +145,78 @@ local function write_session_report()
+         fps_line,
+         string.format("Время сессии: %.2f секунд", session_duration)
+     }
+-
+ 
+ 
+-    local function create_stats_list(use_max_time)
+-        local stats_list = {}
+-        for fname, stats in pairs(session_stats) do
+-            table.insert(stats_list, {
++
++    local function create_stats_list(use_max_time)
++        local stats_list = {}
++        for fname, stats in pairs(session_stats) do
++            table.insert(stats_list, {
+                 name = fname, module = stats.module,
+-                total_time = stats.total_time, max_time = stats.max_time,
++                total_time = stats.total_time, max_time = stats.max_time,
+                 call_count = stats.call_count,
+-                avg_time = stats.total_time / stats.call_count
+-            })
+-        end
+-        local sort_field = use_max_time and 'max_time' or 'total_time'
+-        table.sort(stats_list, function(a, b) return a[sort_field] > b[sort_field] end)
+-        return stats_list
+-    end
+-
+-    -- Тяжелые функции по общему времени
+-    local sorted_stats = create_stats_list(false)
+-    table.insert(report_lines, "\n=== ТЯЖЕЛЫЕ ФУНКЦИИ (общее время больше 10 мс) ===")
+-    table.insert(report_lines, string.format("%18s | %7s | %19s | %s", "Общее время (мс)", "Вызовов", "Среднее время (мс)", "Функция (модуль)"))
+-    for _, stat in ipairs(sorted_stats) do
+-        local funcname = stat.name:match('^([^ ]+)')
+-        if stat.total_time * 1000 >= 10 and not is_filtered_func_name(funcname) then
+-            table.insert(report_lines, format_stat_line(stat, false))
+-        end
+-    end
+-
+-    -- Тяжелые функции по максимальному однократному времени
+-    local slow_functions = create_stats_list(true)
+-    table.insert(report_lines, "\n=== ТЯЖЕЛЫЕ ФУНКЦИИ (больше 1 мс за 1 выполнение) ===")
+-    table.insert(report_lines, string.format("%15s | %7s | %19s | %s", "     Время (мс)", "Вызовов", "Среднее время (мс)", "Функция (модуль)"))
+-    for _, stat in ipairs(slow_functions) do
+-        local funcname = stat.name:match('^([^ ]+)')
+-        if stat.max_time * 1000 >= 1 and not is_filtered_func_name(funcname) then
+-            table.insert(report_lines, string.format("%15.3f | %7d | %19.3f | %s (%s)", stat.max_time * 1000, stat.call_count, stat.avg_time * 1000, (stat.name:match('^([^(]+)') or stat.name), stat.module))
+-        end
+-    end
+-
+-    -- Таблица функций по частоте вызова
+-    table.insert(report_lines, "\n=== Частота выполнения функций больше 1 раза за кадр ===")
+-    local module_functions = {}
+-    for fname, stats in pairs(session_stats) do
+-        local module = stats.module
+-        if not module_functions[module] then
+-            module_functions[module] = {}
+-        end
+-        table.insert(module_functions[module], {
+-            name = fname,
+-            call_count = stats.call_count,
+-            total_time = stats.total_time,
+-            avg_time = stats.total_time / stats.call_count
+-        })
+-    end
+-    local all_functions = {}
+-    for module_name, functions in pairs(module_functions) do
+-        for _, func in ipairs(functions) do
+-            local calls_per_frame = frame > 0 and (func.call_count / frame) or 0
+-            local funcname = func.name:match('^([^ ]+)')
+-            if calls_per_frame > 1 and not is_filtered_func_name(funcname) then
+-                table.insert(all_functions, {
+-                    calls_per_frame = calls_per_frame,
+-                    call_count = func.call_count,
+-                    avg_time = func.avg_time * 1000,
+-                    name = func.name
+-                })
+-            end
+-        end
+-    end
+-    table.sort(all_functions, function(a, b) return a.calls_per_frame > b.calls_per_frame end)
+-    report_lines[#report_lines+1] = string.format("%18s | %7s | %19s | %s", "   Вызовов на кадр", "Вызовов", "Среднее время (мс)", "Функция (модуль)")
++                avg_time = stats.total_time / stats.call_count
++            })
++        end
++        local sort_field = use_max_time and 'max_time' or 'total_time'
++        table.sort(stats_list, function(a, b) return a[sort_field] > b[sort_field] end)
++        return stats_list
++    end
++
++    -- Тяжелые функции по общему времени
++    local sorted_stats = create_stats_list(false)
++    table.insert(report_lines, "\n=== ТЯЖЕЛЫЕ ФУНКЦИИ (общее время больше 10 мс) ===")
++    table.insert(report_lines, string.format("%18s | %7s | %19s | %s", "Общее время (мс)", "Вызовов", "Среднее время (мс)", "Функция (модуль)"))
++    for _, stat in ipairs(sorted_stats) do
++        local funcname = stat.name:match('^([^ ]+)')
++        if stat.total_time * 1000 >= 10 and not is_filtered_func_name(funcname) then
++            table.insert(report_lines, format_stat_line(stat, false))
++        end
++    end
++
++    -- Тяжелые функции по максимальному однократному времени
++    local slow_functions = create_stats_list(true)
++    table.insert(report_lines, "\n=== ТЯЖЕЛЫЕ ФУНКЦИИ (больше 1 мс за 1 выполнение) ===")
++    table.insert(report_lines, string.format("%15s | %7s | %19s | %s", "     Время (мс)", "Вызовов", "Среднее время (мс)", "Функция (модуль)"))
++    for _, stat in ipairs(slow_functions) do
++        local funcname = stat.name:match('^([^ ]+)')
++        if stat.max_time * 1000 >= 1 and not is_filtered_func_name(funcname) then
++            table.insert(report_lines, string.format("%15.3f | %7d | %19.3f | %s (%s)", stat.max_time * 1000, stat.call_count, stat.avg_time * 1000, (stat.name:match('^([^(]+)') or stat.name), stat.module))
++        end
++    end
++
++    -- Таблица функций по частоте вызова
++    table.insert(report_lines, "\n=== Частота выполнения функций больше 1 раза за кадр ===")
++    local module_functions = {}
++    for fname, stats in pairs(session_stats) do
++        local module = stats.module
++        if not module_functions[module] then
++            module_functions[module] = {}
++        end
++        table.insert(module_functions[module], {
++            name = fname,
++            call_count = stats.call_count,
++            total_time = stats.total_time,
++            avg_time = stats.total_time / stats.call_count
++        })
++    end
++    local all_functions = {}
++    for module_name, functions in pairs(module_functions) do
++        for _, func in ipairs(functions) do
++            local calls_per_frame = frame > 0 and (func.call_count / frame) or 0
++            local funcname = func.name:match('^([^ ]+)')
++            if calls_per_frame > 1 and not is_filtered_func_name(funcname) then
++                table.insert(all_functions, {
++                    calls_per_frame = calls_per_frame,
++                    call_count = func.call_count,
++                    avg_time = func.avg_time * 1000,
++                    name = func.name
++                })
++            end
++        end
++    end
++    table.sort(all_functions, function(a, b) return a.calls_per_frame > b.calls_per_frame end)
++    report_lines[#report_lines+1] = string.format("%18s | %7s | %19s | %s", "   Вызовов на кадр", "Вызовов", "Среднее время (мс)", "Функция (модуль)")
+     for _, func in ipairs(all_functions) do
+         report_lines[#report_lines+1] = string.format("%18.2f | %7d | %19.3f | %s", func.calls_per_frame, func.call_count, func.avg_time, func.name)
+     end
+@@ -248,51 +248,51 @@ local function write_session_report()
+         end
+     end
+ 
+-    -- Анализ тяжелых кадров
+-    local heavy_frames_count = 0
+-    local total_heavy_frame_time = 0
+-    for _, frame_data in ipairs(frame_history) do
+-        if frame_data.frame_time >= FRAME_THRESHOLD then
+-            heavy_frames_count = heavy_frames_count + 1
+-            total_heavy_frame_time = total_heavy_frame_time + frame_data.frame_time
+-        end
+-    end
+-
+-    if heavy_frames_count > 0 then
+-        table.insert(report_lines, string.format("\n=== ТЯЖЕЛЫЕ КАДРЫ (>17 мс) ==="))
+-        table.insert(report_lines, string.format("Всего тяжелых кадров: %d", heavy_frames_count))
+-        table.insert(report_lines, string.format("Общее время тяжелых кадров: %.3f сек", total_heavy_frame_time))
+-        table.insert(report_lines, string.format("Среднее время тяжелого кадра: %.3f сек", total_heavy_frame_time / heavy_frames_count))
+-
+-        -- Детальный анализ тяжелых кадров
+-        table.insert(report_lines, "\n=== ДЕТАЛЬНЫЙ АНАЛИЗ ТЯЖЕЛЫХ КАДРОВ ===")
+-
+-        -- Собираем все тяжелые кадры для сортировки
+-        local heavy_frames = {}
+-        for i, frame_data in ipairs(frame_history) do
+-            if frame_data.frame_time >= FRAME_THRESHOLD then
+-                table.insert(heavy_frames, frame_data)
+-            end
+-        end
+-
+-        -- Сортируем кадры по времени выполнения (от самого тяжелого к менее)
+-        table.sort(heavy_frames, function(a, b) return a.frame_time > b.frame_time end)
+-
+-        for i, frame_data in ipairs(heavy_frames) do
+-            table.insert(report_lines, string.format("\nКадр #%d: %.3f мс", frame_data.frame_number, frame_data.frame_time * 1000))
+-
+-            -- Сортируем функции по времени выполнения
+-            local sorted_functions = {}
+-            for func_name, func_data in pairs(frame_data.functions) do
+-                table.insert(sorted_functions, {
+-                    name = func_name,
+-                    total_time = func_data.total_time,
+-                    call_count = func_data.call_count,
+-                    percentage = (func_data.total_time / frame_data.frame_time) * 100,
+-                    module = func_data.module
+-                })
+-            end
+-            table.sort(sorted_functions, function(a, b) return a.total_time > b.total_time end)
++    -- Анализ тяжелых кадров
++    local heavy_frames_count = 0
++    local total_heavy_frame_time = 0
++    for _, frame_data in ipairs(frame_history) do
++        if frame_data.frame_time >= FRAME_THRESHOLD then
++            heavy_frames_count = heavy_frames_count + 1
++            total_heavy_frame_time = total_heavy_frame_time + frame_data.frame_time
++        end
++    end
++
++    if heavy_frames_count > 0 then
++        table.insert(report_lines, string.format("\n=== ТЯЖЕЛЫЕ КАДРЫ (>17 мс) ==="))
++        table.insert(report_lines, string.format("Всего тяжелых кадров: %d", heavy_frames_count))
++        table.insert(report_lines, string.format("Общее время тяжелых кадров: %.3f сек", total_heavy_frame_time))
++        table.insert(report_lines, string.format("Среднее время тяжелого кадра: %.3f сек", total_heavy_frame_time / heavy_frames_count))
++
++        -- Детальный анализ тяжелых кадров
++        table.insert(report_lines, "\n=== ДЕТАЛЬНЫЙ АНАЛИЗ ТЯЖЕЛЫХ КАДРОВ ===")
++
++        -- Собираем все тяжелые кадры для сортировки
++        local heavy_frames = {}
++        for i, frame_data in ipairs(frame_history) do
++            if frame_data.frame_time >= FRAME_THRESHOLD then
++                table.insert(heavy_frames, frame_data)
++            end
++        end
++
++        -- Сортируем кадры по времени выполнения (от самого тяжелого к менее)
++        table.sort(heavy_frames, function(a, b) return a.frame_time > b.frame_time end)
++
++        for i, frame_data in ipairs(heavy_frames) do
++            table.insert(report_lines, string.format("\nКадр #%d: %.3f мс", frame_data.frame_number, frame_data.frame_time * 1000))
++
++            -- Сортируем функции по времени выполнения
++            local sorted_functions = {}
++            for func_name, func_data in pairs(frame_data.functions) do
++                table.insert(sorted_functions, {
++                    name = func_name,
++                    total_time = func_data.total_time,
++                    call_count = func_data.call_count,
++                    percentage = (func_data.total_time / frame_data.frame_time) * 100,
++                    module = func_data.module
++                })
++            end
++            table.sort(sorted_functions, function(a, b) return a.total_time > b.total_time end)
+ 
+             -- Выводим топ-10 функций кадра
+             for j = 1, math.min(10, #sorted_functions) do
+@@ -320,58 +320,58 @@ local function write_session_report()
+         end
+     end
+ 
+-    -- GPU статистика
+-    local has_gpu_stats = false
+-    for _ in pairs(gpu_stats) do has_gpu_stats = true break end
++    -- GPU статистика
++    local has_gpu_stats = false
++    for _ in pairs(gpu_stats) do has_gpu_stats = true break end
+ 
+-    if has_gpu_stats then
+-        table.insert(report_lines, "\n=== GPU ЗАМЕРЫ (с flushBatch синхронизацией) ===")
++    if has_gpu_stats then
++        table.insert(report_lines, "\n=== GPU ЗАМЕРЫ (с flushBatch синхронизацией) ===")
+         table.insert(report_lines, string.format("%30s | %10s | %10s | %10s | %10s | %7s",
+-            "Операция", "Общее (мс)", "Среднее", "Мин", "Макс", "Вызовов"))
+-
+-        local gpu_list = {}
+-        for name, stats in pairs(gpu_stats) do
+-            table.insert(gpu_list, {
+-                name = name,
+-                total_time = stats.total_time,
+-                avg_time = stats.total_time / stats.call_count,
+-                min_time = stats.min_time,
+-                max_time = stats.max_time,
+-                call_count = stats.call_count
+-            })
+-        end
+-        table.sort(gpu_list, function(a, b) return a.total_time > b.total_time end)
+-
+-        for _, stat in ipairs(gpu_list) do
+-            table.insert(report_lines, string.format("%30s | %10.3f | %10.3f | %10.3f | %10.3f | %7d",
++            "Операция", "Общее (мс)", "Среднее", "Мин", "Макс", "Вызовов"))
++
++        local gpu_list = {}
++        for name, stats in pairs(gpu_stats) do
++            table.insert(gpu_list, {
++                name = name,
++                total_time = stats.total_time,
++                avg_time = stats.total_time / stats.call_count,
++                min_time = stats.min_time,
++                max_time = stats.max_time,
++                call_count = stats.call_count
++            })
++        end
++        table.sort(gpu_list, function(a, b) return a.total_time > b.total_time end)
++
++        for _, stat in ipairs(gpu_list) do
++            table.insert(report_lines, string.format("%30s | %10.3f | %10.3f | %10.3f | %10.3f | %7d",
+                 stat.name, stat.total_time * 1000, stat.avg_time * 1000,
+-                stat.min_time * 1000, stat.max_time * 1000, stat.call_count))
+-        end
+-    end
++                stat.min_time * 1000, stat.max_time * 1000, stat.call_count))
++        end
++    end
+ 
+-    local filename = string.format("profiler_reports/profiler_report_%s.txt", os.date("%Y%m%d_%H%M%S"))
+-    local file = io.open(filename, "w")
++    local filename = string.format("profiler_reports/profiler_report_%s.txt", os.date("%Y%m%d_%H%M%S"))
++    local file = io.open(filename, "w")
+     if file then
+         for _, line in ipairs(report_lines) do
+             file:write(line .. "\n")
+         end
+         file:close()
+-    end
+-end
+-
+--- В wrap_function: не оборачивать такие функции
+-local function wrap_function(func, key, parent_name)
+-    if type(func) ~= 'function' then return func end
+-    if wrapped_functions[func] then return wrapped_functions[func] end
+-    if parent_name == 'libs.sa_profiler' then return func end
+-
+-    local name, src = get_func_name(func, key, parent_name)
+-    local fname = string.format('%s (%s)', name, parent_name or src)
+-
+-    if is_filtered_func_name(name) then return func end
++    end
++end
++
++-- В wrap_function: не оборачивать такие функции
++local function wrap_function(func, key, parent_name)
++    if type(func) ~= 'function' then return func end
++    if wrapped_functions[func] then return wrapped_functions[func] end
++    if parent_name == 'libs.sa_profiler' then return func end
++
++    local name, src = get_func_name(func, key, parent_name)
++    local fname = string.format('%s (%s)', name, parent_name or src)
++
++    if is_filtered_func_name(name) then return func end
+     if src and (src:match('^%[C%]$') or src:match('libs%.sa_profiler') or src:match('libs%.lovebird') or src:match('libs%.sa_debug')) then
+         return func
+-    end
++    end
+ 
+     local function profiled(...)
+         if not profiler_enabled then return func(...) end
+@@ -380,22 +380,22 @@ local function wrap_function(func, key, parent_name)
+         local t1 = love.timer.getTime()
+         local dt = t1 - t0
+ 
+-        if dt > UI_EXTREME_THRESHOLD then
+-            local ef = extreme_functions_map[fname]
+-            if not ef then
+-                ef = {name = fname, total_time = dt, call_count = 1, frame = frame, last_call = t1}
+-                table.insert(extreme_functions, ef)
+-                extreme_functions_map[fname] = ef
+-                if #extreme_functions > UI_MAX_EXTREME_FUNCTIONS then
+-                    extreme_functions_map[extreme_functions[1].name] = nil
+-                    table.remove(extreme_functions, 1)
+-                end
+-            else
+-                ef.total_time = ef.total_time + dt
+-                ef.call_count = ef.call_count + 1
+-                ef.frame = frame
+-                ef.last_call = t1
+-            end
++        if dt > UI_EXTREME_THRESHOLD then
++            local ef = extreme_functions_map[fname]
++            if not ef then
++                ef = {name = fname, total_time = dt, call_count = 1, frame = frame, last_call = t1}
++                table.insert(extreme_functions, ef)
++                extreme_functions_map[fname] = ef
++                if #extreme_functions > UI_MAX_EXTREME_FUNCTIONS then
++                    extreme_functions_map[extreme_functions[1].name] = nil
++                    table.remove(extreme_functions, 1)
++                end
++            else
++                ef.total_time = ef.total_time + dt
++                ef.call_count = ef.call_count + 1
++                ef.frame = frame
++                ef.last_call = t1
++            end
+         end
+ 
+         update_session_stats(fname, dt, parent_name, name)
+@@ -406,24 +406,24 @@ local function wrap_function(func, key, parent_name)
+         return table_unpack(res, 2, res.n)
+     end
+ 
+-    wrapped_functions[func] = profiled
+-    return profiled
+-end
+-
+-local function profile_module_functions(module, module_name)
+-    if not module or type(module) ~= 'table' then return end
+-    if profiled_modules[module_name] then return end
+-    if should_skip_module(module_name) then return end
+-
+-    for func_name, func in pairs(module) do
+-        if type(func) == 'function' then
+-            local success, wrapped = pcall(wrap_function, func, func_name, module_name)
+-            if success then module[func_name] = wrapped end
+-        end
+-    end
+-    profiled_modules[module_name] = true
+-end
+-
++    wrapped_functions[func] = profiled
++    return profiled
++end
++
++local function profile_module_functions(module, module_name)
++    if not module or type(module) ~= 'table' then return end
++    if profiled_modules[module_name] then return end
++    if should_skip_module(module_name) then return end
++
++    for func_name, func in pairs(module) do
++        if type(func) == 'function' then
++            local success, wrapped = pcall(wrap_function, func, func_name, module_name)
++            if success then module[func_name] = wrapped end
++        end
++    end
++    profiled_modules[module_name] = true
++end
++
+ function M.set_enabled(enabled)
+     if enabled and not profiler_enabled then
+         profiler_enabled = true
+@@ -436,12 +436,12 @@ function M.set_enabled(enabled)
+         current_frame_functions = {}
+         current_frame_counters = {}
+         M.wrap_require()
+-        -- Обернуть уже загруженные модули
+-        for module_name, module in pairs(package.loaded) do
+-            if type(module) == 'table' and module_name ~= 'libs.sa_profiler' then
+-                pcall(profile_module_functions, module, module_name)
+-            end
+-        end
++        -- Обернуть уже загруженные модули
++        for module_name, module in pairs(package.loaded) do
++            if type(module) == 'table' and module_name ~= 'libs.sa_profiler' then
++                pcall(profile_module_functions, module, module_name)
++            end
++        end
+     elseif not enabled and profiler_enabled then
+         finish_frame_counters(frame)
+         profiler_enabled = false
+@@ -455,18 +455,18 @@ function M.set_enabled(enabled)
+         gpu_stats = {}
+         gpu_active_timers = {}
+         M.unwrap_require()
+-    end
+-end
+-
+-function M.update()
+-    if not profiler_enabled then return end
+-
+-    -- Завершаем предыдущий кадр
+-    if frame > 0 then
+-        local frame_end_time = love.timer.getTime()
+-        local frame_time = frame_end_time - frame_start_time
+-
+-        -- Сохраняем информацию о кадре только если он был тяжелым
++    end
++end
++
++function M.update()
++    if not profiler_enabled then return end
++
++    -- Завершаем предыдущий кадр
++    if frame > 0 then
++        local frame_end_time = love.timer.getTime()
++        local frame_time = frame_end_time - frame_start_time
++
++        -- Сохраняем информацию о кадре только если он был тяжелым
+         if frame_time >= FRAME_THRESHOLD then
+             table.insert(frame_history, {
+                 frame_number = frame,
+@@ -483,88 +483,88 @@ function M.update()
+     current_frame_functions = {}
+     clear_table(current_frame_counters)
+ 
+-    if #fps_history >= UI_FPS_MAX_POINTS then table.remove(fps_history, 1) end
+-    local current_fps = love.timer.getFPS()
+-    table.insert(fps_history, current_fps)
+-end
+-
+-function M.draw()
+-    if not profiler_enabled then return end
+-    local font = love.graphics.getFont()
+-    local font_height = font:getHeight()
+-    local x, y_offset = UI_PANEL_X, 20
+-    local graph_x, graph_y = x, y_offset
+-    y_offset = y_offset + UI_GRAPH_HEIGHT + UI_GRAPH_SPACING
+-
+-    -- heavy functions only > 10ms
+-    if #extreme_functions > 0 then
+-        local current_time = love.timer.getTime()
+-        for i = #extreme_functions, math.max(1, #extreme_functions - 9), -1 do
+-            local ef = extreme_functions[i]
+-            if ef.total_time * 1000 > 10 then
+-                local alpha = math.max(0.1, 1.0 - ((current_time - ef.last_call) / UI_EXTREME_TIMEOUT))
+-                love.graphics.setColor(UI_COLOR_FUNCTION[1], UI_COLOR_FUNCTION[2], UI_COLOR_FUNCTION[3], alpha)
+-                love.graphics.print(string.format('%s: %.3f мс (%d)', ef.name, ef.total_time*1000, ef.call_count), x, y_offset)
+-                y_offset = y_offset + font_height
+-            end
+-        end
+-    end
+-
+-    love.graphics.setColor(1, 1, 1, 0.5)
+-    love.graphics.line(graph_x, graph_y, graph_x, graph_y + UI_GRAPH_HEIGHT)
+-    love.graphics.line(graph_x, graph_y + UI_GRAPH_HEIGHT, graph_x + UI_GRAPH_WIDTH, graph_y + UI_GRAPH_HEIGHT)
+-
+-    for fps = 10, 60, 10 do
+-        local y_tick = graph_y + UI_GRAPH_HEIGHT - (fps/60)*UI_GRAPH_HEIGHT
+-        love.graphics.line(graph_x - UI_FPS_TICK_SPACING, y_tick, graph_x + UI_FPS_TICK_SPACING, y_tick)
+-    end
+-
+-    if #fps_history > 1 then
+-        for i = 2, #fps_history do
+-            local x1 = graph_x + (i-2)/(UI_FPS_MAX_POINTS-1)*UI_GRAPH_WIDTH
+-            local y1 = graph_y + UI_GRAPH_HEIGHT - (fps_history[i-1]/60)*UI_GRAPH_HEIGHT
+-            local x2 = graph_x + (i-1)/(UI_FPS_MAX_POINTS-1)*UI_GRAPH_WIDTH
+-            local y2 = graph_y + UI_GRAPH_HEIGHT - (fps_history[i]/60)*UI_GRAPH_HEIGHT
+-            love.graphics.setColor(0, 1, 0, 1)
+-            if fps_history[i] < 30 then love.graphics.setColor(1, 0, 0, 1) end
+-            love.graphics.line(x1, y1, x2, y2)
+-        end
+-    end
+-    love.graphics.setColor(1, 1, 1, 1)
+-end
+-
+-function M.handle_input(key)
+-    if key == 'f10' then M.set_enabled(not profiler_enabled) end
+-end
+-
+--- === GPU замеры ===
+--- Начать замер GPU-операции (вызывает flushBatch для синхронизации)
+-function M.gpu_start(name)
+-    if not profiler_enabled then return end
+-    love.graphics.flushBatch()
+-    gpu_active_timers[name] = love.timer.getTime()
+-end
+-
+--- Завершить замер GPU-операции
+-function M.gpu_end(name)
+-    if not profiler_enabled then return end
+-    if not gpu_active_timers[name] then return end
+-
+-    love.graphics.flushBatch()
+-    local elapsed = love.timer.getTime() - gpu_active_timers[name]
+-    gpu_active_timers[name] = nil
+-
+-    if not gpu_stats[name] then
+-        gpu_stats[name] = { total_time = 0, call_count = 0, max_time = 0, min_time = math.huge }
+-    end
+-    local s = gpu_stats[name]
+-    s.total_time = s.total_time + elapsed
+-    s.call_count = s.call_count + 1
+-    if elapsed > s.max_time then s.max_time = elapsed end
+-    if elapsed < s.min_time then s.min_time = elapsed end
+-end
+-
+--- Получить GPU-статистику для отображения
++    if #fps_history >= UI_FPS_MAX_POINTS then table.remove(fps_history, 1) end
++    local current_fps = love.timer.getFPS()
++    table.insert(fps_history, current_fps)
++end
++
++function M.draw()
++    if not profiler_enabled then return end
++    local font = love.graphics.getFont()
++    local font_height = font:getHeight()
++    local x, y_offset = UI_PANEL_X, 20
++    local graph_x, graph_y = x, y_offset
++    y_offset = y_offset + UI_GRAPH_HEIGHT + UI_GRAPH_SPACING
++
++    -- heavy functions only > 10ms
++    if #extreme_functions > 0 then
++        local current_time = love.timer.getTime()
++        for i = #extreme_functions, math.max(1, #extreme_functions - 9), -1 do
++            local ef = extreme_functions[i]
++            if ef.total_time * 1000 > 10 then
++                local alpha = math.max(0.1, 1.0 - ((current_time - ef.last_call) / UI_EXTREME_TIMEOUT))
++                love.graphics.setColor(UI_COLOR_FUNCTION[1], UI_COLOR_FUNCTION[2], UI_COLOR_FUNCTION[3], alpha)
++                love.graphics.print(string.format('%s: %.3f мс (%d)', ef.name, ef.total_time*1000, ef.call_count), x, y_offset)
++                y_offset = y_offset + font_height
++            end
++        end
++    end
++
++    love.graphics.setColor(1, 1, 1, 0.5)
++    love.graphics.line(graph_x, graph_y, graph_x, graph_y + UI_GRAPH_HEIGHT)
++    love.graphics.line(graph_x, graph_y + UI_GRAPH_HEIGHT, graph_x + UI_GRAPH_WIDTH, graph_y + UI_GRAPH_HEIGHT)
++
++    for fps = 10, 60, 10 do
++        local y_tick = graph_y + UI_GRAPH_HEIGHT - (fps/60)*UI_GRAPH_HEIGHT
++        love.graphics.line(graph_x - UI_FPS_TICK_SPACING, y_tick, graph_x + UI_FPS_TICK_SPACING, y_tick)
++    end
++
++    if #fps_history > 1 then
++        for i = 2, #fps_history do
++            local x1 = graph_x + (i-2)/(UI_FPS_MAX_POINTS-1)*UI_GRAPH_WIDTH
++            local y1 = graph_y + UI_GRAPH_HEIGHT - (fps_history[i-1]/60)*UI_GRAPH_HEIGHT
++            local x2 = graph_x + (i-1)/(UI_FPS_MAX_POINTS-1)*UI_GRAPH_WIDTH
++            local y2 = graph_y + UI_GRAPH_HEIGHT - (fps_history[i]/60)*UI_GRAPH_HEIGHT
++            love.graphics.setColor(0, 1, 0, 1)
++            if fps_history[i] < 30 then love.graphics.setColor(1, 0, 0, 1) end
++            love.graphics.line(x1, y1, x2, y2)
++        end
++    end
++    love.graphics.setColor(1, 1, 1, 1)
++end
++
++function M.handle_input(key)
++    if key == 'f10' then M.set_enabled(not profiler_enabled) end
++end
++
++-- === GPU замеры ===
++-- Начать замер GPU-операции (вызывает flushBatch для синхронизации)
++function M.gpu_start(name)
++    if not profiler_enabled then return end
++    love.graphics.flushBatch()
++    gpu_active_timers[name] = love.timer.getTime()
++end
++
++-- Завершить замер GPU-операции
++function M.gpu_end(name)
++    if not profiler_enabled then return end
++    if not gpu_active_timers[name] then return end
++
++    love.graphics.flushBatch()
++    local elapsed = love.timer.getTime() - gpu_active_timers[name]
++    gpu_active_timers[name] = nil
++
++    if not gpu_stats[name] then
++        gpu_stats[name] = { total_time = 0, call_count = 0, max_time = 0, min_time = math.huge }
++    end
++    local s = gpu_stats[name]
++    s.total_time = s.total_time + elapsed
++    s.call_count = s.call_count + 1
++    if elapsed > s.max_time then s.max_time = elapsed end
++    if elapsed < s.min_time then s.min_time = elapsed end
++end
++
++-- Получить GPU-статистику для отображения
+ function M.get_gpu_stats()
+     return gpu_stats
+ end
+@@ -578,6 +578,10 @@ function M.get_frame()
+     return frame
+ end
+ 
++function M.get_session_counters()
++    return session_counters
++end
++
+ function M.add_counter(name, amount)
+     if not profiler_enabled or type(name) ~= 'string' or name == '' then
+         return
+@@ -606,21 +610,21 @@ end
+ 
+ local original_require = require
+ local function profiled_require(module_name)
+-    if module_name == 'libs.sa_profiler' then return original_require(module_name) end
+-    local module = original_require(module_name)
+-    if module and type(module) == 'table' and profiler_enabled then
+-        pcall(profile_module_functions, module, module_name)
+-    end
+-    return module
+-end
+-
+-function M.wrap_require()
+-    if not _G._original_require then _G._original_require = _G.require end
+-    _G.require = profiled_require
+-end
+-
+-function M.unwrap_require()
+-    if _G._original_require then _G.require = _G._original_require end
+-end
+-
++    if module_name == 'libs.sa_profiler' then return original_require(module_name) end
++    local module = original_require(module_name)
++    if module and type(module) == 'table' and profiler_enabled then
++        pcall(profile_module_functions, module, module_name)
++    end
++    return module
++end
++
++function M.wrap_require()
++    if not _G._original_require then _G._original_require = _G.require end
++    _G.require = profiled_require
++end
++
++function M.unwrap_require()
++    if _G._original_require then _G.require = _G._original_require end
++end
++
+ return M

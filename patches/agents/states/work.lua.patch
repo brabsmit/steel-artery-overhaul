@@ -1,0 +1,67 @@
+diff --git a/agents/states/work.lua b/agents/states/work.lua
+index ebed2c0..7214639 100644
+--- a/agents/states/work.lua
++++ b/agents/states/work.lua
+@@ -21,11 +21,12 @@ local price_policy = require 'build.price_policy'
+ local task_generation_dirty = require 'build.task_generation_dirty'
+ local agent_context = require 'agents.context'
+ local invariant_hooks = require 'agents.invariant_hooks'
++local generated_names = require 'locale.generated_names'
+ 
+ local COMFORTABLE_WORKPLACE_STATUS = 'comfortable_working_conditions'
+ 
+ local function is_comfortable_workplace(b)
+-    return components.matches_building_id(b, 'cabin_t2')
++    return components.matches_building_id(b, 'cabin_t2') or components.matches_building_id(b, 'cabin_t3')
+ end
+ 
+ local function refresh_comfortable_workplace_status(a, b, is_inside)
+@@ -83,6 +84,12 @@ function M.try_claim_workplace(a, b, preferred_shift)
+         return false
+     end
+ 
++    -- Dismissal cooldown: without it the think state instantly
++    -- re-claims the same building, making dismissals a no-op.
++    if a.dismiss_cooldown_until and (S.game_time or 0) < a.dismiss_cooldown_until then
++        return false
++    end
++
+     local shift_index = shift.find_available_shift_for_new_worker(a, b, preferred_shift)
+     if not shift_index then
+         return false
+@@ -196,11 +203,25 @@ local function resign_after_becoming_rich(a)
+     if not has_rich_coins(a) or not a.holdings.workplace then
+         return false
+     end
++    local vet_ok, veterancy = pcall(require, 'agents.veterancy')
++    if vet_ok and veterancy and veterancy.is_exempt_from_rich_quit and veterancy.is_exempt_from_rich_quit(a) then
++        return false
++    end
+ 
+     if not a.statuses.rich then
+         nps.add_status(a, 'rich')
+     end
+ 
++    -- Explain the counterintuitive resignation: the agent quit because
++    -- they got rich (coins above the cap), not because of poor pay.
++    a.last_resignation_reason = 'rich'
++    local b = S.buildings[a.holdings.workplace.id]
++    if LI and LI.resigned_rich and NOTIFY then
++        local agent_name = generated_names.get_agent_full_name(a)
++        local building_name = (b and b.p and b.p.title) or tostring(a.holdings.workplace.id)
++        NOTIFY.new(string.format(LI.resigned_rich, agent_name, building_name, a.holdings.coins), 'warning')
++    end
++
+     fire(a)
+     invariant_hooks.check_agent(a, 'work.resign_after_becoming_rich')
+     return true
+@@ -425,6 +446,9 @@ function M.dismiss_employee(a, settle_salary, workplace_id)
+         pay_salary(a)
+     end
+ 
++    -- Block instant re-hiring (see try_claim_workplace).
++    a.dismiss_cooldown_until = (S.game_time or 0) + 60
++
+     if should_interrupt and AGENTS.is_carrying(a) and not drop_outside_expedition_carry_at_gate(a) then
+         IT.drop_all_from_agent(a)
+     end

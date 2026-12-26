@@ -1,0 +1,11 @@
+diff --git a/data/game_modes/campaign/tutorial/step_019/step.lua b/data/game_modes/campaign/tutorial/step_019/step.lua
+index be8f63e..c93f11e 100644
+--- a/data/game_modes/campaign/tutorial/step_019/step.lua
++++ b/data/game_modes/campaign/tutorial/step_019/step.lua
+@@ -1,5 +1,5 @@
+ return {
+     id = 'step_019',
+-    order = 20,
++    order = 19,
+     interface = {'region'},
+ }

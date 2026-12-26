@@ -1,0 +1,43 @@
+return {
+    id = 'tavern_restaurant',
+    category = 'service',
+    category_order = 3,
+    type = 'base',
+    research_required = 'restaurant',
+    components = {service_user_work_render = true},
+    costs = {iron_plates = 20, iron_parts = 18, planks = 24, furniture = 20, glass = 16, ceramic = 12},
+    points = {manual = 30, intellectual = 24, creative = 28},
+    w = 4,
+    h = 3,
+    work = {
+        salary = 12,
+        shifts = {
+            {0, 8},
+            {8, 16},
+            {16, 24},
+        },
+        max_employees = 2,
+    },
+    service = {
+        {
+            key = 'roast_feast',
+            icon = 'meat',
+            price = 28,
+            duration = 25,
+            benefits = {food = 95, happiness = 45, energy = 15},
+            costs = {meat = 2, vegetables = 2, alcohol = 1},
+            products = {wastes = 2},
+            max_users = 6,
+        },
+        {
+            key = 'coastal_banquet',
+            icon = 'fish',
+            price = 30,
+            duration = 25,
+            benefits = {food = 90, happiness = 50, energy = 20},
+            costs = {fish = 3, fruits = 2, alcohol = 1},
+            products = {wastes = 2},
+            max_users = 6,
+        },
+    },
+}

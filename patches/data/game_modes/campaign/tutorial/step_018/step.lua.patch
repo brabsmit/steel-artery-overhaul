@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_018/step.lua b/data/game_modes/campaign/tutorial/step_018/step.lua
+index d38913c..d584047 100644
+--- a/data/game_modes/campaign/tutorial/step_018/step.lua
++++ b/data/game_modes/campaign/tutorial/step_018/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_018',
+-    order = 19,
++    order = 18,
+     buildings_check = {
+         gate = {state = {'builded'}, is_showed = true},
+     },

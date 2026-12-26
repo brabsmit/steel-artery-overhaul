@@ -1,0 +1,44 @@
+diff --git a/data/game_modes/content_locale.lua b/data/game_modes/content_locale.lua
+index 42ec93e..01fbf4b 100644
+--- a/data/game_modes/content_locale.lua
++++ b/data/game_modes/content_locale.lua
+@@ -367,6 +367,26 @@ function M.get_quest_description(record, opts)
+     return opts.default or '', 'default'
+ end
+ 
++function M.get_quest_hint(record, opts)
++    opts = opts or {}
++    local key = opts.key or 'hint'
++    local quest_id = (is_string(opts.quest_id) and opts.quest_id)
++        or (type(record) == 'table' and record.id)
++        or key
++
++    local package_value, package_source = M.get_package_value(record, key, {
++        language = opts.language or opts.lang,
++        fallback_language = opts.fallback_language,
++        allow_global_fallback = false,
++        default = nil,
++    })
++    if package_value ~= nil then
++        return package_value, package_source
++    end
++
++    return nil, 'none'
++end
++
+ function M.get_region_name(record, opts)
+     opts = opts or {}
+     local key = opts.key or 'name'
+@@ -479,6 +499,12 @@ function M.get_active_quest_description(quest_id, opts)
+     return M.get_quest_description(get_active_quest_record(quest_id, opts), opts)
+ end
+ 
++function M.get_active_quest_hint(quest_id, opts)
++    opts = opts or {}
++    opts.quest_id = quest_id
++    return M.get_quest_hint(get_active_quest_record(quest_id, opts), opts)
++end
++
+ function M.get_active_region_name(region_id, opts)
+     opts = opts or {}
+     opts.region_id = region_id

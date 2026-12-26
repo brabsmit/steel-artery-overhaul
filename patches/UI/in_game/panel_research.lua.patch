@@ -1,0 +1,24 @@
+diff --git a/UI/in_game/panel_research.lua b/UI/in_game/panel_research.lua
+index a989dad..6f2df6c 100644
+--- a/UI/in_game/panel_research.lua
++++ b/UI/in_game/panel_research.lua
+@@ -377,6 +377,19 @@ function c_research:custom_draw_event()
+                 end
+             end
+ 
++            if type(coords) ~= 'table' and coords == true then
++                local px = parent_button.abs_rel_x + parent_button.w * 0.5
++                local py = parent_button.abs_rel_y + parent_button.h * 0.5
++                local cx = child.abs_rel_x + child.w * 0.5
++                local cy = child.abs_rel_y + child.h * 0.5
++                local dx, dy = cx - px, cy - py
++                if math.abs(dy) >= math.abs(dx) then
++                    coords = dy >= 0 and {0.5, 1, 0.5, 0} or {0.5, 0, 0.5, 1}
++                else
++                    coords = dx >= 0 and {1, 0.5, 0, 0.5} or {0, 0.5, 1, 0.5}
++                end
++            end
++
+             if type(coords) == 'table' then
+                 local start_x = parent_button.abs_rel_x + parent_button.w*coords[1]
+                 local start_y = parent_button.abs_rel_y + parent_button.h*coords[2]

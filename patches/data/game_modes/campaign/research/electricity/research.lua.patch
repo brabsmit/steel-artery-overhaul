@@ -1,0 +1,18 @@
+diff --git a/data/game_modes/campaign/research/electricity/research.lua b/data/game_modes/campaign/research/electricity/research.lua
+index 1a0ac86..18f5e77 100644
+--- a/data/game_modes/campaign/research/electricity/research.lua
++++ b/data/game_modes/campaign/research/electricity/research.lua
+@@ -1,10 +1,10 @@
+ return {
+     id = 'electricity',
+     name = 'electricity',
+-    disabled_hidden = true,
+-    cost = 1,
++    cost = 16,
+     requires = {
+-        drive_system_t5 = {0.5, 1, 0.5, 0},
++        drive_system_t4 = true,
++        observatory = true,
+     },
+     pos = {2, 13},
+ }

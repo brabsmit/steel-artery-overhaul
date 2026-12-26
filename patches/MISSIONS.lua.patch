@@ -1,0 +1,76 @@
+diff --git a/MISSIONS.lua b/MISSIONS.lua
+index 22577bf..9a937e9 100644
+--- a/MISSIONS.lua
++++ b/MISSIONS.lua
+@@ -269,7 +269,7 @@ local function clear_checklist_transient_done()
+ end
+ 
+ -- next mission or set mission index. 0 to delete mission
+-function M.mission(number)
++function M.mission(number, opts)
+     local previous_index = get_current_mission_index()
+     local target_ref = number
+     if target_ref == nil then
+@@ -279,7 +279,7 @@ function M.mission(number)
+     local progress = set_mission_progress(target_ref)
+     if not progress then return end
+     local mission_index = progress.index or 0
+-    if previous_index > 0 and mission_index > previous_index then
++    if not (opts and opts.skip_achievements) and previous_index > 0 and mission_index > previous_index then
+         steam_stats.mark_tutorial_steps_done(previous_index, mission_index - 1)
+         achievements.mark_tutorial_steps_done(previous_index, mission_index - 1)
+     end
+@@ -320,6 +320,16 @@ function M.mission(number)
+     end
+ end
+ 
++-- Jump straight to the departure-prep step (step_041), skipping the
++-- basics tutorial. The player keeps the tutorial on for the travel
++-- steps that follow; they just don't have to re-learn toilets first.
++function M.jump_to_departure()
++    if not S or S.tutorial_is ~= true then return end
++    interface_highlight.clear()
++    M.mission('step_041', {skip_achievements = true})
++    panel_research.refresh()
++end
++
+ function M.skip_tutorial()
+     if not S or S.tutorial_is ~= true then return end
+ 
+@@ -850,7 +860,12 @@ function M.is_checklist_item_done(item, index)
+     end
+     if item.complete_task then
+         has_known_check = true
+-        is_done = is_done and is_quest_done(item.complete_task)
++        local q = S and S.quests and (function()
++            for _, quest in pairs(S.quests) do
++                if quest.name == item.complete_task and quest.state == 'refused' then return quest end
++            end
++        end)()
++        is_done = is_done and (is_quest_done(item.complete_task) or q ~= nil)
+     end
+     if item.politics_factions then
+         has_known_check = true
+@@ -858,7 +873,12 @@ function M.is_checklist_item_done(item, index)
+     end
+     if item.accept_task then
+         has_known_check = true
+-        is_done = is_done and (is_quest_active(item.accept_task) or is_quest_done(item.accept_task))
++        local q_ref = S and S.quests and (function()
++            for _, quest in pairs(S.quests) do
++                if quest.name == item.accept_task and quest.state == 'refused' then return quest end
++            end
++        end)()
++        is_done = is_done and (is_quest_active(item.accept_task) or is_quest_done(item.accept_task) or q_ref ~= nil)
+     end
+     if item.map_legend_open then
+         has_known_check = true
+@@ -1037,7 +1057,7 @@ end
+ 
+ local function is_accept_task_step_done(mission)
+     if not mission or not mission.accept_task then return false end
+-    if is_quest_done(mission.accept_task) then return true end
++    if is_quest_done(mission.accept_task) or has_quest_state(mission.accept_task, 'refused') then return true end
+     if not is_quest_active(mission.accept_task) then return false end
+     if mission.politics_factions and not panel_politics.is_factions_section_open() then return false end
+     return true

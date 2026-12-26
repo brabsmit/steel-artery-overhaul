@@ -1,0 +1,39 @@
+diff --git a/build/prototype_storage.lua b/build/prototype_storage.lua
+index ef7bd13..31c6098 100644
+--- a/build/prototype_storage.lua
++++ b/build/prototype_storage.lua
+@@ -7,6 +7,7 @@ local price_policy = require 'build.price_policy'
+ local work_policy = require 'build.work_policy'
+ local social_center_policy = require 'build.social_center_policy'
+ local task_generation_dirty = require 'build.task_generation_dirty'
++local engine_fuel = require 'build.engine_fuel'
+ local profiler = require 'libs.sa_profiler'
+ 
+ -- Инициализируем максимальный размер складов в зависимости от ожидаемой логистики
+@@ -84,10 +85,8 @@ local function collect_relevant_resources(b, flow_snapshot)
+         relevant_resources[resource] = true
+     end
+ 
+-    if b.p.engine and b.p.engine.fuel then
+-        for resource, _ in pairs(b.p.engine.fuel) do
+-            relevant_resources[resource] = true
+-        end
++    for resource in pairs(engine_fuel.get_union(b)) do
++        relevant_resources[resource] = true
+     end
+ 
+     return relevant_resources, extraction_resources, service, production
+@@ -292,9 +291,10 @@ function M.refresh(b, flow_snapshot, storage_signature)
+             res = res + cart_capacity * 2
+         end
+ 
+-        -- Хранилище от двигателя
+-        if b.p.engine and b.p.engine.fuel and b.p.engine.fuel[resource] then
+-            res = res + b.p.engine.fuel[resource] * 2
++        -- Хранилище от двигателя (primary and alternative fuels)
++        local engine_fuel_amount = engine_fuel.get_union(b)[resource]
++        if engine_fuel_amount then
++            res = res + engine_fuel_amount * 2
+         end
+ 
+         -- Расширяем хранилище, если задан custom_storage

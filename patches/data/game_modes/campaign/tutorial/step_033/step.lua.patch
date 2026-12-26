@@ -1,0 +1,11 @@
+diff --git a/data/game_modes/campaign/tutorial/step_033/step.lua b/data/game_modes/campaign/tutorial/step_033/step.lua
+index 425ab2d..c5ba288 100644
+--- a/data/game_modes/campaign/tutorial/step_033/step.lua
++++ b/data/game_modes/campaign/tutorial/step_033/step.lua
+@@ -1,5 +1,5 @@
+ return {
+     id = 'step_033',
+-    order = 34,
++    order = 33,
+     interface = {'dashboard_need_toilet_heatmap'},
+ }

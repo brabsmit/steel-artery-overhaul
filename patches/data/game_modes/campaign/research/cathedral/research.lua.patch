@@ -1,0 +1,18 @@
+diff --git a/data/game_modes/campaign/research/cathedral/research.lua b/data/game_modes/campaign/research/cathedral/research.lua
+index d991b9d..56bdc75 100644
+--- a/data/game_modes/campaign/research/cathedral/research.lua
++++ b/data/game_modes/campaign/research/cathedral/research.lua
+@@ -1,10 +1,10 @@
+ return {
+     id = 'cathedral',
+     name = 'cathedral',
+-    disabled_hidden = true,
+-    cost = 20,
++    cost = 10,
+     requires = {
+-        church = {0.5, 0, 0.5, 1},
++        city_administration = true,
++        bath = true,
+     },
+     pos = {8, 2},
+ }

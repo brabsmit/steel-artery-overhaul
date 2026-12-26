@@ -1,0 +1,29 @@
+diff --git a/UI/in_game/panel_build/card.lua b/UI/in_game/panel_build/card.lua
+index 807b520..2494692 100644
+--- a/UI/in_game/panel_build/card.lua
++++ b/UI/in_game/panel_build/card.lua
+@@ -10,6 +10,7 @@ local weight = require 'train.weight'
+ local display_format = require 'UI.display_format'
+ local time = require 'TIME'
+ local atmospheric_water = require 'build.atmospheric_water'
++local engine_fuel = require 'build.engine_fuel'
+ 
+ local c_card = SA_UI.panel('left', 'bot', C.game_panel_depth, C.offset, C.offset + C.bottom_menu_icon_wh + C.small_button_h + C.small_button_h)  
+ c_card:set_behaviour('h', nil, C.page_gap)
+@@ -521,8 +522,14 @@ function M.show(title)
+         t_engine_power:set_text(string.format(LI.engine_power_title, b.engine.power))
+         t_engine_warming_up_time:set_text(string.format(LI.engine_warming_up_time_title, time.format_duration(b.engine.warming_up_time)))
+         t_engine_time:set_text(string.format(LI.engine_time_title, time.format_duration(b.engine.engine_time)))
+-        for resource, value in pairs(b.engine.fuel) do
+-            c_engine_fuel:set_str(resource, value)
++        local shown = {}
++        for _, fuel in ipairs(engine_fuel.get_options(b)) do
++            for resource, value in pairs(fuel) do
++                if not shown[resource] then
++                    shown[resource] = true
++                    c_engine_fuel:set_str(resource, value)
++                end
++            end
+         end
+     
+     else

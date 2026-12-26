@@ -1,0 +1,13 @@
+diff --git a/data/game_modes/campaign/buildings/research_center/building.lua b/data/game_modes/campaign/buildings/research_center/building.lua
+index 7df50a3..40bd6e2 100644
+--- a/data/game_modes/campaign/buildings/research_center/building.lua
++++ b/data/game_modes/campaign/buildings/research_center/building.lua
+@@ -5,7 +5,7 @@ return {
+     type = 'base',
+     components = {research = true},
+     costs = {iron_plates = 20, iron_parts = 60, planks = 90, furniture = 20},
+-    points = {manual = 200, intellectual = 100, creative = 100},
++    points = {manual = 150, intellectual = 75, creative = 75},
+     w = 7,
+     h = 7,
+     work = {

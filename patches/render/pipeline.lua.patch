@@ -1,0 +1,16 @@
+diff --git a/render/pipeline.lua b/render/pipeline.lua
+index db00576..d9267fb 100644
+--- a/render/pipeline.lua
++++ b/render/pipeline.lua
+@@ -122,8 +122,9 @@ function M.event_draw(dt)
+ 		distance.draw_changing_region()
+ 	end
+ 
+-	-- Обрабатываем отложенный скриншот после полной отрисовки сцены
+-	if S.save.pending_screenshot then save_module.complete_save() end	
++	-- Захватываем отложенный скриншот после полной отрисовки сцены;
++	-- сериализация и запись файла происходят в update (см. save.complete_save)
++	if S.save.pending_screenshot then save_module.capture_save_screenshot() end
+ 	mouse_cursor.draw()
+ end
+ 

@@ -1,0 +1,43 @@
+diff --git a/data/game_modes/campaign/quests/campaign_imperor_glory/quest.lua b/data/game_modes/campaign/quests/campaign_imperor_glory/quest.lua
+index add1d8f..712e6ef 100644
+--- a/data/game_modes/campaign/quests/campaign_imperor_glory/quest.lua
++++ b/data/game_modes/campaign/quests/campaign_imperor_glory/quest.lua
+@@ -1,19 +1,19 @@
+-return {
+-    id = 'campaign_imperor_glory',
+-    order = 3,
+-    author = 'imperor',
+-    win_cond = {
+-        build = {'cabin_t2'},
+-    },
+-    reward = {
+-        reputation = {
+-            imperor = 1000,
+-        },
+-    },
+-    decline_penalty = {
+-        game_over = true,
+-    },
+-    next_quest = {
+-        win = 'campaign_imperor_visit_capitals',
+-    },
+-}
++return {
++    id = 'campaign_imperor_glory',
++    order = 3,
++    author = 'imperor',
++    win_cond = {
++        build = {'cabin_t2'},
++    },
++    reward = {
++        reputation = {
++            imperor = 1000,
++        },
++    },
++    decline_penalty = {
++        reputation = { imperor = -100 },
++    },
++    next_quest = {
++        win = 'campaign_imperor_visit_capitals',
++    },
++}

@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_020/step.lua b/data/game_modes/campaign/tutorial/step_020/step.lua
+index 717f9bd..3227d2f 100644
+--- a/data/game_modes/campaign/tutorial/step_020/step.lua
++++ b/data/game_modes/campaign/tutorial/step_020/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_020',
+-    order = 21,
++    order = 20,
+     migration_total_limit = 18,
+     strings = {
+         {

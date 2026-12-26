@@ -1,0 +1,68 @@
+diff --git a/data/game_modes/preset_store.lua b/data/game_modes/preset_store.lua
+index d3afa24..0a5a14c 100644
+--- a/data/game_modes/preset_store.lua
++++ b/data/game_modes/preset_store.lua
+@@ -7,6 +7,7 @@ local preset_contract = require 'data.game_modes.preset_contract'
+ local presets_cache = require 'presets_cache'
+ 
+ M.DEFAULT_PRESET_ID = preset_contract.DEFAULT_PRESET_ID
++M.FREEPLAY_PRESET_ID = 'freeplay'
+ 
+ local function deepcopy(value, seen)
+     if type(value) ~= 'table' then
+@@ -92,6 +93,8 @@ local function resolve_display_options(options)
+         default_name = default_name,
+         default_description = type(options.default_description) == 'string' and options.default_description or '',
+         new_preset_name = trim(options.new_preset_name),
++        freeplay_name = trim(options.freeplay_name),
++        freeplay_description = type(options.freeplay_description) == 'string' and options.freeplay_description or '',
+     }
+ end
+ 
+@@ -146,6 +149,25 @@ local function create_default_preset(options)
+     }
+ end
+ 
++-- Built-in Freeplay preset: sandbox on, tutorial off, default balance.
++-- The sandbox cheat toggles themselves are seeded by sandbox_mode at
++-- new-game start, so this preset only needs the two flags.
++local function create_freeplay_preset(options)
++    local display = resolve_display_options(options)
++    return {
++        id = M.FREEPLAY_PRESET_ID,
++        name = display.freeplay_name ~= '' and display.freeplay_name or M.FREEPLAY_PRESET_ID,
++        description = display.freeplay_description,
++        is_locked = true,
++        settings = {
++            tutorial_enabled = false,
++            sandbox_enabled = true,
++            no_side_quest_timer = false,
++        },
++        mode_config = {},
++    }
++end
++
+ local function find_preset_index(presets, preset_id)
+     if type(presets) ~= 'table' then
+         return nil
+@@ -222,9 +244,9 @@ function M.list_presets(options)
+         default_preset = merged_default
+     end
+ 
+-    local result = {default_preset}
++    local result = {default_preset, create_freeplay_preset(options)}
+     for _, stored_preset in ipairs(presets_cache.get_cache()) do
+-        if stored_preset.id ~= M.DEFAULT_PRESET_ID then
++        if stored_preset.id ~= M.DEFAULT_PRESET_ID and stored_preset.id ~= M.FREEPLAY_PRESET_ID then
+             result[#result + 1] = deepcopy(stored_preset)
+         end
+     end
+@@ -383,7 +405,7 @@ end
+ 
+ function M.delete_preset(preset_id)
+     local normalized_id = trim(preset_id)
+-    if normalized_id == '' or normalized_id == M.DEFAULT_PRESET_ID then
++    if normalized_id == '' or normalized_id == M.DEFAULT_PRESET_ID or normalized_id == M.FREEPLAY_PRESET_ID then
+         return false
+     end
+ 

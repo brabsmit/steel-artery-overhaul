@@ -1,0 +1,22 @@
+diff --git a/data/game_modes/campaign/buildings/primitive_water_filter/building.lua b/data/game_modes/campaign/buildings/primitive_water_filter/building.lua
+index 9ec62a8..ed37c67 100644
+--- a/data/game_modes/campaign/buildings/primitive_water_filter/building.lua
++++ b/data/game_modes/campaign/buildings/primitive_water_filter/building.lua
+@@ -8,6 +8,17 @@ return {
+     points = {manual = 4, intellectual = 8},
+     w = 2,
+     h = 5,
++    -- Production is employee-driven (agents/states/work_executor.lua):
++    -- without a work block this building could never be staffed.
++    work = {
++        salary = 7,
++        shifts = {
++            {0, 8},
++            {8, 16},
++            {16, 24},
++        },
++        max_employees = 1,
++    },
+     custom_storage = {water = 500, dirty_water = 500},
+     production = {
+         {

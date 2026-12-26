@@ -1,0 +1,51 @@
+name: Bug Report
+description: Report a crash, gameplay bug, exploit, or installer issue in the overhaul
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! If the game crashed, check `%APPDATA%\LOVE\Steel Artery Train City Builder\overhaul_crash.log` and paste it below.
+  - type: input
+    id: version
+    attributes:
+      label: Overhaul Version
+      placeholder: "v2.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - Early Game / Tutorial / Campaign
+        - Economy / City Trade / Contracts / Depots
+        - Seasons / Physics / Governance / Factions / Districts
+        - Late Game / Wonder / Crises / Journey Events
+        - Save / Load / Localization / UI
+        - Installer / Uninstaller / Packaging
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      description: Tell us how to trigger the issue step by step.
+      placeholder: |
+        1. Start a campaign and reach Day 8 (Summer)
+        2. Open Directory -> Governance
+        3. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Crash Log / Console Output (optional)
+      render: text

@@ -1,0 +1,29 @@
+diff --git a/data/game_modes/package_validation.lua b/data/game_modes/package_validation.lua
+index f960a6f..68bd8b2 100644
+--- a/data/game_modes/package_validation.lua
++++ b/data/game_modes/package_validation.lua
+@@ -2413,6 +2413,24 @@ local function validate_building_package_definition(errors, package_id, building
+                 required = true,
+                 missing_code = 'missing_engine_fuel',
+             })
++            if building.engine.fuel_alternatives ~= nil then
++                if type(building.engine.fuel_alternatives) ~= 'table' then
++                    add_error(errors, join_path(path, 'engine.fuel_alternatives'), 'invalid_engine_fuel_alternatives',
++                        '`engine.fuel_alternatives` must be an array of fuel tables')
++                else
++                    for index, alternative in ipairs(building.engine.fuel_alternatives) do
++                        validate_resource_amount_table(errors, join_path(path, 'engine.fuel_alternatives.' .. tostring(index)),
++                            alternative, known_resources, {
++                                table_name = 'fuel alternative',
++                                item_name = 'engine fuel',
++                                invalid_table_code = 'invalid_engine_fuel_alternative',
++                                invalid_item_code = 'invalid_engine_fuel_alternative_resource',
++                                required = true,
++                                missing_code = 'missing_engine_fuel_alternative',
++                            })
++                    end
++                end
++            end
+         end
+     end
+ 

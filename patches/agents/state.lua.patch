@@ -1,0 +1,14 @@
+diff --git a/agents/state.lua b/agents/state.lua
+index edf448c..fc52366 100644
+--- a/agents/state.lua
++++ b/agents/state.lua
+@@ -169,6 +169,9 @@ function M.change(a, activity, options)
+ 
+     a.cd_movement = 0 -- фактически останавливаем движение при любой смене статуса
+     runtime_lists.refresh_agent(a)
++    -- Keep the reserved-tile snapshot in step with the new state
++    -- (no-ops when no snapshot is cached yet).
++    require('agents.moving.destination').refresh_agent_reservation(a)
+     if type(T) == 'table' then
+         T.agent_render_dirty = true
+     end

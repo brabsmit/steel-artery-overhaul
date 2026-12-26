@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_021/step.lua b/data/game_modes/campaign/tutorial/step_021/step.lua
+index f131548..7065c17 100644
+--- a/data/game_modes/campaign/tutorial/step_021/step.lua
++++ b/data/game_modes/campaign/tutorial/step_021/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_021',
+-    order = 22,
++    order = 21,
+     buildings_check = {
+         construction_workshop = {
+             state = {

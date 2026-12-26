@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/research/bath/research.lua b/data/game_modes/campaign/research/bath/research.lua
+index 94dc1eb..e96a474 100644
+--- a/data/game_modes/campaign/research/bath/research.lua
++++ b/data/game_modes/campaign/research/bath/research.lua
+@@ -1,7 +1,6 @@
+ return {
+     id = 'bath',
+     name = 'bath',
+-    disabled_hidden = true,
+     cost = 3,
+     requires = {
+         primitive_water_purification = {0.5, 1, 0.5, 0},

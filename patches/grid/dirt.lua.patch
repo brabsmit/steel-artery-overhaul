@@ -1,0 +1,285 @@
+diff --git a/grid/dirt.lua b/grid/dirt.lua
+index 2db6f93..e6932b4 100644
+--- a/grid/dirt.lua
++++ b/grid/dirt.lua
+@@ -1,5 +1,5 @@
+-local M = {}
+-
++local M = {}
++
+ local nps = require 'agents.needs_properties_statuses'
+ local walkable = require 'grid.walkable'
+ 
+@@ -24,30 +24,31 @@ local function clear_removed_ground_object(object)
+         HST.untarget()
+     end
+ end
+-
+-function M.add_dirt(tile_x, tile_y)
+-    local cell = GRID.get_cell(tile_x, tile_y)
+-
+-    if cell and cell.dirt then
+-        cell.dirt.storage.wastes = cell.dirt.storage.wastes + 1        
+-    else
+-        GRID.set_cell(tile_x, tile_y, 'dirt', {
+-            id = 0, -- для проверки задания в take_away.lua, вся грязнь с одинаковым id
+-            storage = {wastes = 1},
+-            animation_stage = 1,
+-            animation_counter = math.random(1, C.dirt_animation_speed),
+-            tile_x = tile_x,
+-            tile_y = tile_y,
+-            tasks = {},
+-            p = {
+-                title = 'dirt',
+-            },
+-            object_type = 'dirt',
+-        })
+-        S.dirt_count = S.dirt_count + 1
+-    end
+-end
+-
++
++function M.add_dirt(tile_x, tile_y)
++    local cell = GRID.get_cell(tile_x, tile_y)
++    if T then T.dirt_scan_needed = true end
++
++    if cell and cell.dirt then
++        cell.dirt.storage.wastes = cell.dirt.storage.wastes + 1        
++    else
++        GRID.set_cell(tile_x, tile_y, 'dirt', {
++            id = 0, -- для проверки задания в take_away.lua, вся грязнь с одинаковым id
++            storage = {wastes = 1},
++            animation_stage = 1,
++            animation_counter = math.random(1, C.dirt_animation_speed),
++            tile_x = tile_x,
++            tile_y = tile_y,
++            tasks = {},
++            p = {
++                title = 'dirt',
++            },
++            object_type = 'dirt',
++        })
++        S.dirt_count = S.dirt_count + 1
++    end
++end
++
+ function M.remove_dirt(tile_x, tile_y)    
+     local cell = GRID.get_cell(tile_x, tile_y)
+     if cell and cell.dirt then
+@@ -56,31 +57,44 @@ function M.remove_dirt(tile_x, tile_y)
+         if BB and BB.clear_tasks then
+             BB.clear_tasks()
+         end
+-        S.dirt_count = S.dirt_count - 1
+-    end    
++        S.dirt_count = math.max(0, (S.dirt_count or 0) - 1)
++    end
+ end
+-
+-function M.add_corpse(tile_x, tile_y, id)
+-    local cell = GRID.get_cell(tile_x, tile_y)
+-    if cell and cell.corpse then
+-        cell.corpse.storage.bodies = cell.corpse.storage.bodies + 1
+-        table.insert(cell.corpse.ids, id)        
+-    else
+-        GRID.set_cell(tile_x, tile_y, 'corpse', {
+-            id = 0, -- для проверки задания в take_away.lua, все трупы с одинаковым id
+-            ids = {id}, -- запомнить, чьи трупы находятся здесь, чтобы их уничтожить после поднятия
+-            storage = {bodies = 1},    
+-            tile_x = tile_x,
+-            tile_y = tile_y,
+-            tasks = {},
+-            p = {
+-                title = 'corpse',
+-            },
+-            object_type = 'corpse',
+-        })
+-    end
+-end
+-
++
++function M.recount_dirt()
++    if not S then return 0 end
++    local n = 0
++    for _, cell in pairs(S.grid or {}) do
++        if cell and cell.dirt then
++            n = n + 1
++        end
++    end
++    S.dirt_count = n
++    return n
++end
++
++function M.add_corpse(tile_x, tile_y, id)
++    local cell = GRID.get_cell(tile_x, tile_y)
++    if T then T.dirt_scan_needed = true end
++    if cell and cell.corpse then
++        cell.corpse.storage.bodies = cell.corpse.storage.bodies + 1
++        table.insert(cell.corpse.ids, id)        
++    else
++        GRID.set_cell(tile_x, tile_y, 'corpse', {
++            id = 0, -- для проверки задания в take_away.lua, все трупы с одинаковым id
++            ids = {id}, -- запомнить, чьи трупы находятся здесь, чтобы их уничтожить после поднятия
++            storage = {bodies = 1},    
++            tile_x = tile_x,
++            tile_y = tile_y,
++            tasks = {},
++            p = {
++                title = 'corpse',
++            },
++            object_type = 'corpse',
++        })
++    end
++end
++
+ function M.remove_corpse(tile_x, tile_y)
+     local cell = GRID.get_cell(tile_x, tile_y)
+     if cell and cell.corpse then
+@@ -96,23 +110,26 @@ function M.remove_corpse(tile_x, tile_y)
+         end
+     end
+ end
+-
+-function M.every_minute()    
+-    for _, cell in pairs(S.grid) do
+-        if cell and cell.dirt then            
+-            cell.dirt.animation_counter = cell.dirt.animation_counter + 1
+-            if cell.dirt.animation_counter > C.dirt_animation_speed*S.gamespeed then
+-                cell.dirt.animation_counter = 0
+-                cell.dirt.animation_stage = cell.dirt.animation_stage + 1
+-                if cell.dirt.animation_stage > 2 then
+-                    cell.dirt.animation_stage = 1
+-                end
+-            end
+-        end
+-    end
+-end
+-
+-function M.event_draw()
++
++function M.every_minute()
++    if not S.dirt_count or S.dirt_count <= 0 then
++        return
++    end
++    for _, cell in pairs(S.grid) do
++        if cell and cell.dirt then            
++            cell.dirt.animation_counter = cell.dirt.animation_counter + 1
++            if cell.dirt.animation_counter > C.dirt_animation_speed*S.gamespeed then
++                cell.dirt.animation_counter = 0
++                cell.dirt.animation_stage = cell.dirt.animation_stage + 1
++                if cell.dirt.animation_stage > 2 then
++                    cell.dirt.animation_stage = 1
++                end
++            end
++        end
++    end
++end
++
++function M.event_draw()
+     love.graphics.setColor(C.game_colors.dirt)
+     for _, cell in pairs(S.grid) do
+         if cell and cell.dirt then
+@@ -120,52 +137,55 @@ function M.event_draw()
+         end
+     end
+ end
+-
+-local function find_free_tile_for_dirt(start_x, start_y)
+-    local radius = 1
+-    while radius < 50 do
+-        for x = start_x - radius, start_x + radius do
+-            for y = start_y - radius, start_y + radius do
+-                if walkable.get_cell(x, y) > 0 then
+-                    local cell = GRID.get_cell(x, y)
+-                    if not cell or not cell.dirt then
+-                        return x, y
+-                    end
+-                end
+-            end
+-        end
+-        radius = radius + 1
+-    end
+-end
+-
+-function M.event_update()
+-    for _, cell in pairs(S.grid) do
+-        if cell and cell.dirt then
+-            if walkable.get_cell(cell.dirt.tile_x, cell.dirt.tile_y) == 0 then
+-                local new_x, new_y = find_free_tile_for_dirt(cell.dirt.tile_x, cell.dirt.tile_y)
+-                if new_x and new_y then
+-                    local dirt_data = cell.dirt
+-                    GRID.set_cell(dirt_data.tile_x, dirt_data.tile_y, 'dirt')
+-                    dirt_data.tile_x = new_x
+-                    dirt_data.tile_y = new_y
+-                    GRID.set_cell(new_x, new_y, 'dirt', dirt_data)
+-                end
+-            end
+-        end
+-    end
+-end
+-
+--- сущетсво наступает на тайл, проверяем, нужно ли добавить ему грязрь
+-function M.check_tile(a, tile_x, tile_y)    
+-    local cell = GRID.get_cell(tile_x, tile_y)    
+-    if cell then
+-        if cell.dirt then
+-            nps.add_status(a, 'in_dirt')               
+-        end
+-        if cell.corpse then
+-            nps.add_status(a, 'shocked_by_corpse')
+-        end
+-    end
+-end
+-
++
++local function find_free_tile_for_dirt(start_x, start_y)
++    local radius = 1
++    while radius < 50 do
++        for x = start_x - radius, start_x + radius do
++            for y = start_y - radius, start_y + radius do
++                if walkable.get_cell(x, y) > 0 then
++                    local cell = GRID.get_cell(x, y)
++                    if not cell or not cell.dirt then
++                        return x, y
++                    end
++                end
++            end
++        end
++        radius = radius + 1
++    end
++end
++
++function M.event_update()
++    if not S.dirt_count or S.dirt_count <= 0 then
++        return
++    end
++    for _, cell in pairs(S.grid) do
++        if cell and cell.dirt then
++            if walkable.get_cell(cell.dirt.tile_x, cell.dirt.tile_y) == 0 then
++                local new_x, new_y = find_free_tile_for_dirt(cell.dirt.tile_x, cell.dirt.tile_y)
++                if new_x and new_y then
++                    local dirt_data = cell.dirt
++                    GRID.set_cell(dirt_data.tile_x, dirt_data.tile_y, 'dirt')
++                    dirt_data.tile_x = new_x
++                    dirt_data.tile_y = new_y
++                    GRID.set_cell(new_x, new_y, 'dirt', dirt_data)
++                end
++            end
++        end
++    end
++end
++
++-- сущетсво наступает на тайл, проверяем, нужно ли добавить ему грязрь
++function M.check_tile(a, tile_x, tile_y)    
++    local cell = GRID.get_cell(tile_x, tile_y)    
++    if cell then
++        if cell.dirt then
++            nps.add_status(a, 'in_dirt')               
++        end
++        if cell.corpse then
++            nps.add_status(a, 'shocked_by_corpse')
++        end
++    end
++end
++
+ return M

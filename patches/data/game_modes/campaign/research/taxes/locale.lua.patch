@@ -1,0 +1,13 @@
+diff --git a/data/game_modes/campaign/research/taxes/locale.lua b/data/game_modes/campaign/research/taxes/locale.lua
+index 1e26891..a66c543 100644
+--- a/data/game_modes/campaign/research/taxes/locale.lua
++++ b/data/game_modes/campaign/research/taxes/locale.lua
+@@ -5,7 +5,7 @@ return {
+     },
+     en = {
+         name = 'Taxes',
+-        description = 'Lets you collect taxes from residents.',
++        description = 'Unlocks the Imperial Tax Office and daily civic taxation in Directory -> Empire.\nCollect daily coin revenue per resident based on your chosen tax tier.',
+     },
+     es = {
+         name = 'Impuestos',

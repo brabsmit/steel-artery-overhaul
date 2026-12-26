@@ -1,0 +1,18 @@
+diff --git a/data/game_modes/campaign/research/drive_system_t4/research.lua b/data/game_modes/campaign/research/drive_system_t4/research.lua
+index 9fa1bef..77cd5cb 100644
+--- a/data/game_modes/campaign/research/drive_system_t4/research.lua
++++ b/data/game_modes/campaign/research/drive_system_t4/research.lua
+@@ -1,11 +1,10 @@
+ return {
+     id = 'drive_system_t4',
+     name = 'drive_system_t4',
+-    disabled_hidden = true,
+-    cost = 25,
++    cost = 15,
+     requires = {
+         drive_system_t3 = {0.5, 1, 0.5, 0},
+-        oil_refining = true,
++        automatons = true,
+     },
+     pos = {2, 11},
+ }

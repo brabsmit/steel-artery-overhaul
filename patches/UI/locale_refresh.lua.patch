@@ -1,0 +1,13 @@
+diff --git a/UI/locale_refresh.lua b/UI/locale_refresh.lua
+index f9c55ec..19d939d 100644
+--- a/UI/locale_refresh.lua
++++ b/UI/locale_refresh.lua
+@@ -66,6 +66,8 @@ function M.refresh_all()
+     call_loaded('UI.in_game.top_left.status_problem_panel', 'refresh_locale')
+     call_loaded('UI.in_game.right_bot.panel_right', 'refresh_locale')
+     call_loaded('UI.in_game.map', 'refresh_locale')
++    call_loaded('UI.in_game.panel_directory', 'refresh_locale')
++    call_loaded('UI.in_game.panel_journey_event', 'refresh_locale')
+ 
+     refresh_selected_panels()
+ 

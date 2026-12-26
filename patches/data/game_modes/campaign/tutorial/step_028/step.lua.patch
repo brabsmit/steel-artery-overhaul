@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_028/step.lua b/data/game_modes/campaign/tutorial/step_028/step.lua
+index 56bc3ec..5ae71f4 100644
+--- a/data/game_modes/campaign/tutorial/step_028/step.lua
++++ b/data/game_modes/campaign/tutorial/step_028/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_028',
+-    order = 29,
++    order = 28,
+     buildings_check = {
+         shower = {state = {'builded'}, is_showed = true},
+     },

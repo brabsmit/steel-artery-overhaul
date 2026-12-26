@@ -1,0 +1,13 @@
+diff --git a/data/game_modes/campaign/research/automatons/locale.lua b/data/game_modes/campaign/research/automatons/locale.lua
+index 02f8878..752525a 100644
+--- a/data/game_modes/campaign/research/automatons/locale.lua
++++ b/data/game_modes/campaign/research/automatons/locale.lua
+@@ -5,7 +5,7 @@ return {
+     },
+     en = {
+         name = 'Automatons',
+-        description = 'Unlocks a new recipe in the Assembly workshop.\nAllows you to make automatons from Copper steel and Gears.',
++        description = 'Unlocks the Clockwork Automaton Foundry.\nRapidly fabricates precision gears & parts while boosting train-wide workshop production speed by +25%.',
+     },
+     es = {
+         name = 'Autómatas',

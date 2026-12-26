@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_034/step.lua b/data/game_modes/campaign/tutorial/step_034/step.lua
+index 9ae3f8a..569d280 100644
+--- a/data/game_modes/campaign/tutorial/step_034/step.lua
++++ b/data/game_modes/campaign/tutorial/step_034/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_034',
+-    order = 35,
++    order = 34,
+     research = 'fishing',
+     strings = {
+         {

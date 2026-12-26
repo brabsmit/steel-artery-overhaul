@@ -1,0 +1,52 @@
+diff --git a/data/game_modes/campaign/research/verdant_dome/locale.lua b/data/game_modes/campaign/research/verdant_dome/locale.lua
+index 5d7ca1f..222aa4a 100644
+--- a/data/game_modes/campaign/research/verdant_dome/locale.lua
++++ b/data/game_modes/campaign/research/verdant_dome/locale.lua
+@@ -1,38 +1,38 @@
+ return {
+     de = {
+         name = 'Die Grüne Kuppel',
+-        description = 'Schaltet ein neues Gebäude frei — Die Grüne Kuppel.\nDies ist ein Superprojekt ???.',
++        description = 'Schaltet ein neues Gebäude frei — Die Grüne Kuppel.\nDies ist ein Superprojekt.',
+     },
+     en = {
+         name = 'The Verdant Dome',
+-        description = 'Unlocks a new building — The Verdant Dome.\nThis is a superproject ???.',
++        description = 'Unlocks a new superproject — The Verdant Dome.\nAn illuminated glass conservatory that grows vegetables, fruits, herbs, and timber indoors in any climate.',
+     },
+     es = {
+         name = 'La Cúpula Verde',
+-        description = 'Desbloquea un nuevo edificio — La Cúpula Verde.\nEste es un superproyecto ???.',
++        description = 'Desbloquea un nuevo edificio — La Cúpula Verde.\nEste es un superproyecto.',
+     },
+     fr = {
+         name = 'Le Dôme verdoyant',
+-        description = 'Débloque un nouveau bâtiment — Le Dôme verdoyant.\nC\'est un superprojet ???.',
++        description = 'Débloque un nouveau bâtiment — Le Dôme verdoyant.\nC\'est un superprojet.',
+     },
+     ja = {
+         name = '緑のドーム',
+-        description = '新しい建物を解禁 — 緑のドーム。\nスーパープロジェクト???',
++        description = '新しい建物を解禁 — 緑のドーム。\nスーパープロジェクト。',
+     },
+     pl = {
+         name = 'Zielona kopuła',
+-        description = 'Odblokowuje nowy budynek — Zielona kopuła.\nTo superprojekt ???.',
++        description = 'Odblokowuje nowy budynek — Zielona kopuła.\nTo superprojekt.',
+     },
+     pt = {
+         name = 'A Cúpula Verde',
+-        description = 'Desbloqueia um novo edifício — A Cúpula Verde.\nEste é um superprojeto ???.',
++        description = 'Desbloqueia um novo edifício — A Cúpula Verde.\nEste é um superprojeto.',
+     },
+     ru = {
+         name = 'Зелёный купол',
+-        description = 'Открывает новое здание — Зелёный купол.\nЭто сверхпроект ???.',
++        description = 'Открывает новое здание — Зелёный купол.\nЭто сверхпроект.',
+     },
+     zh = {
+         name = '翠绿穹顶',
+-        description = '解锁新建筑——翠绿穹顶。\n这是一个超级项目???。',
++        description = '解锁新建筑——翠绿穹顶。\n这是一个超级项目。',
+     },
+ }

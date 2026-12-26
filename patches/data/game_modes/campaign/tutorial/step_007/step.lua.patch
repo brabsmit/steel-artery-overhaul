@@ -1,0 +1,25 @@
+diff --git a/data/game_modes/campaign/tutorial/step_007/step.lua b/data/game_modes/campaign/tutorial/step_007/step.lua
+index 62bf1c2..87c3426 100644
+--- a/data/game_modes/campaign/tutorial/step_007/step.lua
++++ b/data/game_modes/campaign/tutorial/step_007/step.lua
+@@ -9,20 +9,6 @@ return {
+                 'draft_tasked',
+                 'draft_performing',
+             },
+-            tile = {
+-                {
+-                    45,
+-                    56,
+-                },
+-            },
+-        },
+-    },
+-    rectangle = {
+-        {
+-            45,
+-            56,
+-            45,
+-            57,
+         },
+     },
+     building_card = {

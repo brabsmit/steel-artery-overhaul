@@ -1,0 +1,145 @@
+diff --git a/train/moving.lua b/train/moving.lua
+index 667a1eb..1f9625a 100644
+--- a/train/moving.lua
++++ b/train/moving.lua
+@@ -14,7 +14,10 @@ local function get_total_weight()
+     if total_weight < 0 then
+         return 0
+     end
+-    return total_weight
++    local ok_d, districts = pcall(require, 'train.districts')
++    local wmult = (ok_d and districts and districts.get_weight_multiplier)
++        and districts.get_weight_multiplier() or 1.0
++    return total_weight * wmult
+ end
+ 
+ local function get_resistance_force(speed, total_weight)
+@@ -24,11 +27,14 @@ local function get_resistance_force(speed, total_weight)
+     return a + b * speed + c * speed^2
+ end
+ 
++local get_speed_multiplier
++
+ local function get_brake_deceleration(speed, total_weight)
+     if total_weight <= 0 then return 0 end
+ 
+     local brake_force = _k * total_weight * 9.81
+-    local resistance = get_resistance_force(speed, total_weight)
++    local speed_mult = get_speed_multiplier and get_speed_multiplier() or 1.0
++    local resistance = get_resistance_force(speed / speed_mult, total_weight)
+     return (brake_force + resistance) / total_weight
+ end
+ 
+@@ -64,6 +70,26 @@ function M.lock_region_change_speed()
+     lock_region_change_speed()
+ end
+ 
++get_speed_multiplier = function()
++    local ok_s, seasons = pcall(require, 'train.seasons')
++    local mult = (ok_s and seasons and seasons.get_speed_multiplier)
++        and seasons.get_speed_multiplier() or 1.0
++    local ok_p, protocols = pcall(require, 'train.protocols')
++    if ok_p and protocols then
++        if protocols.ignores_winter_slowdown and protocols.ignores_winter_slowdown() and mult < 1.0 then
++            mult = 1.0
++        end
++        if protocols.get_speed_multiplier then
++            mult = mult * protocols.get_speed_multiplier()
++        end
++    end
++    local ok_o, origins = pcall(require, 'train.origins')
++    if ok_o and origins and origins.get_speed_multiplier then
++        mult = mult * origins.get_speed_multiplier()
++    end
++    return math.max(0.25, mult)
++end
++
+ function M.event_update(dt)
+     local current_power, max_power = M.get_power()
+     local total_weight = get_total_weight()
+@@ -80,26 +106,19 @@ function M.event_update(dt)
+     -- Расчет скорости
+     local Facc = 0
+ 
+-    if S.train_state == 'drive' then
+-        -- сила тяги Fтяги = P/V, Н, где P мощность в Вт, V скорость в м/с
+-        -- если скорость меньше 1, то сила тяги максимальна
+-        -- 1 л.с. = 735 Вт
+-        if S.train_speed < 1 then 
+-            Facc = current_power * 735
+-        else
+-            Facc = current_power * 735 / S.train_speed 
+-        end 
+-        
++    local speed_mult = get_speed_multiplier()
++    local v_eff = S.train_speed / speed_mult
++    if S.train_state == 'drive' then
++        if v_eff < 1 then
++            Facc = current_power * 735
++        else
++            Facc = current_power * 735 / v_eff
++        end
+     elseif S.train_state == 'brake' then
+-        -- S.train_speed = math.max(0, S.train_speed - dt * S.gamespeed)
+-
+-        -- сила торможения Fторм = K * m * g, Н
+         local k = _k
+         Facc = -(k * total_weight * 9.81)
+     end
+-
+-    -- сила сопротивления Fсопр = A + B * v + C * v^2, Н, где A, B, C это коэффициенты, которые зависят от типа поезда и его состояния
+-    local Fresist = get_resistance_force(S.train_speed, total_weight)
++    local Fresist = get_resistance_force(v_eff, total_weight)
+ 
+     -- ускорение = (Fтяги - Fсопр) / масса
+     local acc = (Facc - Fresist) / total_weight
+@@ -175,7 +194,10 @@ local function change_state(state)
+ end
+ 
+ function M.prepare() change_state('prepare') end
+-function M.start() change_state('drive') end
++function M.start()
++    S.at_city = nil -- departing: no longer trading at a city
++    change_state('drive')
++end
+ function M.neutral() change_state('neutral') end
+ function M.brake() change_state('brake') end
+ function M.stop() change_state('stop') end
+@@ -274,11 +296,21 @@ function M.get_power()
+             max_power = max_power + b.p.engine.power
+         end
+     end
+-    
+-    return current_power, max_power
++    local ok_w, wonder = pcall(require, 'train.wonder')
++    local mult = (ok_w and wonder and wonder.get_engine_power_multiplier)
++        and wonder.get_engine_power_multiplier() or 1.0
++    local ok_d, districts = pcall(require, 'train.districts')
++    if ok_d and districts and districts.get_power_multiplier then
++        mult = mult * districts.get_power_multiplier()
++    end
++    local ok_p, protocols = pcall(require, 'train.protocols')
++    if ok_p and protocols and protocols.get_engine_power_multiplier then
++        mult = mult * protocols.get_engine_power_multiplier()
++    end
++    return current_power * mult, max_power * mult
+ end
+ 
+-function M.get_max_speed()
++local function compute_base_max_speed()
+     local current_power, max_power = M.get_power()
+     local total_weight = get_total_weight()
+ 
+@@ -337,6 +369,12 @@ function M.get_max_speed()
+     return (v_min + v_max) / 2
+ end
+ 
++function M.get_max_speed()
++    local v = compute_base_max_speed()
++    if v <= 0 then return 0 end
++    return v * get_speed_multiplier()
++end
++
+ function M.is_out_allow()
+     return not (S.train_state == 'prepare' or S.train_state == 'drive' or S.train_speed > 0)
+ end

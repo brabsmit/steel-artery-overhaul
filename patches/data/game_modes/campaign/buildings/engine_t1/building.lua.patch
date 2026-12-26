@@ -1,0 +1,24 @@
+diff --git a/data/game_modes/campaign/buildings/engine_t1/building.lua b/data/game_modes/campaign/buildings/engine_t1/building.lua
+index 7f03e83..8c5d009 100644
+--- a/data/game_modes/campaign/buildings/engine_t1/building.lua
++++ b/data/game_modes/campaign/buildings/engine_t1/building.lua
+@@ -4,7 +4,7 @@ return {
+     category_order = 2,
+     type = 'engine',
+     costs = {iron_plates = 50, iron_parts = 150, copper_parts = 50, gears = 100, ceramic = 50},
+-    points = {manual = 50, intellectual = 200, creative = 100},
++    points = {manual = 40, intellectual = 150, creative = 70},
+     w = 10,
+     h = 2,
+     work = {
+@@ -18,6 +18,10 @@ return {
+     },
+     engine = {
+         fuel = {coal = 100, dirty_water = 500},
++        -- Wood-burning alternative: no coal mining needed, but 2.5x
++        -- the bulk and the same dirty water. Used automatically when
++        -- the primary fuel is not fully stocked.
++        fuel_alternatives = {{logs = 250, dirty_water = 500}},
+         power = 2000,
+         warming_up_time = 30,
+         engine_time = 180,

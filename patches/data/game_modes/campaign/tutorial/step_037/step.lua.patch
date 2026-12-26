@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_037/step.lua b/data/game_modes/campaign/tutorial/step_037/step.lua
+index 00a19d0..3d8cb44 100644
+--- a/data/game_modes/campaign/tutorial/step_037/step.lua
++++ b/data/game_modes/campaign/tutorial/step_037/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_037',
+-    order = 38,
++    order = 37,
+     buildings_check = {
+         warehouse_t1 = {storage_type = 'fish'},
+     },

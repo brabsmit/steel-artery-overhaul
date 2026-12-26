@@ -1,0 +1,16 @@
+diff --git a/data/game_modes/campaign/research/restaurant/research.lua b/data/game_modes/campaign/research/restaurant/research.lua
+index a8d69a7..c64c4e3 100644
+--- a/data/game_modes/campaign/research/restaurant/research.lua
++++ b/data/game_modes/campaign/research/restaurant/research.lua
+@@ -1,10 +1,9 @@
+ return {
+     id = 'restaurant',
+     name = 'restaurant',
+-    disabled_hidden = true,
+     cost = 5,
+     requires = {
+-        decor = {1, 0.5, 0, 0.5},
++        joinery = {1, 1, 0, 0},
+     },
+     pos = {5, 10},
+ }

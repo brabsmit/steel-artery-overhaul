@@ -1,0 +1,18 @@
+diff --git a/data/game_modes/campaign/research/luxury_cabin/research.lua b/data/game_modes/campaign/research/luxury_cabin/research.lua
+index eb67277..0b18a5e 100644
+--- a/data/game_modes/campaign/research/luxury_cabin/research.lua
++++ b/data/game_modes/campaign/research/luxury_cabin/research.lua
+@@ -1,10 +1,10 @@
+ return {
+     id = 'luxury_cabin',
+     name = 'luxury_cabin',
+-    disabled_hidden = true,
+-    cost = 9,
++    cost = 8,
+     requires = {
+-        luxury_decor = {0.5, 1, 0.5, 0},
++        restaurant = true,
++        joinery = true,
+     },
+     pos = {4, 12},
+ }

@@ -1,0 +1,121 @@
+diff --git a/UI/building/common.lua b/UI/building/common.lua
+index 10b4a56..6ecc648 100644
+--- a/UI/building/common.lua
++++ b/UI/building/common.lua
+@@ -3,6 +3,7 @@ local M = {}
+ local building_text = require 'UI.building.content_text'
+ local display_name = require 'UI.building.display_name'
+ local components = require 'build.building_components'
++local clipboard = require 'build.settings_clipboard'
+ 
+ local c_common = SA_UI.zero()
+ c_common:set_behaviour('v', nil, C.panel_gap)
+@@ -16,6 +17,60 @@ c_common:set_behaviour('v', nil, C.panel_gap)
+ 
+     local t_desc = SA_UI.text()
+ 
++    local t_status = SA_UI.text()
++    t_status:set_text_color({love.math.colorFromBytes(240, 120, 110)})
++
++    -- QoL toolbar: cycle prev/next building of same type + copy/paste settings.
++    local c_qol_bar = SA_UI.zero()
++    c_qol_bar:set_behaviour('h', nil, C.element_gap)
++
++        local b_prev = SA_UI.small_button()
++        b_prev:set_text('<')
++        b_prev:add_event('released', function()
++            if T.selected then clipboard.cycle_same_type(T.selected, -1) end
++        end)
++
++        local b_next = SA_UI.small_button()
++        b_next:set_text('>')
++        b_next:add_event('released', function()
++            if T.selected then clipboard.cycle_same_type(T.selected, 1) end
++        end)
++
++        local b_copy = SA_UI.small_button()
++        b_copy:set_text(LI.qol_copy_settings)
++        b_copy:add_event('released', function()
++            if T.selected and clipboard.copy(T.selected) then
++                NOTIFY.new(LI.qol_copied_notify, 'info')
++            end
++        end)
++
++        local b_paste = SA_UI.small_button()
++        b_paste:set_text(LI.qol_paste_settings)
++        b_paste:add_event('released', function()
++            if not T.selected then return end
++            local ok, err = clipboard.paste(T.selected)
++            if ok then
++                NOTIFY.new(LI.qol_pasted_notify, 'info')
++                require('UI.building.panel_b').show(T.selected.id)
++            else
++                NOTIFY.new(LI[err] or tostring(err), 'error')
++            end
++        end)
++
++        local b_apply_all = SA_UI.small_button()
++        b_apply_all:set_text(LI.qol_apply_all)
++        b_apply_all:add_event('released', function()
++            if not T.selected then return end
++            local n = clipboard.apply_to_all(T.selected)
++            if n > 0 then
++                NOTIFY.new(string.format(LI.qol_applied_all_notify, n), 'info')
++            else
++                NOTIFY.new(LI.qol_applied_all_none, 'info')
++            end
++        end)
++
++    c_qol_bar:add_children(b_prev, b_next, b_copy, b_paste, b_apply_all)
++
+     local c_rebuild_controls = SA_UI.zero()
+     c_rebuild_controls:set_behaviour('v', nil, C.element_gap)
+ 
+@@ -40,13 +95,46 @@ c_common:set_behaviour('v', nil, C.panel_gap)
+         require('build.state').cancel_rebuild(b)
+     end)
+ 
+-c_header:add_children(t_title, t_desc)
++c_header:add_children(t_title, c_qol_bar, t_desc, t_status)
+ c_rebuild_controls:add_children(b_rebuild, t_rebuild_status, b_cancel_rebuild)
+ c_rebuild_controls:hide(true)
+ c_common:add_children(c_header, c_rebuild_controls)
+ 
+ function M.init() return c_common end
+ 
++-- Surface the readiness reason that production/service/extraction
++-- already compute (status_runtime.set_ready_reason) but nothing
++-- displayed: "why is this building idle?"
++function M.event_update()
++    local b = T.selected
++    if not b or b.build_state ~= 'builded' then
++        t_status:hide(true)
++        c_qol_bar:hide(true)
++        return
++    end
++    c_qol_bar:hide(false)
++    b_paste:disable(not clipboard.has_clipboard_for(b))
++    b_apply_all:hide(#clipboard.list_same_type(b) <= 1)
++
++    local reason = nil
++    if b.p.production and b.ready_for_production == false and b.production_reason then
++        reason = b.production_reason
++    elseif b.p.service and b.ready_for_service == false and b.service_reason then
++        reason = b.service_reason
++    elseif b.p.extraction and b.ready_for_extraction == false and b.extraction_reason then
++        reason = b.extraction_reason
++    elseif b.p.engine and b.ready_for_engine == false and b.engine_reason then
++        reason = b.engine_reason
++    end
++
++    if reason and LI[reason] then
++        t_status:set_text(string.format(LI.status_blocked, LI[reason]))
++        t_status:hide(false)
++    else
++        t_status:hide(true)
++    end
++end
++
+ function M.show()
+     local b = T.selected
+ 

@@ -1,0 +1,13 @@
+diff --git a/data/game_modes/campaign/tutorial/step_038/step.lua b/data/game_modes/campaign/tutorial/step_038/step.lua
+index 2b5ef5e..28261e4 100644
+--- a/data/game_modes/campaign/tutorial/step_038/step.lua
++++ b/data/game_modes/campaign/tutorial/step_038/step.lua
+@@ -3,7 +3,7 @@ return {
+     interface = {
+         "resources_panel_intro",
+     },
+-    order = 39,
++    order = 38,
+     strings = {
+         {
+             field = "current_storage",

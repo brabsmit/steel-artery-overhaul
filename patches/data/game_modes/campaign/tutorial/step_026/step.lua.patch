@@ -1,0 +1,11 @@
+diff --git a/data/game_modes/campaign/tutorial/step_026/step.lua b/data/game_modes/campaign/tutorial/step_026/step.lua
+index 695d657..ca5421b 100644
+--- a/data/game_modes/campaign/tutorial/step_026/step.lua
++++ b/data/game_modes/campaign/tutorial/step_026/step.lua
+@@ -1,5 +1,5 @@
+ return {
+     id = 'step_026',
+-    order = 27,
++    order = 26,
+     interface = {'dashboard_summary'},
+ }

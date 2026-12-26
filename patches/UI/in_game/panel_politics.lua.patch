@@ -1,0 +1,13 @@
+diff --git a/UI/in_game/panel_politics.lua b/UI/in_game/panel_politics.lua
+index f157b90..8fa0ac5 100644
+--- a/UI/in_game/panel_politics.lua
++++ b/UI/in_game/panel_politics.lua
+@@ -568,7 +568,7 @@ local function show_quest(quest)
+ 
+     local has_location = quest.target_x and quest.target_y
+ 
+-    local has_decline = quest.decline_penalty ~= nil
++    local has_decline = quest.decline_penalty ~= nil and not quest.completion_screen
+ 
+     if quest.state == 'new' then
+         c_buttons:hide(false)

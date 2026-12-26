@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_031/step.lua b/data/game_modes/campaign/tutorial/step_031/step.lua
+index 60656f2..d11058f 100644
+--- a/data/game_modes/campaign/tutorial/step_031/step.lua
++++ b/data/game_modes/campaign/tutorial/step_031/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_031',
+-    order = 32,
++    order = 31,
+     buildings_check = {
+         small_cabin = {state = {'builded'}, is_showed = true, count = 4},
+     },

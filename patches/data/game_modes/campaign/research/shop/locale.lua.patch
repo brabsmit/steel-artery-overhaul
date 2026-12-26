@@ -1,0 +1,13 @@
+diff --git a/data/game_modes/campaign/research/shop/locale.lua b/data/game_modes/campaign/research/shop/locale.lua
+index 5bfdcd1..eecde72 100644
+--- a/data/game_modes/campaign/research/shop/locale.lua
++++ b/data/game_modes/campaign/research/shop/locale.lua
+@@ -25,7 +25,7 @@ return {
+     },
+     pt = {
+         name = 'Loja',
+-        description = 'Desbloqueia um novo edifício — Loja.\n??.',
++        description = 'Desbloqueia um novo edifício — Loja.\nUm mercado onde as criaturas podem comprar bens e serviços.',
+     },
+     ru = {
+         name = 'Магазин',

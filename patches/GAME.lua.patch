@@ -1,0 +1,414 @@
+diff --git a/GAME.lua b/GAME.lua
+index 58e9337..69ef47c 100644
+--- a/GAME.lua
++++ b/GAME.lua
+@@ -215,12 +215,19 @@ function M.to_game()
+     map_generation.invalidate_canvas_maps()
+     M.change_room('Loading')
+     M.loading_complete = false
++    M.loading_stage = nil
+     M.loading_start_time = nil
+     game_screens.reset_loading()
+ end
+ 
+ function M.loading()
+-    if M.room == 'Loading' and not M.loading_complete then        
++    -- Sliced across frames: each call runs one loading stage and
++    -- returns true until the final stage, so the loading screen
++    -- stays up (and input stays gated on room == "Loading")
++    -- instead of one long blocking call.
++    if M.loading_complete then return false end
++    if M.loading_stage == nil then
++        if M.room ~= 'Loading' then return false end
+         room_visibility.hide_gameplay_roots()
+         -- Небольшая задержка для отображения загрузочного экрана
+         if not M.loading_start_time then
+@@ -231,154 +238,223 @@ function M.loading()
+         if love.timer.getTime() - M.loading_start_time < 0.01 then
+             return true
+         end
++        M.loading_stage = 1
++    end
++    local stage = M.loading_stage
++    if stage == 1 then
++            show_loading_stage(1)
++
++            M.paused = false    
++            save_normalize.normalize_loaded_state(S)
++            S.new_game_type = normalize_game_mode_id(S.new_game_type)
++        M.loading_stage = 2
++        return true
++    end
++    if stage == 2 then
++            show_loading_stage(2)
+ 
+-        show_loading_stage(1)
++            reload_locales(S.new_game_type)
++        M.loading_stage = 3
++        return true
++    end
++    if stage == 3 then
++            show_loading_stage(3)
+ 
+-        M.change_room('Game')
+-        M.paused = false    
+-        save_normalize.normalize_loaded_state(S)
+-        S.new_game_type = normalize_game_mode_id(S.new_game_type)
+-        show_loading_stage(2)
+-
+-        reload_locales(S.new_game_type)
+-        show_loading_stage(3)
+-
+-        D = game_modes.build(S.new_game_type, S.new_game_preset_snapshot)
+-        SOUND.register_content_sounds(D)
+-        show_loading_stage(4)
+-
+-        require('migration_save').run()
+-        save_seed.normalize_after_mode_build({
+-            data = D,
+-            new_game = not S.save.name,
+-            preserve_current_day_baseline = true,
+-        })
+-        show_loading_stage(5)
+-
+-        map_generation.invalidate_canvas_maps()
+-        if T and T.canvas_map then T.canvas_map:release() end
+-        L.release_all()
+-        T = B.deepcopy(require 'data.temp') -- обнуляем temp data
+-        require('EVERY').reset_runtime_state()
+-        collectgarbage()
+-        collectgarbage()
+-        show_loading_stage(6)
+-
+-        S.gamespeed = 0 -- ставим на паузу в начале любой игры    
+-        GAME.change_mode()
+-        show_loading_stage(7)
++            D = game_modes.build(S.new_game_type, S.new_game_preset_snapshot)
++            SOUND.register_content_sounds(D)
++        M.loading_stage = 4
++        return true
++    end
++    if stage == 4 then
++            show_loading_stage(4)
++
++            require('migration_save').run()
++            save_seed.normalize_after_mode_build({
++                data = D,
++                new_game = not S.save.name,
++                preserve_current_day_baseline = true,
++            })
++        M.loading_stage = 5
++        return true
++    end
++    if stage == 5 then
++            show_loading_stage(5)
++
++            map_generation.invalidate_canvas_maps()
++            if T and T.canvas_map then T.canvas_map:release() end
++            L.release_all()
++            T = B.deepcopy(require 'data.temp') -- обнуляем temp data
++            require('EVERY').reset_runtime_state()
++            collectgarbage()
++            collectgarbage()
++        M.loading_stage = 6
++        return true
++    end
++    if stage == 6 then
++            show_loading_stage(6)
++
++            S.gamespeed = 0 -- ставим на паузу в начале любой игры    
++            GAME.change_mode()
++        M.loading_stage = 7
++        return true
++    end
++    if stage == 7 then
++            show_loading_stage(7)
+         
+-        SOUND.stopall()    
+-        P.stopall()
+-        show_loading_stage(8)
+-
+-        if not S.save.name then -- newgame
+-            build_light.clear_all()
+-            require 'build.init'.init()
+-            CAMERA.init()
+-            AGENTS.init()
+-            IT.init()   
+-            S.research_points = D.start_research_points
+-            S.research_cost_int = D.start_cost_int
+-            S.research_cost_creative = D.start_cost_creative
+-        else
+-            distance.init_region()
+-            build_light.clear_all()
+-            build_light.restore_all()
+-        end
+-        show_loading_stage(9)
++            SOUND.stopall()    
++            P.stopall()
++        M.loading_stage = 8
++        return true
++    end
++    if stage == 8 then
++            show_loading_stage(8)
++
++            if not S.save.name then -- newgame
++                build_light.clear_all()
++                require 'build.init'.init()
++                CAMERA.init()
++                AGENTS.init()
++                IT.init()   
++                S.research_points = D.start_research_points
++                S.research_cost_int = D.start_cost_int
++                S.research_cost_creative = D.start_cost_creative
++            else
++                distance.init_region()
++                build_light.clear_all()
++                build_light.restore_all()
++            end
++        M.loading_stage = 9
++        return true
++    end
++    if stage == 9 then
++            show_loading_stage(9)
+         
+-        game_light.reset()
+-        show_loading_stage(10)
+-
+-        local map_ready, map_error_key = map.init() -- создаем карту при необходимости и рисуем канвасы
+-        if not map_ready then
+-            M.loading_complete = false
+-            M.loading_start_time = nil
+-            M.to_main()
+-            if map_error_key and LI[map_error_key] then
+-                NOTIFY.new(LI[map_error_key], 'error')
++            game_light.reset()
++        M.loading_stage = 10
++        return true
++    end
++    if stage == 10 then
++            show_loading_stage(10)
++
++            local map_ready, map_error_key = map.init() -- создаем карту при необходимости и рисуем канвасы
++            if not map_ready then
++                M.loading_complete = false
++                M.loading_stage = nil
++                M.loading_start_time = nil
++                M.to_main()
++                if map_error_key and LI[map_error_key] then
++                    NOTIFY.new(LI[map_error_key], 'error')
++                end
++                return true
+             end
+-            return true
+-        end
+-        show_loading_stage(11)
++        M.loading_stage = 11
++        return true
++    end
++    if stage == 11 then
++            show_loading_stage(11)
+         
+-        if not S.save.name then
+-            distance.sync_region_from_map()
+-        end
+-        require('sandbox_mode').apply_saved_settings()
+-        show_loading_stage(12)
++            if not S.save.name then
++                distance.sync_region_from_map()
++            end
++            require('sandbox_mode').apply_saved_settings()
++        M.loading_stage = 12
++        return true
++    end
++    if stage == 12 then
++            show_loading_stage(12)
+ 
+-        T_stats.init()
+-        research_center.refresh_all_current_outputs()
+-        if S.save.name then
+-            task_events.refresh_task_contracts_after_load()
+-        end
+-        show_loading_stage(13)
++            T_stats.init()
++            research_center.refresh_all_current_outputs()
++            if S.save.name then
++                task_events.refresh_task_contracts_after_load()
++            end
++        M.loading_stage = 13
++        return true
++    end
++    if stage == 13 then
++            show_loading_stage(13)
+         
+-        menu_main.to_game()
+-        menu_game.to_game()
+-        menu_bot.hide()
+-        panel_top.show()  
+-        panel_modes.show()    
+-        panel_right.hide()
+-        panel_right.show()          
++            menu_main.to_game()
++            menu_game.to_game()
++            menu_bot.hide()
++            panel_top.show()  
++            panel_modes.show()    
++            panel_right.hide()
++            panel_right.show()          
+         
+-        panel_build.init()
+-        require('UI.in_game.panel_build.card').hide()
+-        panel_a.hide()
+-        panel_b.hide()
+-        panel_i.hide()
+-        panel_ground.hide()
+-        panel_movement.hide()
+-        panel_movement.to_game()
+-        panel_wiki.reset_state()
+-        if S.save.name then
+-            require('politics').migrate_loaded_quests()
+-        end
+-        panel_politics.reset_state()
+-        panel_modes.refresh_inbox_counter()
+-        panel_modes.refresh_politics_counter()
+-        panel_modes.refresh_research_counter()
+-        panel_mission.update()
+-        panel_research.to_game()
+-        panel_train_right.to_game()
+-        GAME.change_mode()
+-        show_loading_stage(14)
+-
+-        if S.tutorial_is and not S.save.name then                
+-            panel_msg.show('new_game')
+-        end        
++            panel_build.init()
++            require('UI.in_game.panel_build.card').hide()
++            panel_a.hide()
++            panel_b.hide()
++            panel_i.hide()
++            panel_ground.hide()
++            panel_movement.hide()
++            panel_movement.to_game()
++            panel_wiki.reset_state()
++            if S.save.name then
++                require('politics').migrate_loaded_quests()
++            end
++            panel_politics.reset_state()
++            panel_modes.refresh_inbox_counter()
++            panel_modes.refresh_politics_counter()
++            panel_modes.refresh_research_counter()
++            panel_mission.update()
++            panel_research.to_game()
++            panel_train_right.to_game()
++            GAME.change_mode()
++        M.loading_stage = 14
++        return true
++    end
++    if stage == 14 then
++            show_loading_stage(14)
++
++            if S.tutorial_is and not S.save.name then                
++                panel_msg.show('new_game')
++            end        
+         
+-        MT.unset_tip()
+-        NOTIFY.clear()
+-        MI.to_game()
+-        if not S.save.name then
+-            require('politics').init_start_quests()
+-        end
+-        migration.update_gates()
+-        show_loading_stage(15)
++            MT.unset_tip()
++            NOTIFY.clear()
++            MI.to_game()
++            if not S.save.name and not S.is_sandbox_mode then
++                -- Sandbox/Freeplay games have no Emperor quest chain.
++                require('politics').init_start_quests()
++            end
++            migration.update_gates()
++        M.loading_stage = 15
++        return true
++    end
++    if stage == 15 then
++            show_loading_stage(15)
+         
+-        -- Принудительно обновляем UI после инициализации статистики         
+-        require 'UI.in_game.right_bot.panel_right'.every_minute()
+-        require 'UI.in_game.right.tooltip_bar'.every_minute()        
+-        require 'UI.in_game.top.panel_top_train'.to_game()
+-        require 'UI.in_game.right.tooltip_resource'.to_game()
++            -- Принудительно обновляем UI после инициализации статистики         
++            require 'UI.in_game.right_bot.panel_right'.every_minute()
++            require 'UI.in_game.right.tooltip_bar'.every_minute()        
++            require 'UI.in_game.top.panel_top_train'.to_game()
++            require 'UI.in_game.right.tooltip_resource'.to_game()
+ 
+-        map.reset_on_open()
++            map.reset_on_open()
+         
+-        agents_render.refresh_all()
+-        show_loading_stage(16)
++            agents_render.refresh_all()
++        M.loading_stage = 16
++        return true
++    end
++    if stage == 16 then
++            show_loading_stage(16)
+ 
+-        steam_stats.start_game_session()
+-        steam_stats.sync_progress_from_state()
+-        achievements.start_game_session()
+-        achievements.sync_progress_from_state()
+-        
++            steam_stats.start_game_session()
++            steam_stats.sync_progress_from_state()
++            achievements.start_game_session()
++            achievements.sync_progress_from_state()
++            pcall(function() require('grid.dirt').recount_dirt() end)
++
++        M.change_room('Game')
+         M.loading_complete = true
+         M.loading_start_time = nil
+-        
+-        if M.loading_complete then return false else return true end
++        M.loading_stage = nil
++        pcall(function() require('train.journey_events').sync_ui_on_load() end)
++        pcall(function() require('train.origins').on_game_loaded() end)
++
++        return false
+     end
+ end
+ 
+@@ -399,6 +475,7 @@ function M.to_game_over()
+     panel_wiki.hide()
+     panel_politics.hide()
+     panel_mission.hide()
++    require('UI.in_game.panel_journey_event').hide(false)
+     menu_game.to_main()
+ 
+     MT.unset_tip()
+@@ -423,6 +500,7 @@ function M.to_campaign_complete(args)
+     panel_wiki.hide()
+     panel_politics.hide()
+     panel_mission.hide()
++    require('UI.in_game.panel_journey_event').hide(false)
+     menu_game.to_main()
+ 
+     MT.unset_tip()
+@@ -439,6 +517,7 @@ function M.continue_after_campaign_complete()
+     menu_main.to_game()
+     menu_game.to_game()
+     menu_bot.hide()
++    pcall(function() require('train.journey_events').sync_ui_on_load() end)
+     panel_top.show()
+     panel_modes.show()
+     panel_right.show()
+@@ -460,6 +539,8 @@ function M.to_main()
+     page_more.reset_temp_state()
+     panel_wiki.reset_temp_state()
+     panel_politics.reset_temp_state()
++    require('UI.in_game.panel_journey_event').hide(false)
++    require('UI.in_game.panel_directory').hide()
+ 
+     game_screens.hide_game_over()
+     game_screens.hide_campaign_complete()

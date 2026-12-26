@@ -1,0 +1,58 @@
+diff --git a/conf.lua b/conf.lua
+index 1b80945..0dff3ed 100644
+--- a/conf.lua
++++ b/conf.lua
+@@ -1,8 +1,27 @@
+ ﻿VERSION_TYPE = 'Release'
+ VERSION_CODE = '1.0.6'
++OVERHAUL_VERSION = '2.0.0'
+ MIN_WINDOW_WIDTH = 1366
+ MIN_WINDOW_HEIGHT = 768
+ 
++local function has_cli_flag(flag)
++    if type(arg) ~= 'table' then return false end
++    for i = 1, #arg do
++        if arg[i] == flag then return true end
++    end
++    return false
++end
++
++local function get_cli_option(flag)
++    if type(arg) ~= 'table' then return nil end
++    for i = 1, #arg - 1 do
++        if arg[i] == flag and type(arg[i + 1]) == 'string' and arg[i + 1] ~= '' then
++            return arg[i + 1]
++        end
++    end
++    return nil
++end
++
+ function love.conf(t)
+     t.releases = {
+         title = 'Steel Artery Train City Builder',          -- The project title (string)
+@@ -18,7 +37,15 @@ function love.conf(t)
+         releaseDirectory = nil,          -- Where to store the project releases (string)
+     }
+ 
+-    t.identity = 'Steel Artery Train City Builder'         -- The name of the save directory (string)
++    local custom_identity = get_cli_option('--save-identity')
++    if custom_identity then
++        t.identity = custom_identity
++    elseif has_cli_flag('--probe') then
++        -- Isolate automated probes from player saves & settings.
++        t.identity = 'Steel Artery Overhaul Probe'
++    else
++        t.identity = 'Steel Artery Train City Builder'         -- The name of the save directory (string)
++    end
+     t.appendidentity = false -- Search files in source directory before save directory (boolean)
+ 
+     t.version = '11.5'                                     -- The LÖVE version this game was made for (string)
+@@ -30,7 +57,7 @@ function love.conf(t)
+     t.audio.mic = false                   -- Request and use microphone capabilities in Android (boolean)
+     t.audio.mixwithsystem = true          -- Keep background music playing when opening LOVE (boolean, iOS and Android only)
+ 
+-    t.window.title = 'Steel Artery Train City Builder' .. ' ' .. VERSION_TYPE .. ' ' .. VERSION_CODE       -- The window title (string)
++    t.window.title = 'Steel Artery: Grand Rail-Empire Overhaul v' .. OVERHAUL_VERSION .. ' (Base ' .. VERSION_CODE .. ')'       -- The window title (string)
+     t.window.icon = nil                   -- Filepath to an image to use as the window's icon (string)
+     t.window.width = 1920             -- The window width (number)
+     t.window.height = 1080            -- The window height (number)

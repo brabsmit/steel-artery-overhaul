@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_023/step.lua b/data/game_modes/campaign/tutorial/step_023/step.lua
+index 20949c0..35887bd 100644
+--- a/data/game_modes/campaign/tutorial/step_023/step.lua
++++ b/data/game_modes/campaign/tutorial/step_023/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_023',
+-    order = 24,
++    order = 23,
+     buildings_check = {
+         chassis_t1 = {state = {'builded'}, tile = {{20, 58}}, is_showed = true},
+     },

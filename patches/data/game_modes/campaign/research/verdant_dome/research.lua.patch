@@ -1,0 +1,14 @@
+diff --git a/data/game_modes/campaign/research/verdant_dome/research.lua b/data/game_modes/campaign/research/verdant_dome/research.lua
+index 476299e..85d5ae0 100644
+--- a/data/game_modes/campaign/research/verdant_dome/research.lua
++++ b/data/game_modes/campaign/research/verdant_dome/research.lua
+@@ -1,8 +1,7 @@
+ return {
+     id = 'verdant_dome',
+     name = 'verdant_dome',
+-    disabled_hidden = true,
+-    cost = 20,
++    cost = 12,
+     requires = {
+         train_lighting = {0.5, 1, 0.5, 0},
+         forestry = {0, 0.5, 1, 0.5},

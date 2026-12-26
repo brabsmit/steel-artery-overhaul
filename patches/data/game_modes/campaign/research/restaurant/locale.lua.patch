@@ -1,0 +1,52 @@
+diff --git a/data/game_modes/campaign/research/restaurant/locale.lua b/data/game_modes/campaign/research/restaurant/locale.lua
+index a866cb9..cf743b1 100644
+--- a/data/game_modes/campaign/research/restaurant/locale.lua
++++ b/data/game_modes/campaign/research/restaurant/locale.lua
+@@ -1,38 +1,38 @@
+ return {
+     de = {
+         name = 'Restaurant',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Restaurant.\nServes six guests at once with hearty banquets and drink for major food and happiness gains.',
+     },
+     en = {
+         name = 'Restaurant',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Restaurant.\nServes six guests at once with hearty banquets and drink for major food and happiness gains.',
+     },
+     es = {
+         name = 'Restaurante',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Restaurant.\nServes six guests at once with hearty banquets and drink for major food and happiness gains.',
+     },
+     fr = {
+         name = 'Restaurant',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Restaurant.\nServes six guests at once with hearty banquets and drink for major food and happiness gains.',
+     },
+     ja = {
+         name = 'レストラン',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Restaurant.\nServes six guests at once with hearty banquets and drink for major food and happiness gains.',
+     },
+     pl = {
+         name = 'Restauracja',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Restaurant.\nServes six guests at once with hearty banquets and drink for major food and happiness gains.',
+     },
+     pt = {
+         name = 'Restaurante',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Restaurant.\nServes six guests at once with hearty banquets and drink for major food and happiness gains.',
+     },
+     ru = {
+         name = 'Ресторан',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Restaurant.\nServes six guests at once with hearty banquets and drink for major food and happiness gains.',
+     },
+     zh = {
+         name = '餐厅',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Restaurant.\nServes six guests at once with hearty banquets and drink for major food and happiness gains.',
+     },
+ }

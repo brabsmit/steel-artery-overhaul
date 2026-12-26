@@ -1,0 +1,52 @@
+diff --git a/data/game_modes/campaign/research/luxury_cabin/locale.lua b/data/game_modes/campaign/research/luxury_cabin/locale.lua
+index 3a1d140..fd429b2 100644
+--- a/data/game_modes/campaign/research/luxury_cabin/locale.lua
++++ b/data/game_modes/campaign/research/luxury_cabin/locale.lua
+@@ -1,38 +1,38 @@
+ return {
+     de = {
+         name = 'Luxuskabine',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Sleeper Suite.\nPlush private suites for wealthy passengers: a lucrative coin sink that restores full energy and major happiness.',
+     },
+     en = {
+         name = 'Luxury cabin',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Sleeper Suite.\nPlush private suites for wealthy passengers: a lucrative coin sink that restores full energy and major happiness.',
+     },
+     es = {
+         name = 'Cabina de lujo',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Sleeper Suite.\nPlush private suites for wealthy passengers: a lucrative coin sink that restores full energy and major happiness.',
+     },
+     fr = {
+         name = 'Cabine de luxe',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Sleeper Suite.\nPlush private suites for wealthy passengers: a lucrative coin sink that restores full energy and major happiness.',
+     },
+     ja = {
+         name = '豪華客室',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Sleeper Suite.\nPlush private suites for wealthy passengers: a lucrative coin sink that restores full energy and major happiness.',
+     },
+     pl = {
+         name = 'Luksusowa kabina',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Sleeper Suite.\nPlush private suites for wealthy passengers: a lucrative coin sink that restores full energy and major happiness.',
+     },
+     pt = {
+         name = 'Cabine de luxo',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Sleeper Suite.\nPlush private suites for wealthy passengers: a lucrative coin sink that restores full energy and major happiness.',
+     },
+     ru = {
+         name = 'Роскошная каюта',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Sleeper Suite.\nPlush private suites for wealthy passengers: a lucrative coin sink that restores full energy and major happiness.',
+     },
+     zh = {
+         name = '豪华舱室',
+-        description = '??',
++        description = 'Unlocks a new building — Grand Sleeper Suite.\nPlush private suites for wealthy passengers: a lucrative coin sink that restores full energy and major happiness.',
+     },
+ }

@@ -1,0 +1,16 @@
+diff --git a/build/atmospheric_water.lua b/build/atmospheric_water.lua
+index 3cb99ff..db1ec22 100644
+--- a/build/atmospheric_water.lua
++++ b/build/atmospheric_water.lua
+@@ -129,7 +129,10 @@ function M.get_generation_snapshot(target)
+     local humidity_multiplier = get_humidity_multiplier(config, env.humidity)
+     local temperature_multiplier = get_temperature_multiplier(config, env.temperature)
+     local speed_multiplier = get_speed_multiplier(config, env.speed_kmh)
+-    local total_multiplier = math.max(0, humidity_multiplier * temperature_multiplier * speed_multiplier)
++    local ok_s, seasons = pcall(require, 'train.seasons')
++    local season_water_mult = (ok_s and seasons and seasons.get_water_multiplier)
++        and seasons.get_water_multiplier() or 1.0
++    local total_multiplier = math.max(0, humidity_multiplier * temperature_multiplier * speed_multiplier * season_water_mult)
+     local base_per_minute = config.base_amount / config.base_minutes
+     local current_per_base_period = config.base_amount * total_multiplier
+     local current_per_minute = current_per_base_period / config.base_minutes

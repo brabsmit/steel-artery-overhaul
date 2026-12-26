@@ -1,0 +1,49 @@
+diff --git a/UI/in_game/right_bot/menu_game.lua b/UI/in_game/right_bot/menu_game.lua
+index ab84f2c..7c63f6c 100644
+--- a/UI/in_game/right_bot/menu_game.lua
++++ b/UI/in_game/right_bot/menu_game.lua
+@@ -286,9 +286,25 @@ end
+ 
+     local b_to_mainmenu = SA_UI.button()
+     b_to_mainmenu:set_text(LI.to_mainmenu)
+-    b_to_mainmenu:add_event('released', function() GAME.to_main() end)   
++    b_to_mainmenu:add_event('released', function() GAME.to_main() end)
++
++    -- Real replacement for the old Alt+F6+F7 debug hotkey: flip into
++    -- sandbox mode (cheats + sandbox panel), preserving saved sandbox
++    -- settings via apply_saved_settings. Hidden once sandbox is on.
++    local b_sandbox_toggle = SA_UI.button()
++    b_sandbox_toggle:set_text(LI.sandbox_mode)
++    b_sandbox_toggle:add_event('released', function()
++        if S.tutorial_is then
++            MI.skip_tutorial()
++        end
++        S.is_sandbox_mode = true
++        sandbox_mode.apply_saved_settings()
++        GAME.pause() -- unpause (hides this menu)
++        M.to_game() -- refresh bottom buttons / sandbox panel state
++    end)
++    b_sandbox_toggle:hide(true)
+ 
+-c_menu:add_children(t_pause, b_back_to_game, b_save, b_load, b_settings, b_more, b_to_mainmenu)
++c_menu:add_children(t_pause, b_back_to_game, b_save, b_load, b_settings, b_more, b_sandbox_toggle, b_to_mainmenu)
+ 
+ function M.event_resize()       
+     local app_w, app_h = love.graphics.getDimensions()
+@@ -364,6 +380,7 @@ function M.change_room()
+ end
+ 
+ function M.pause()
++    b_sandbox_toggle:hide(S.is_sandbox_mode == true)
+     c_menu:hide(false)
+     c_shade:hide(false)
+     M.event_resize()
+@@ -408,6 +425,8 @@ function M.refresh_locale()
+     b_load:set_text(LI.loadgame)
+     b_settings:set_text(LI.settings)
+     b_more:set_text('...')
++    b_sandbox_toggle:set_text(LI.sandbox_mode)
++    b_sandbox_toggle:hide(S.is_sandbox_mode == true)
+     b_to_mainmenu:set_text(LI.to_mainmenu)
+ 
+     update_sandbox_mode()

@@ -1,0 +1,28 @@
+name: Community Translation
+description: Help translate overhaul UI, buildings, events, or governance into another language
+title: "[Translation]: "
+labels: ["localization", "good first issue"]
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Target Language
+      options:
+        - German (de)
+        - Spanish (es)
+        - French (fr)
+        - Japanese (ja)
+        - Polish (pl)
+        - Portuguese (pt)
+        - Russian (ru)
+        - Chinese (zh)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Which files/systems are you translating?
+      placeholder: "e.g., interface keys, building locales, journey events, governance/factions"
+    validations:
+      required: true

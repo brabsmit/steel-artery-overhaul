@@ -1,0 +1,35 @@
+diff --git a/data/game_modes/content_tutorial.lua b/data/game_modes/content_tutorial.lua
+index e90e3f0..5e1d321 100644
+--- a/data/game_modes/content_tutorial.lua
++++ b/data/game_modes/content_tutorial.lua
+@@ -146,6 +146,30 @@ local function get_tutorial_unlocks(opts)
+         for mission_index, step in ipairs(tutorial) do
+             collect_step_unlocks(unlocks, step, mission_index, buildings)
+         end
++        -- Unlock Overhaul early-game starter buildings (and their prerequisite research chain)
++        -- once core industry is reached (step 41).
++        local research_defs = type(data) == 'table' and data.research or nil
++        local function unlock_research_chain(res_id, step_idx, seen)
++            if not is_string(res_id) or (seen and seen[res_id]) then return end
++            seen = seen or {}
++            seen[res_id] = true
++            add_first_unlock(unlocks.research, res_id, step_idx)
++            local rdef = type(research_defs) == 'table' and research_defs[res_id] or nil
++            if type(rdef) == 'table' and type(rdef.requires) == 'table' then
++                for parent_id in pairs(rdef.requires) do
++                    unlock_research_chain(parent_id, step_idx, seen)
++                end
++            end
++        end
++        for _, overhaul_starter in ipairs({'warehouse_compact', 'small_forge', 'sand_filter', 'charcoal_kiln'}) do
++            if type(buildings) == 'table' and buildings[overhaul_starter] then
++                add_first_building_unlock(unlocks, buildings, overhaul_starter, 41)
++                local req = buildings[overhaul_starter].research_required
++                if is_string(req) then
++                    unlock_research_chain(req, 41, {})
++                end
++            end
++        end
+     end
+ 
+     tutorial_unlock_cache = {

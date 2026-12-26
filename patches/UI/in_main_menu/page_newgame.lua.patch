@@ -1,0 +1,113 @@
+diff --git a/UI/in_main_menu/page_newgame.lua b/UI/in_main_menu/page_newgame.lua
+index a05a1e4..6ef66cd 100644
+--- a/UI/in_main_menu/page_newgame.lua
++++ b/UI/in_main_menu/page_newgame.lua
+@@ -13,6 +13,12 @@ local pending_start = false
+ local pending_error_key = false
+ local selected_mode_id = nil
+ local available_modes = {}
++-- Forward declarations: the Freeplay button handler (defined before
++-- these below) must capture these locals, not globals.
++local get_mode_by_id
++local select_mode
++local refresh_selected_mode_details
++local refresh_layout
+ local syncing_settings_buttons = false
+ local last_checked_trainname_key = nil
+ local MODE_CARD_W = math.floor(C.wraplimit_short * 3 / 4)
+@@ -156,6 +162,23 @@ c_details:set_padding(nil, 20, nil, C.panel_padding)
+ 
+     c_selection_column:add_children(c_preset_row, c_map_row)
+ 
++    local b_freeplay = SA_UI.button()
++    style.apply_button_alpha(b_freeplay)
++    b_freeplay:set_text(LI.newgame_freeplay)
++    b_freeplay:set_pressable(0.4, C.UI_colors.pressed_animation, 0.2)
++    b_freeplay:add_event('released', function()
++        local freeplay_mode = get_mode_by_id('campaign')
++        if not freeplay_mode then
++            return
++        end
++        select_mode(freeplay_mode)
++        require('data.game_modes.preset_store').set_selected_preset_id(
++            'campaign', require('data.game_modes.preset_store').FREEPLAY_PRESET_ID)
++        refresh_selected_mode_details()
++        refresh_layout()
++        SA_UI.focus_inputbox(i_trainname)
++    end)
++
+     local function refresh_selected_preset_row()
+         local preset_title_w = MODE_SELECTION_TITLE_W
+         t_preset_name:set_size(preset_title_w, b_choose_preset.h, preset_title_w, b_choose_preset.h)
+@@ -192,7 +215,7 @@ c_details:set_padding(nil, 20, nil, C.panel_padding)
+         return mode_info.description or ''
+     end
+ 
+-    local function get_mode_by_id(mode_id)
++    get_mode_by_id = function(mode_id)
+         for _, mode_info in ipairs(available_modes) do
+             if mode_info.id == mode_id then
+                 return mode_info
+@@ -250,7 +273,7 @@ c_details:set_padding(nil, 20, nil, C.panel_padding)
+         }
+     end
+ 
+-    local function refresh_selected_mode_details()
++    refresh_selected_mode_details = function()
+         local mode_info = get_mode_by_id(selected_mode_id or S.new_game_type or 'campaign')
+         if not mode_info then
+             return
+@@ -266,7 +289,7 @@ c_details:set_padding(nil, 20, nil, C.panel_padding)
+         refresh_selected_map_row()
+     end
+ 
+-    local function select_mode(mode_info)
++    select_mode = function(mode_info)
+         local mode_changed = selected_mode_id ~= mode_info.id
+         selected_mode_id = mode_info.id
+         S.new_game_type = mode_info.id
+@@ -355,7 +378,7 @@ c_details:set_padding(nil, 20, nil, C.panel_padding)
+         M.event_resize()
+     end
+ 
+-c_details:add_children(t_newgame_title, t_newgame_desc, c_trainname_row, c_selection_column)
++c_details:add_children(t_newgame_title, t_newgame_desc, c_trainname_row, c_selection_column, b_freeplay)
+ c_content:add_children(c_mode_list, c_details)
+ c_page:add_children(c_content)
+ 
+@@ -364,7 +387,7 @@ c_page:add_event('hidden', function()
+     newgame_map_settings_panel.hide(true)
+ end)
+ 
+-local function refresh_layout()
++refresh_layout = function()
+     i_trainname:set_size(C.button_w, C.button_h, nil, C.button_h)
+     t_newgame_title:set_size(MODE_CONTENT_W, nil, MODE_CONTENT_W, nil)
+     t_newgame_desc:set_size(MODE_CONTENT_W, nil, MODE_CONTENT_W, nil)
+@@ -372,6 +395,7 @@ local function refresh_layout()
+     c_preset_row:set_size(MODE_CONTENT_W, nil, MODE_CONTENT_W, nil)
+     c_map_row:set_size(MODE_CONTENT_W, nil, MODE_CONTENT_W, nil)
+     c_selection_column:set_size(MODE_CONTENT_W, nil, MODE_CONTENT_W, nil)
++    b_freeplay:set_size(MODE_CONTENT_W, nil, MODE_CONTENT_W, nil)
+     refresh_selected_preset_row()
+     refresh_selected_map_row()
+     c_mode_list:update()
+@@ -438,6 +462,7 @@ function M.refresh_selection_summary()
+ end
+ 
+ function M.refresh_locale()
++    b_freeplay:set_text(LI.newgame_freeplay)
+     if c_page.hidden then
+         return
+     end
+@@ -490,6 +515,10 @@ function M.event_update(dt)
+             S.new_game_preset_snapshot = start_settings.preset_snapshot
+             S.new_game_map_snapshot = start_settings.map_snapshot
+             S.is_sandbox_mode = start_settings.sandbox_active
++            if start_settings.sandbox_active then
++                -- Fresh sandbox game: cheats all on, panel open at load.
++                require('sandbox_mode').seed_freeplay_settings()
++            end
+             S.tutorial_is = start_settings.tutorial_enabled
+             S.save.map_id = start_settings.map_id
+             S.map_data = nil

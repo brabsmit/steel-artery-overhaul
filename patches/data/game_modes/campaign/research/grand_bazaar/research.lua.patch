@@ -1,0 +1,14 @@
+diff --git a/data/game_modes/campaign/research/grand_bazaar/research.lua b/data/game_modes/campaign/research/grand_bazaar/research.lua
+index a48daf1..34ac49f 100644
+--- a/data/game_modes/campaign/research/grand_bazaar/research.lua
++++ b/data/game_modes/campaign/research/grand_bazaar/research.lua
+@@ -1,8 +1,7 @@
+ return {
+     id = 'grand_bazaar',
+     name = 'grand_bazaar',
+-    disabled_hidden = true,
+-    cost = 20,
++    cost = 10,
+     requires = {
+         shop = {0, 0.5, 1, 0.5},
+     },

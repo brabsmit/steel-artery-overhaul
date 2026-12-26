@@ -1,0 +1,53 @@
+diff --git a/data/game_modes/campaign/research/pleasure_palace/locale.lua b/data/game_modes/campaign/research/pleasure_palace/locale.lua
+index da682be..afc604e 100644
+--- a/data/game_modes/campaign/research/pleasure_palace/locale.lua
++++ b/data/game_modes/campaign/research/pleasure_palace/locale.lua
+@@ -1,38 +1,38 @@
+ return {
+     de = {
+         name = 'Vergnügungspalast',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Imperial Pleasure Palace.\nOpulent gilded suites for 8 wealthy citizens: restores full energy and +80 happiness while collecting 90 coins per visit.',
+     },
+     en = {
+-        name = 'Pleasure palace',
+-        description = '??',
++        name = 'Pleasure Palace',
++        description = 'Unlocks a Grand Monument — Imperial Pleasure Palace.\nOpulent gilded suites for 8 wealthy citizens: restores full energy and +80 happiness while collecting 90 coins per visit.',
+     },
+     es = {
+         name = 'Palacio de los placeres',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Imperial Pleasure Palace.\nOpulent gilded suites for 8 wealthy citizens: restores full energy and +80 happiness while collecting 90 coins per visit.',
+     },
+     fr = {
+         name = 'Palais du plaisir',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Imperial Pleasure Palace.\nOpulent gilded suites for 8 wealthy citizens: restores full energy and +80 happiness while collecting 90 coins per visit.',
+     },
+     ja = {
+         name = '歓楽宮',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Imperial Pleasure Palace.\nOpulent gilded suites for 8 wealthy citizens: restores full energy and +80 happiness while collecting 90 coins per visit.',
+     },
+     pl = {
+         name = 'Pałac rozkoszy',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Imperial Pleasure Palace.\nOpulent gilded suites for 8 wealthy citizens: restores full energy and +80 happiness while collecting 90 coins per visit.',
+     },
+     pt = {
+         name = 'Palácio do prazer',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Imperial Pleasure Palace.\nOpulent gilded suites for 8 wealthy citizens: restores full energy and +80 happiness while collecting 90 coins per visit.',
+     },
+     ru = {
+         name = 'Дворец наслаждений',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Imperial Pleasure Palace.\nOpulent gilded suites for 8 wealthy citizens: restores full energy and +80 happiness while collecting 90 coins per visit.',
+     },
+     zh = {
+         name = '欢乐宫',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Imperial Pleasure Palace.\nOpulent gilded suites for 8 wealthy citizens: restores full energy and +80 happiness while collecting 90 coins per visit.',
+     },
+ }

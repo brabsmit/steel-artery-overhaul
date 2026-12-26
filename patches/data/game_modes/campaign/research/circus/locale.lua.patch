@@ -1,0 +1,53 @@
+diff --git a/data/game_modes/campaign/research/circus/locale.lua b/data/game_modes/campaign/research/circus/locale.lua
+index 19b08c2..e7ff9ba 100644
+--- a/data/game_modes/campaign/research/circus/locale.lua
++++ b/data/game_modes/campaign/research/circus/locale.lua
+@@ -1,38 +1,38 @@
+ return {
+     de = {
+         name = 'Zirkus',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Rail Amphitheater.\nA roaring 12-seat arena that thrills Orcs and Humans alike while bringing in hefty ticket coin.',
+     },
+     en = {
+-        name = 'Circus',
+-        description = '??',
++        name = 'Grand Amphitheater',
++        description = 'Unlocks a Grand Monument — Rail Amphitheater.\nA roaring 12-seat arena that thrills Orcs and Humans alike while bringing in hefty ticket coin.',
+     },
+     es = {
+         name = 'Circo',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Rail Amphitheater.\nA roaring 12-seat arena that thrills Orcs and Humans alike while bringing in hefty ticket coin.',
+     },
+     fr = {
+         name = 'Cirque',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Rail Amphitheater.\nA roaring 12-seat arena that thrills Orcs and Humans alike while bringing in hefty ticket coin.',
+     },
+     ja = {
+         name = 'サーカス',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Rail Amphitheater.\nA roaring 12-seat arena that thrills Orcs and Humans alike while bringing in hefty ticket coin.',
+     },
+     pl = {
+         name = 'Cyrk',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Rail Amphitheater.\nA roaring 12-seat arena that thrills Orcs and Humans alike while bringing in hefty ticket coin.',
+     },
+     pt = {
+         name = 'Circo',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Rail Amphitheater.\nA roaring 12-seat arena that thrills Orcs and Humans alike while bringing in hefty ticket coin.',
+     },
+     ru = {
+         name = 'Цирк',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Rail Amphitheater.\nA roaring 12-seat arena that thrills Orcs and Humans alike while bringing in hefty ticket coin.',
+     },
+     zh = {
+         name = '马戏团',
+-        description = '??',
++        description = 'Unlocks a Grand Monument — Rail Amphitheater.\nA roaring 12-seat arena that thrills Orcs and Humans alike while bringing in hefty ticket coin.',
+     },
+ }

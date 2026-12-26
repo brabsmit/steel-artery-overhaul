@@ -1,0 +1,13 @@
+diff --git a/data/game_modes/campaign/research/advanced_water_purification/locale.lua b/data/game_modes/campaign/research/advanced_water_purification/locale.lua
+index ca3a8b9..a04fac1 100644
+--- a/data/game_modes/campaign/research/advanced_water_purification/locale.lua
++++ b/data/game_modes/campaign/research/advanced_water_purification/locale.lua
+@@ -5,7 +5,7 @@ return {
+     },
+     en = {
+         name = 'Advanced water purification',
+-        description = 'Unlocks a new building — Advanced water purification station.\nProcesses Dirty water into Clean water using coal-and-iron filters, but liquids can\'t be loaded or unloaded manually — Pipes and pumps are required.',
++        description = 'Unlocks a new building — Steam Distillation Plant.\nHigh-throughput thermal recycler turning 200 Dirty water + 2 Coal into 180 Clean water.',
+     },
+     es = {
+         name = 'Purificación de agua avanzada',

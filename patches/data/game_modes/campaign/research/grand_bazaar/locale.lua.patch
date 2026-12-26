@@ -1,0 +1,53 @@
+diff --git a/data/game_modes/campaign/research/grand_bazaar/locale.lua b/data/game_modes/campaign/research/grand_bazaar/locale.lua
+index 0db9fcb..6b509ff 100644
+--- a/data/game_modes/campaign/research/grand_bazaar/locale.lua
++++ b/data/game_modes/campaign/research/grand_bazaar/locale.lua
+@@ -1,38 +1,38 @@
+ return {
+     de = {
+         name = 'Großer Basar',
+-        description = 'Schaltet ein neues Gebäude frei — Großer Basar.\nDies ist ein Superprojekt ???.',
++        description = 'Schaltet ein neues Gebäude frei — Großer Basar.\nDies ist ein Superprojekt.',
+     },
+     en = {
+-        name = 'Grand bazaar',
+-        description = 'Unlocks a new building — Grand bazaar.\nThis is a superproject ???.',
++        name = 'Grand Bazaar',
++        description = 'Unlocks a Grand Monument — Grand Rail Bazaar.\nA bustling 8-shopper marketplace that boosts city trade sell prices across your empire by +15%.',
+     },
+     es = {
+         name = 'Gran bazar',
+-        description = 'Desbloquea un nuevo edificio — Gran bazar.\nEste es un superproyecto ???.',
++        description = 'Desbloquea un nuevo edificio — Gran bazar.\nEste es un superproyecto.',
+     },
+     fr = {
+         name = 'Grand bazar',
+-        description = 'Débloque un nouveau bâtiment — Grand bazar.\nC\'est un superprojet ???.',
++        description = 'Débloque un nouveau bâtiment — Grand bazar.\nC\'est un superprojet.',
+     },
+     ja = {
+         name = 'グランドバザール',
+-        description = '新しい建物を解禁 — グランドバザール。\nスーパープロジェクト???',
++        description = '新しい建物を解禁 — グランドバザール。\nスーパープロジェクト。',
+     },
+     pl = {
+         name = 'Wielki bazar',
+-        description = 'Odblokowuje nowy budynek — Wielki bazar.\nTo superprojekt ???.',
++        description = 'Odblokowuje nowy budynek — Wielki bazar.\nTo superprojekt.',
+     },
+     pt = {
+         name = 'Grande bazar',
+-        description = 'Desbloqueia um novo edifício — Grande bazar.\nEste é um superprojeto ???.',
++        description = 'Desbloqueia um novo edifício — Grande bazar.\nEste é um superprojeto.',
+     },
+     ru = {
+         name = 'Великий базар',
+-        description = 'Открывает новое здание — Великий базар.\nЭто сверхпроект ???.',
++        description = 'Открывает новое здание — Великий базар.\nЭто сверхпроект.',
+     },
+     zh = {
+         name = '大市场',
+-        description = '解锁新建筑——大市场。\n这是一个超级项目???。',
++        description = '解锁新建筑——大市场。\n这是一个超级项目。',
+     },
+ }

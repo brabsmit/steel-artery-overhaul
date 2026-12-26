@@ -1,0 +1,19 @@
+diff --git a/data/game_modes/campaign/research/advanced_water_purification/research.lua b/data/game_modes/campaign/research/advanced_water_purification/research.lua
+index 8f7ae8d..d9e634b 100644
+--- a/data/game_modes/campaign/research/advanced_water_purification/research.lua
++++ b/data/game_modes/campaign/research/advanced_water_purification/research.lua
+@@ -1,11 +1,10 @@
+ return {
+     id = 'advanced_water_purification',
+     name = 'advanced_water_purification',
+-    disabled_hidden = true,
+-    cost = 13,
++    cost = 9,
+     requires = {
+-        pipes_and_pumps = {0.5, 0, 0.5, 1},
+-        air_to_water = {0.5, 1, 0.5, 0},
++        bath = {0, 0.5, 1, 0.5},
++        primitive_water_purification = true,
+     },
+     pos = {7, 6},
+ }

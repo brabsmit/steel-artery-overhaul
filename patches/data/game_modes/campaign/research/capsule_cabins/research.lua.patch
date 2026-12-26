@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/research/capsule_cabins/research.lua b/data/game_modes/campaign/research/capsule_cabins/research.lua
+index 8c6e6c9..413f048 100644
+--- a/data/game_modes/campaign/research/capsule_cabins/research.lua
++++ b/data/game_modes/campaign/research/capsule_cabins/research.lua
+@@ -1,7 +1,6 @@
+ return {
+     id = 'capsule_cabins',
+     name = 'capsule_cabins',
+-    disabled_hidden = true,
+     cost = 6,
+     requires = {
+         city_administration = {0, 0, 1, 1},

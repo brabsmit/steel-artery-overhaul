@@ -1,0 +1,96 @@
+diff --git a/build/uniq/research.lua b/build/uniq/research.lua
+index 53daf4e..f237d1c 100644
+--- a/build/uniq/research.lua
++++ b/build/uniq/research.lua
+@@ -202,15 +202,22 @@ function M.refresh_current_output(b)
+         return b.research_current_int, b.research_current_creative
+     end
+ 
+-    -- Вычисляем вклад существ
++    -- Вычисляем вклад существ (scaled by citizen Veterancy rank)
+     local current_shift = shift.get_current_shift(b)
+     local employee_ids = current_shift and b.employees and b.employees[current_shift] or nil
+     if employee_ids then
++        local vet_ok, veterancy = pcall(require, 'agents.veterancy')
++        local tr_ok, traits = pcall(require, 'agents.traits')
+         for _, a_id in ipairs(employee_ids) do
+             local a = S.agents[a_id]
+             if is_active_research_worker(a, b, current_shift) then
+-                b.research_current_int = b.research_current_int + a.properties.intellectual_work.mod
+-                b.research_current_creative = b.research_current_creative + a.properties.creative_work.mod
++                local vmult = (vet_ok and veterancy and veterancy.get_work_multiplier)
++                    and veterancy.get_work_multiplier(a) or 1.0
++                if tr_ok and traits and traits.get_research_multiplier then
++                    vmult = vmult * traits.get_research_multiplier(a)
++                end
++                b.research_current_int = b.research_current_int + a.properties.intellectual_work.mod * vmult
++                b.research_current_creative = b.research_current_creative + a.properties.creative_work.mod * vmult
+             end
+         end
+     end
+@@ -260,10 +267,18 @@ function M.get_progress_preview()
+     local game_time = tonumber(S and S.game_time) or 0
+ 
+     if S and S.buildings then
++        local gov_ok, governance = pcall(require, 'train.governance')
++        local base_mult = (gov_ok and governance and governance.get_research_multiplier)
++            and governance.get_research_multiplier() or 1.0
++        local dist_ok, districts = pcall(require, 'train.districts')
+         for _, b in pairs(S.buildings) do
+             if components.is_research(b) and b.build_state == 'builded' and not b.freezed then
+-                local b_int = b.research_current_int or 0
+-                local b_creative = b.research_current_creative or 0
++                local mult = base_mult
++                if dist_ok and districts and districts.get_building_research_multiplier then
++                    mult = mult * districts.get_building_research_multiplier(b)
++                end
++                local b_int = (b.research_current_int or 0) * mult
++                local b_creative = (b.research_current_creative or 0) * mult
+                 local last_processed_minute = tonumber(b.last_min) or tonumber(S.last_min) or game_time
+                 local elapsed = math.max(0, game_time - last_processed_minute)
+ 
+@@ -278,8 +293,8 @@ function M.get_progress_preview()
+     return {
+         current_int = math.min(preview_int, cost_int),
+         current_creative = math.min(preview_creative, cost_creative),
+-        int_per_min = int_per_min,
+-        creative_per_min = creative_per_min,
++        int_per_min = math.floor(int_per_min * 10 + 0.5) / 10,
++        creative_per_min = math.floor(creative_per_min * 10 + 0.5) / 10,
+     }
+ end
+ 
+@@ -292,9 +307,30 @@ function M.every_minute(b)
+         return
+     end
+ 
+-    -- Добавляем вклад в общую шкалу
+-    S.research_current_int = math.min(S.research_current_int + b.research_current_int, S.research_cost_int)
+-    S.research_current_creative = math.min(S.research_current_creative + b.research_current_creative, S.research_cost_creative)
++    -- Добавляем вклад в общую шкалу (scaled by Academy Patronage & Human/Elf Harmony)
++    local gov_ok, governance = pcall(require, 'train.governance')
++    local res_mult = (gov_ok and governance and governance.get_research_multiplier)
++        and governance.get_research_multiplier() or 1.0
++    local dist_ok, districts = pcall(require, 'train.districts')
++    if dist_ok and districts and districts.get_building_research_multiplier then
++        res_mult = res_mult * districts.get_building_research_multiplier(b)
++    end
++    -- Award veterancy XP to active researchers each working minute
++    local vet_ok, veterancy = pcall(require, 'agents.veterancy')
++    if vet_ok and veterancy and veterancy.award_xp then
++        local current_shift = shift.get_current_shift(b)
++        local employee_ids = current_shift and b.employees and b.employees[current_shift] or nil
++        if employee_ids then
++            for _, a_id in ipairs(employee_ids) do
++                local a = S.agents[a_id]
++                if is_active_research_worker(a, b, current_shift) then
++                    veterancy.award_xp(a, 0.5)
++                end
++            end
++        end
++    end
++    S.research_current_int = math.min(S.research_current_int + b.research_current_int * res_mult, S.research_cost_int)
++    S.research_current_creative = math.min(S.research_current_creative + b.research_current_creative * res_mult, S.research_cost_creative)
+ 
+     -- Если достигли стоимости, то добавляем очко, обнуляем текущую шкалу и увеличиваем стоимость
+     if S.research_current_int >= S.research_cost_int and S.research_current_creative >= S.research_cost_creative 

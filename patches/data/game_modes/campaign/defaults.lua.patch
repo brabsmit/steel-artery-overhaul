@@ -1,0 +1,54 @@
+diff --git a/data/game_modes/campaign/defaults.lua b/data/game_modes/campaign/defaults.lua
+index accb247..1d89ebe 100644
+--- a/data/game_modes/campaign/defaults.lua
++++ b/data/game_modes/campaign/defaults.lua
+@@ -2,7 +2,10 @@ local M = {}
+ 
+ M.logistics = {
+     cart_capacity = 100,
+-    backpack_capacity_per_manual_work = 10,
++    -- Phase 3: doubled from 10. Extraction trips are travel-bound, so
++    -- carry capacity is the main yield lever (measured ~0.2/min/resource
++    -- at 10 vs furnace demand ~1/min).
++    backpack_capacity_per_manual_work = 20,
+     cargo_speed = 25,
+ }
+ 
+@@ -27,10 +30,14 @@ M.extraction = {
+ 
+ M.research = {
+     start_points = 0,
+-    start_cost_int = 1000,
+-    start_cost_creative = 700,
+-    intellectual_point_growth = 200,
+-    creative_point_growth = 400,
++    -- Phase 3: start 600/400 -> 400/300, growth 120/250 -> 60/80.
++    -- The linear growth made cumulative time quadratic: the 136-point
++    -- core set took ~91 game-days with 2 research centers (measured);
++    -- now ~30 days, and the first 20 points ~0.8 days instead of 2.1.
++    start_cost_int = 400,
++    start_cost_creative = 300,
++    intellectual_point_growth = 60,
++    creative_point_growth = 80,
+ }
+ 
+ M.resource_order = {
+@@ -112,13 +119,13 @@ M.starter_storage = {
+     coins = 8000,
+     water = 1000,
+     planks = 600,
+-    iron_parts = 2400,
++    iron_parts = 3000,
+     fish = 100,
+-    copper_parts = 1000,
++    copper_parts = 1200,
+     furniture = 200,
+-    gears = 350,
+-    iron_plates = 2600,
+-    ceramic = 120,
++    gears = 450,
++    iron_plates = 3200,
++    ceramic = 160,
+     glass = 500,
+ }
+ 

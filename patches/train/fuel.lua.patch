@@ -1,0 +1,78 @@
+diff --git a/train/fuel.lua b/train/fuel.lua
+index e2c4941..d127d2e 100644
+--- a/train/fuel.lua
++++ b/train/fuel.lua
+@@ -1,6 +1,7 @@
+ local M = {}
+ 
+ local warehouse = require 'build.uniq.warehouse'
++local engine_fuel = require 'build.engine_fuel'
+ local components = require 'build.building_components'
+ local runtime_lists = require 'build.runtime_lists'
+ local task_generation_dirty = require 'build.task_generation_dirty'
+@@ -36,20 +37,16 @@ local function get_engine_fuel_types()
+     local engine_buildings = runtime_lists.get_engine_buildings and runtime_lists.get_engine_buildings() or nil
+     if engine_buildings then
+         for _, b in ipairs(engine_buildings) do
+-            if b.p and b.p.engine and b.p.engine.fuel then
+-                for resource, _ in pairs(b.p.engine.fuel) do
+-                    fuel_types[resource] = true
+-                end
++            for resource in pairs(engine_fuel.get_union(b)) do
++                fuel_types[resource] = true
+             end
+         end
+         return fuel_types
+     end
+ 
+     for _, b in pairs(S.buildings) do
+-        if b.p and b.p.engine and b.p.engine.fuel then
+-            for resource, _ in pairs(b.p.engine.fuel) do
+-                fuel_types[resource] = true
+-            end
++        for resource in pairs(engine_fuel.get_union(b)) do
++            fuel_types[resource] = true
+         end
+     end
+     return fuel_types
+@@ -62,17 +59,39 @@ local function get_storage_revision()
+     return 0
+ end
+ 
++local function get_effective_fuel_time_multiplier()
++    local mult = 1.0
++    local ok_s, seasons = pcall(require, 'train.seasons')
++    if ok_s and seasons and seasons.get_fuel_time_multiplier then
++        mult = mult * seasons.get_fuel_time_multiplier()
++    end
++    local ok_f, factions = pcall(require, 'train.factions')
++    if ok_f and factions and factions.get_fuel_time_multiplier then
++        mult = mult * factions.get_fuel_time_multiplier()
++    end
++    local ok_p, protocols = pcall(require, 'train.protocols')
++    if ok_p and protocols and protocols.get_fuel_time_multiplier then
++        mult = mult * protocols.get_fuel_time_multiplier()
++    end
++    local ok_o, origins = pcall(require, 'train.origins')
++    if ok_o and origins and origins.get_fuel_time_multiplier then
++        mult = mult * origins.get_fuel_time_multiplier()
++    end
++    return math.max(0.25, mult)
++end
++
+ -- Возвращает расход топлива в минуту по всем двигателям
+ -- Формат: {coal = X, water = Y, ...}
+ function M.get_fuel_consumption_per_minute()
+     local consumption = {}
++    local fuel_time_mult = get_effective_fuel_time_multiplier()
+ 
+     local engine_buildings = runtime_lists.get_engine_buildings and runtime_lists.get_engine_buildings() or nil
+     local buildings = engine_buildings or S.buildings
+     for _, b in pairs(buildings) do
+         if b.p and b.p.engine and b.build_state == 'builded' then
+             local engine = b.p.engine
+-            local engine_time = engine.engine_time or 1
++            local engine_time = math.max(10, (engine.engine_time or 1) * fuel_time_mult)
+ 
+             for resource, amount in pairs(engine.fuel) do
+                 local per_minute = amount / engine_time

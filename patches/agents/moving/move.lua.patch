@@ -1,0 +1,97 @@
+diff --git a/agents/moving/move.lua b/agents/moving/move.lua
+index 9d930f3..4e42e1d 100644
+--- a/agents/moving/move.lua
++++ b/agents/moving/move.lua
+@@ -166,9 +166,16 @@ local function ensure_solution_failure_cache()
+     return T.agent_solution_path_failures
+ end
+ 
++-- Failed targets are remembered so an agent does not immediately retry
++-- the same unreachable building, but the memory must expire: on a
++-- static train the grid version never changes, so without expiry a
++-- sitting agent would exclude the same targets forever.
++local SOLUTION_FAILURE_TTL_MINUTES = 30
++
+ local function get_solution_failure_entry(a)
+     local failures_by_agent = ensure_solution_failure_cache()
+     local grid_version = walkable.get_version()
++    local current_minute = S and tonumber(S.last_min) or nil
+     local entry = failures_by_agent[a.id]
+ 
+     if not entry
+@@ -176,12 +183,14 @@ local function get_solution_failure_entry(a)
+         or entry.grid_version ~= grid_version
+         or entry.tile_x ~= a.tile_x
+         or entry.tile_y ~= a.tile_y
++        or (current_minute and entry.minute and current_minute - entry.minute >= SOLUTION_FAILURE_TTL_MINUTES)
+     then
+         entry = {
+             state = S,
+             grid_version = grid_version,
+             tile_x = a.tile_x,
+             tile_y = a.tile_y,
++            minute = current_minute,
+             failed_targets = {},
+         }
+         failures_by_agent[a.id] = entry
+@@ -190,6 +199,13 @@ local function get_solution_failure_entry(a)
+     return entry
+ end
+ 
++function M.clear_solution_failures(a)
++    if not a or not a.id or not T or type(T.agent_solution_path_failures) ~= 'table' then
++        return
++    end
++    T.agent_solution_path_failures[a.id] = nil
++end
++
+ local function get_solution_failure_key(target_id, target_object_type)
+     return table.concat({
+         tostring(target_object_type or 'building'),
+@@ -393,6 +409,7 @@ end
+ 
+ function M.cant(a) -- мы куда-то дошли, но не попали куда хотели или не можем дальше идти (нет пути или цели)
+     count_cant_diagnostic(a)
++    local attempted
+     if is_solution_target_type(a.target_type) and a.target and a.target.id then
+         M.remember_failed_solution_target(a, a.target_type, a.target)
+ 
+@@ -402,10 +419,16 @@ function M.cant(a) -- мы куда-то дошли, но не попали ку
+             start_pointer = start_pointer + 1
+         end
+ 
+-        local moved, attempted = try_solution_candidates(a, start_pointer, nil, 'cant_fallback', 'cant_existing_solutions')
++        local moved
++        moved, attempted = try_solution_candidates(a, start_pointer, nil, 'cant_fallback', 'cant_existing_solutions')
+         if moved or attempted == false then
+             return
+         end
++
++        -- Hard failure on every known solution: forget the failure cache
++        -- so the next think rebuilds fresh decisions instead of
++        -- re-excluding the same targets forever.
++        M.clear_solution_failures(a)
+     end
+ 
+     if a.target_type == 'task' then
+@@ -664,6 +687,12 @@ function M.event_update(dt)
+                             if #a.path == 0 then
+                                 handle_target_reached(a)
+                             end
++                            -- Keep the reserved-tile snapshot exact
++                            -- incrementally instead of invalidating it
++                            -- once per frame (which defeated
++                            -- refresh_agent_reservation and forced a
++                            -- full rebuild on every get_path).
++                            destination.refresh_agent_reservation(a)
+                         end
+                     end
+                 end
+@@ -671,7 +700,6 @@ function M.event_update(dt)
+ 
+         end
+     end
+-    destination.invalidate_reserved_snapshot()
+ end
+ 
+ function M.is_between_tiles(a)

@@ -1,0 +1,70 @@
+diff --git a/build/moving/engine.lua b/build/moving/engine.lua
+index 796bea4..685705a 100644
+--- a/build/moving/engine.lua
++++ b/build/moving/engine.lua
+@@ -7,6 +7,7 @@ local S_stats = require 'stats.S_stats'
+ local weight = require 'train.weight'
+ local b_stats = require 'build.b_stats'
+ local task_generation_dirty = require 'build.task_generation_dirty'
++local engine_fuel = require 'build.engine_fuel'
+ 
+ local active_engine_work_states = {
+     keep_engine_running = true,
+@@ -38,7 +39,9 @@ local function start_ready_engine(b)
+     if not b.engine_power then b.engine_power = 0 end
+ 
+     if not b.engine_time or b.engine_time <= 0 then
+-        for resource, value in pairs(b.p.engine.fuel) do
++        local fuel = engine_fuel.find_stocked(b)
++        if not fuel then return false end
++        for resource, value in pairs(fuel) do
+             b.storage[resource] = b.storage[resource] - value
+             S_stats.add_resource(resource, value, 'consumed')
+             S_stats.add_travel_fuel(resource, value)
+@@ -46,7 +49,24 @@ local function start_ready_engine(b)
+             b_stats.record_engine_fuel_spent(b, resource, value)
+         end
+         task_generation_dirty.touch_storage(b, 'engine_started')
+-        b.engine_time = b.p.engine.engine_time
++        local fuel_time_mult = 1.0
++        local ok_s, seasons = pcall(require, 'train.seasons')
++        if ok_s and seasons and seasons.get_fuel_time_multiplier then
++            fuel_time_mult = fuel_time_mult * seasons.get_fuel_time_multiplier()
++        end
++        local ok_f, factions = pcall(require, 'train.factions')
++        if ok_f and factions and factions.get_fuel_time_multiplier then
++            fuel_time_mult = fuel_time_mult * factions.get_fuel_time_multiplier()
++        end
++        local ok_p, protocols = pcall(require, 'train.protocols')
++        if ok_p and protocols and protocols.get_fuel_time_multiplier then
++            fuel_time_mult = fuel_time_mult * protocols.get_fuel_time_multiplier()
++        end
++        local ok_o, origins = pcall(require, 'train.origins')
++        if ok_o and origins and origins.get_fuel_time_multiplier then
++            fuel_time_mult = fuel_time_mult * origins.get_fuel_time_multiplier()
++        end
++        b.engine_time = math.max(10, math.floor(b.p.engine.engine_time * fuel_time_mult + 0.5))
+     end
+ 
+     return true
+@@ -130,14 +150,12 @@ function M.check_ready_for_engine(b, opts)
+         return
+     end
+ 
+-    if not b.engine_time or b.engine_time <= 0 then       
+-        -- хватате ли топлива
+-        for resource, value in pairs(b.p.engine.fuel) do
+-            if not b.storage[resource] or b.storage[resource] < value then
+-                status_runtime.set_ready_reason(b, 'ready_for_engine', false, 'engine_reason', 'engine_reason_no_fuel')
+-                return
+-            end
+-        end  
++    if not b.engine_time or b.engine_time <= 0 then
++        -- Is any fuel option (primary or alternative) fully stocked?
++        if not engine_fuel.find_stocked(b) then
++            status_runtime.set_ready_reason(b, 'ready_for_engine', false, 'engine_reason', 'engine_reason_no_fuel')
++            return
++        end
+     end
+ 
+     status_runtime.set_ready_reason(b, 'ready_for_engine', true, 'engine_reason', nil)

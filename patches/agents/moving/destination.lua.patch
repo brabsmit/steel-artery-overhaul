@@ -1,0 +1,126 @@
+diff --git a/agents/moving/destination.lua b/agents/moving/destination.lua
+index a34321b..6ea7998 100644
+--- a/agents/moving/destination.lua
++++ b/agents/moving/destination.lua
+@@ -316,6 +316,7 @@ local function is_reserved_snapshot_valid(snapshot)
+         and snapshot.state == S
+         and snapshot.grid_version == walkable.get_version()
+         and snapshot.runtime_agents == T.runtime_agents
++        and snapshot.runtime_revision == (T.agent_runtime_list_revision or 0)
+ end
+ 
+ local function build_reserved_snapshot()
+@@ -325,6 +326,7 @@ local function build_reserved_snapshot()
+         state = S,
+         grid_version = walkable.get_version(),
+         runtime_agents = T.runtime_agents,
++        runtime_revision = T.agent_runtime_list_revision or 0,
+         counts = {},
+         agent_keys = {},
+         marked_tiles = 0,
+@@ -518,9 +520,15 @@ local function remember_approach(o, task_type, tile_x, tile_y)
+     }
+ end
+ 
++-- Same expiry rationale as the solution-failure cache in move.lua:
++-- a static train never bumps the grid version, so task-path failures
++-- must not be remembered forever.
++local TASK_FAILURE_TTL_MINUTES = 30
++
+ local function get_agent_failed_tasks(a)
+     local _, task_failures_by_agent = ensure_runtime_caches()
+     local grid_version = walkable.get_version()
++    local current_minute = S and tonumber(S.last_min) or nil
+     local agent_entry = task_failures_by_agent[a.id]
+ 
+     if not agent_entry
+@@ -528,12 +536,14 @@ local function get_agent_failed_tasks(a)
+         or agent_entry.grid_version ~= grid_version
+         or agent_entry.tile_x ~= a.tile_x
+         or agent_entry.tile_y ~= a.tile_y
++        or (current_minute and agent_entry.minute and current_minute - agent_entry.minute >= TASK_FAILURE_TTL_MINUTES)
+     then
+         agent_entry = {
+             state = S,
+             grid_version = grid_version,
+             tile_x = a.tile_x,
+             tile_y = a.tile_y,
++            minute = current_minute,
+             failed_tasks = {},
+         }
+         task_failures_by_agent[a.id] = agent_entry
+@@ -542,6 +552,13 @@ local function get_agent_failed_tasks(a)
+     return agent_entry
+ end
+ 
++function M.clear_agent_failed_tasks(a)
++    if not a or not a.id or not T or type(T.agent_task_path_failures) ~= 'table' then
++        return
++    end
++    T.agent_task_path_failures[a.id] = nil
++end
++
+ function M.can_retry_task_path(a, task)
+     if not a or not task or not task.id then
+         return true
+@@ -900,7 +917,26 @@ function M.get_path(a, o, temp_task_type, force, routing_context)
+         return finish_get_path(a, field_path, field_attempted, diagnostic_entry)
+     end
+     if field_attempted and not field_filtered then
+-        return finish_get_path(a, field_path, field_attempted, diagnostic_entry)
++        -- The pathfield is authoritative for its seeds, but perimeter and
++        -- ladder approach tiles are not seeds for non-advanced targets
++        -- (e.g. upper-story buildings on foundations, whose bottom row
++        -- is not walkable). Try them as a last resort before giving up.
++        local seen_last_resort = {}
++        local around_candidates = {}
++        add_surrounding_approach_candidates(around_candidates, seen_last_resort, a, o)
++        local path_around, attempted_lr = try_approach_candidates(a, o, task_type, around_candidates, reserved_tiles, force)
++        if path_around or not attempted_lr then
++            return finish_get_path(a, path_around, attempted_lr, diagnostic_entry)
++        end
++
++        local ladder_candidates = {}
++        add_ladder_approach_candidates(ladder_candidates, seen_last_resort, a, o)
++        local path_to_ground, attempted_lr2 = try_approach_candidates(a, o, task_type, ladder_candidates, reserved_tiles, force)
++        if path_to_ground or not attempted_lr2 then
++            return finish_get_path(a, path_to_ground, attempted_lr2, diagnostic_entry)
++        end
++
++        return finish_get_path(a, nil, true, diagnostic_entry)
+     end
+ 
+     if field_attempted then
+@@ -916,10 +952,11 @@ function M.get_path(a, o, temp_task_type, force, routing_context)
+     local path_to_bottom, attempted = try_approach_candidates(a, o, task_type, candidates, reserved_tiles, force)
+     if path_to_bottom or not attempted then return finish_get_path(a, path_to_bottom, attempted, diagnostic_entry) end
+ 
+-    -- если у агента подходящие задания, то возвращаем ближайший доступный в округе, куда может дойти агент! 
+-    if advanced_building then
+-
+-        -- Оцениваем тайлы в прямоугольнике вокруг здания (+1 клетка).    
++    -- Last resort for every target type: nearest reachable tile in the
++    -- rectangle around the building (+1 cell), then ladder approach
++    -- tiles from below. (Upper-story workplaces/services can only be
++    -- reached this way when their bottom row is not walkable.)
++    do
+         local around_candidates = {}
+         add_surrounding_approach_candidates(around_candidates, seen_candidates, a, o)
+ 
+@@ -927,16 +964,12 @@ function M.get_path(a, o, temp_task_type, force, routing_context)
+         path_around, attempted = try_approach_candidates(a, o, task_type, around_candidates, reserved_tiles, force)
+         if path_around or not attempted then return finish_get_path(a, path_around, attempted, diagnostic_entry) end
+ 
+-        -- Если не нашли тайлы в округе, ищем откуда строить лестницу        
+-
+-        -- Ищем нижний тайл здания, откуда строим лестницу        
+         local ladder_candidates = {}
+         add_ladder_approach_candidates(ladder_candidates, seen_candidates, a, o)
+ 
+         local path_to_ground
+         path_to_ground, attempted = try_approach_candidates(a, o, task_type, ladder_candidates, reserved_tiles, force)
+         if path_to_ground or not attempted then return finish_get_path(a, path_to_ground, attempted, diagnostic_entry) end
+-
+     end
+ 
+     return finish_get_path(a, nil, true, diagnostic_entry)

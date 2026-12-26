@@ -1,0 +1,19 @@
+diff --git a/data/game_modes/campaign/research/automatons/research.lua b/data/game_modes/campaign/research/automatons/research.lua
+index c003f57..4d8782b 100644
+--- a/data/game_modes/campaign/research/automatons/research.lua
++++ b/data/game_modes/campaign/research/automatons/research.lua
+@@ -1,12 +1,10 @@
+ return {
+     id = 'automatons',
+     name = 'automatons',
+-    disabled_hidden = true,
+-    cost = 14,
++    cost = 12,
+     requires = {
+-        clay_golems = {0.5, 1, 0.5, 0},
+         assembly = {0, 1, 1, 0},
+-        copper_steel = true,
++        drive_system_t2 = true,
+     },
+     pos = {1, 10},
+ }

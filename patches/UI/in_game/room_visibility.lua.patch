@@ -1,0 +1,15 @@
+diff --git a/UI/in_game/room_visibility.lua b/UI/in_game/room_visibility.lua
+index 1bcc072..15eaff6 100644
+--- a/UI/in_game/room_visibility.lua
++++ b/UI/in_game/room_visibility.lua
+@@ -44,6 +44,10 @@ function M.hide_gameplay_roots()
+     panel_research.hide()
+     panel_msg.hide()
+     map_ui.hide()
++    local ok_je, panel_je = pcall(require, 'UI.in_game.panel_journey_event')
++    if ok_je and panel_je and panel_je.hide then panel_je.hide(false) end
++    local ok_dir, panel_dir = pcall(require, 'UI.in_game.panel_directory')
++    if ok_dir and panel_dir and panel_dir.hide then panel_dir.hide() end
+ end
+ 
+ return M

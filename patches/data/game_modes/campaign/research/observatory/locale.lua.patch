@@ -1,0 +1,52 @@
+diff --git a/data/game_modes/campaign/research/observatory/locale.lua b/data/game_modes/campaign/research/observatory/locale.lua
+index 8aae054..b113dd6 100644
+--- a/data/game_modes/campaign/research/observatory/locale.lua
++++ b/data/game_modes/campaign/research/observatory/locale.lua
+@@ -1,38 +1,38 @@
+ return {
+     de = {
+         name = 'Observatorium',
+-        description = 'Schaltet ein neues Gebäude frei — Observatorium.\nDies ist ein Superprojekt ???.',
++        description = 'Schaltet ein neues Gebäude frei — Observatorium.\nDies ist ein Superprojekt.',
+     },
+     en = {
+         name = 'Observatory',
+-        description = 'Unlocks a new building — Observatory.\nThis is a superproject ???.',
++        description = 'Unlocks a Grand Monument — Imperial Observatory.\nSeats 5 researchers per shift for massive research output and lifts Human and Elf Civic Harmony.',
+     },
+     es = {
+         name = 'Observatorio',
+-        description = 'Desbloquea un nuevo edificio — Observatorio.\nEste es un superproyecto ???.',
++        description = 'Desbloquea un nuevo edificio — Observatorio.\nEste es un superproyecto.',
+     },
+     fr = {
+         name = 'Observatoire',
+-        description = 'Débloque un nouveau bâtiment — Observatoire.\nC\'est un superprojet ???.',
++        description = 'Débloque un nouveau bâtiment — Observatoire.\nC\'est un superprojet.',
+     },
+     ja = {
+         name = '天文台',
+-        description = '新しい建物を解禁 — 天文台。\nスーパープロジェクト???',
++        description = '新しい建物を解禁 — 天文台。\nスーパープロジェクト。',
+     },
+     pl = {
+         name = 'Obserwatorium',
+-        description = 'Odblokowuje nowy budynek — Obserwatorium.\nTo superprojekt ???.',
++        description = 'Odblokowuje nowy budynek — Obserwatorium.\nTo superprojekt.',
+     },
+     pt = {
+         name = 'Observatório',
+-        description = 'Desbloqueia um novo edifício — Observatório.\nEste é um superprojeto ???.',
++        description = 'Desbloqueia um novo edifício — Observatório.\nEste é um superprojeto.',
+     },
+     ru = {
+         name = 'Обсерватория',
+-        description = 'Открывает новое здание — Обсерватория.\nСверхпроект ???.',
++        description = 'Открывает новое здание — Обсерватория.\nСверхпроект.',
+     },
+     zh = {
+         name = '天文台',
+-        description = '解锁新建筑——天文台。\n这是一个超级项目???。',
++        description = '解锁新建筑——天文台。\n这是一个超级项目。',
+     },
+ }

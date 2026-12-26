@@ -1,0 +1,18 @@
+diff --git a/data/game_modes/campaign/research/observatory/research.lua b/data/game_modes/campaign/research/observatory/research.lua
+index 14f6f19..6ff0539 100644
+--- a/data/game_modes/campaign/research/observatory/research.lua
++++ b/data/game_modes/campaign/research/observatory/research.lua
+@@ -1,10 +1,10 @@
+ return {
+     id = 'observatory',
+     name = 'observatory',
+-    disabled_hidden = true,
+-    cost = 20,
++    cost = 10,
+     requires = {
+-        artisanry = {0.5, 1, 0.5, 0},
++        joinery = true,
++        alchemy = true,
+     },
+     pos = {3, 12},
+ }

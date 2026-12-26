@@ -1,0 +1,41 @@
+return {
+    id = 'grand_bazaar',
+    category = 'service',
+    category_order = 12,
+    type = 'base',
+    research_required = 'grand_bazaar',
+    components = {service_user_work_render = true},
+    costs = {iron_plates = 70, iron_parts = 60, planks = 100, fabrics = 80, furniture = 50, glass = 40},
+    points = {manual = 120, intellectual = 100, creative = 140},
+    w = 5,
+    h = 3,
+    work = {
+        salary = 13,
+        shifts = {
+            {0, 8},
+            {8, 16},
+            {16, 24},
+        },
+        max_employees = 2,
+    },
+    service = {
+        {
+            key = 'silk_market',
+            icon = 'fabrics',
+            price = 65,
+            duration = 15,
+            benefits = {happiness = 65},
+            costs = {fabrics = 2, fruits = 2},
+            max_users = 8,
+        },
+        {
+            key = 'artisan_emporium',
+            icon = 'furniture',
+            price = 75,
+            duration = 15,
+            benefits = {happiness = 75, energy = 10},
+            costs = {furniture = 2, glass = 2},
+            max_users = 8,
+        },
+    },
+}

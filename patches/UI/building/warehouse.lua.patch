@@ -1,0 +1,52 @@
+diff --git a/UI/building/warehouse.lua b/UI/building/warehouse.lua
+index 9718ce2..70eb71c 100644
+--- a/UI/building/warehouse.lua
++++ b/UI/building/warehouse.lua
+@@ -4,6 +4,7 @@ local content_registry = require 'data.game_modes.content_registry'
+ local resource_icon = require 'UI.resource.content_icon'
+ local resource_text = require 'UI.resource.content_text'
+ local warehouse = require 'build.uniq.warehouse'
++local settings_clipboard = require 'build.settings_clipboard'
+ local panel_right = require 'UI.in_game.right_bot.panel_right'
+ 
+ local c_warehouse = SA_UI.zero()
+@@ -12,6 +13,22 @@ c_warehouse:set_behaviour('v', nil, C.panel_gap)
+ local t_warehouse_title = SA_UI.h2()
+ t_warehouse_title:set_text(LI.warehouse_section_title)
+ 
++local b_smart_assign = SA_UI.small_button()
++b_smart_assign:set_text(LI.warehouse_smart_assign)
++b_smart_assign:add_event('released', function()
++    if not (T.selected and T.selected.object_type == 'building' and warehouse.is_warehouse(T.selected)) then return end
++    local assigned = settings_clipboard.smart_assign_warehouse(T.selected)
++    if #assigned > 0 then
++        local names = {}
++        for _, res in ipairs(assigned) do names[#names + 1] = resource_text.get_name(res) end
++        NOTIFY.new(string.format(LI.warehouse_smart_assigned, table.concat(names, ', ')), 'info')
++        panel_right.refresh_resources_now()
++        M.show()
++    else
++        NOTIFY.new(LI.warehouse_smart_none, 'info')
++    end
++end)
++
+ local c_slot_rows = SA_UI.zero()
+ c_slot_rows:set_behaviour('v', nil, C.element_gap)
+ 
+@@ -280,7 +297,7 @@ for slot_index = 1, 4 do
+     c_slot_rows:add_children(create_slot(slot_index))
+ end
+ 
+-c_warehouse:add_children(t_warehouse_title, c_slot_rows)
++c_warehouse:add_children(t_warehouse_title, b_smart_assign, c_slot_rows)
+ 
+ c_warehouse:hide(true)
+ 
+@@ -297,6 +314,7 @@ function M.show()
+     end
+ 
+     c_warehouse:hide(false)
++    b_smart_assign:hide(not warehouse.has_free_slot(b))
+ 
+     local slot_count = warehouse.get_slot_count(b)
+     for slot_index = 1, 4 do

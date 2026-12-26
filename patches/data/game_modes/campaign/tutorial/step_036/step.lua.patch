@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_036/step.lua b/data/game_modes/campaign/tutorial/step_036/step.lua
+index 8bdb16e..3a39c2c 100644
+--- a/data/game_modes/campaign/tutorial/step_036/step.lua
++++ b/data/game_modes/campaign/tutorial/step_036/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_036',
+-    order = 37,
++    order = 36,
+     buildings_check = {
+         warehouse_t1 = {state = {'builded'}, is_showed = true},
+     },

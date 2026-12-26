@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/research/shop/research.lua b/data/game_modes/campaign/research/shop/research.lua
+index 3ed894d..952a32d 100644
+--- a/data/game_modes/campaign/research/shop/research.lua
++++ b/data/game_modes/campaign/research/shop/research.lua
+@@ -1,7 +1,6 @@
+ return {
+     id = 'shop',
+     name = 'shop',
+-    disabled_hidden = true,
+     cost = 5,
+     requires = {
+         coins_production = {0.5, 0, 0.5, 1},

@@ -1,0 +1,11 @@
+# Extracted pristine baseline (Steam v1.0.6, ~378 MB) - never commit
+/extracted/
+# Local editable game workspace (reconstructed by scripts/setup_dev.ps1)
+/game/
+# Bundled LÖVE 11.5 runtime (downloaded by scripts/setup_dev.ps1)
+/tools/
+# Local playable build artifacts (assembled by scripts/build.ps1)
+/build/
+*.love
+# Packaged mod distribution (built by scripts/package_workshop.ps1)
+/dist/

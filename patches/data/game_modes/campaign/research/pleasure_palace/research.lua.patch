@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/research/pleasure_palace/research.lua b/data/game_modes/campaign/research/pleasure_palace/research.lua
+index c9bce58..44a7e06 100644
+--- a/data/game_modes/campaign/research/pleasure_palace/research.lua
++++ b/data/game_modes/campaign/research/pleasure_palace/research.lua
+@@ -1,7 +1,6 @@
+ return {
+     id = 'pleasure_palace',
+     name = 'pleasure_palace',
+-    disabled_hidden = true,
+     cost = 10,
+     requires = {
+         luxury_cabin = {1, 0.5, 0, 0.5},

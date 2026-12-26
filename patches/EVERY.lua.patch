@@ -1,0 +1,254 @@
+diff --git a/EVERY.lua b/EVERY.lua
+index 0988fc6..c4ba817 100644
+--- a/EVERY.lua
++++ b/EVERY.lua
+@@ -2,6 +2,18 @@ local M = {}
+ 
+ local task_events = require 'agents.tasks.task_events'
+ local politics = require 'politics'
++local contracts = require 'train.contracts'
++local journey_events = require 'train.journey_events'
++local governance = require 'train.governance'
++local empire = require 'train.empire'
++local seasons = require 'train.seasons'
++local market = require 'train.market'
++local factions = require 'train.factions'
++local veterancy = require 'agents.veterancy'
++local districts = require 'train.districts'
++local protocols = require 'train.protocols'
++local origins = require 'train.origins'
++local traits = require 'agents.traits'
+ local every_rules = require 'agents.every_rules'
+ local service = require 'agents.states.service'
+ local work = require 'agents.states.work'
+@@ -23,6 +35,9 @@ local cart_scaffold = require 'render.cart_scaffold'
+ local walkable = require 'grid.walkable'
+ local sa_path = require 'grid.path'
+ local state = require 'agents.state'
++local move = require 'agents.moving.move'
++local destination = require 'agents.moving.destination'
++local agent_context = require 'agents.context'
+ local engine = require 'build.moving.engine'
+ local research_center = require 'build.uniq.research'
+ local panel_train_right = require 'UI.in_game.panel_train.panel_train_right'
+@@ -596,6 +611,106 @@ local function run_pending_day_hooks()
+     end
+ end
+ 
++-- Stuck detection: an agent in move/walk with a non-empty path whose
++-- tile does not change for STUCK_WALL_SECONDS of wall time is not
++-- progressing (blocked next tile, cold pathfield starvation,
++-- unreachable approach). Wall time, not game-minutes: at 5x an agent
++-- can legitimately stand still for several game-minutes between
++-- steps, so a game-minute threshold fires on healthy travel.
++-- Escalate by forgetting failure caches and re-thinking instead of
++-- letting the agent sit or thrash on the same doomed route. Engine
++-- drivers get a second chance to re-route; a repeat episode
++-- dismisses them so a fresh worker can claim the engine.
++local STUCK_WALL_SECONDS = 2.0
++local active_sim_wall_seconds = 0
++local last_wall_sample = nil
++
++local function advance_active_sim_clock(simulation_paused)
++    local now = love and love.timer and love.timer.getTime and love.timer.getTime() or 0
++    if last_wall_sample ~= nil and not simulation_paused then
++        local dt = now - last_wall_sample
++        if dt > 0 then
++            -- Clamp large pauses/OS hitches so a single stalled frame
++            -- never trips stuck detection.
++            if dt > 0.1 then dt = 0.1 end
++            active_sim_wall_seconds = active_sim_wall_seconds + dt
++        end
++    end
++    last_wall_sample = now
++end
++
++local function get_stuck_threshold_seconds(a)
++    local move_mod = a and a.properties and a.properties.movement and tonumber(a.properties.movement.mod) or 1
++    local speed = math.max(1, tonumber(S and S.gamespeed) or 1)
++    local step_wall = 1 / math.max(0.1, move_mod * speed)
++    return math.max(STUCK_WALL_SECONDS, step_wall * 2.5)
++end
++
++local function check_stuck(a, minute_mark)
++    if not a or not a.id then return false end
++    if a.activity_state == 'dead' or a.activity_state == 'dying' or a.activity_state == 'out' then return false end
++
++    T.agent_stuck = T.agent_stuck or {}
++    T.agent_stuck_episodes = T.agent_stuck_episodes or {}
++
++    if a.activity_state == 'work' then
++        T.agent_stuck_episodes[a.id] = nil
++        T.agent_stuck[a.id] = nil
++        return false
++    end
++
++    if a.activity_state ~= 'move' and a.activity_state ~= 'walk' then
++        T.agent_stuck[a.id] = nil
++        return false
++    end
++
++    local target_id = a.target and a.target.id or nil
++    local now_active = active_sim_wall_seconds
++    local record = T.agent_stuck[a.id]
++    if record
++        and record.tile_x == a.tile_x
++        and record.tile_y == a.tile_y
++        and record.target_type == a.target_type
++        and record.target_id == target_id
++        and record.last_change_wall ~= nil
++        and now_active - record.last_change_wall >= get_stuck_threshold_seconds(a)
++        and type(a.path) == 'table' and #a.path > 0
++    then
++        local episodes = (T.agent_stuck_episodes[a.id] or 0) + 1
++        T.agent_stuck_episodes[a.id] = episodes
++
++        local workplace = a.holdings and a.holdings.workplace and S.buildings[a.holdings.workplace.id] or nil
++        if workplace and workplace.p and workplace.p.type == 'engine' and episodes >= 2 then
++            work.dismiss_employee(a, false)
++            T.agent_stuck[a.id] = nil
++            return true
++        end
++
++        move.clear_solution_failures(a)
++        destination.clear_agent_failed_tasks(a)
++        agent_context.clear_movement(a)
++        state.change(a, 'think')
++        T.agent_stuck[a.id] = nil
++        return true
++    end
++
++    if not record
++        or record.tile_x ~= a.tile_x
++        or record.tile_y ~= a.tile_y
++        or record.target_type ~= a.target_type
++        or record.target_id ~= target_id
++    then
++        T.agent_stuck[a.id] = {
++            tile_x = a.tile_x,
++            tile_y = a.tile_y,
++            target_type = a.target_type,
++            target_id = target_id,
++            last_change_wall = now_active,
++        }
++    end
++    return false
++end
++
+ local function update_a(a, minute_mark)
+     -- если клетка, на которой стоит агент, не проходима, то ищем ближайшую проходимую клетку (застроили или стоит на demolition)
+     if walkable.get_cell(a.tile_x, a.tile_y) == 0 then
+@@ -605,6 +720,9 @@ local function update_a(a, minute_mark)
+             state.change(a, 'think')
+         end
+     end
++    if check_stuck(a, minute_mark) then
++        return
++    end
+     every_rules.every_minute(a)
+     service.every_minute(a)
+     work.every_minute(a)
+@@ -746,8 +864,10 @@ local function enqueue_buildings_for_minute()
+     local minute_mark = building_enqueue_minute
+ 
+     local buildings = T.minute_buildings
++    local budget_check = 0
+     while building_enqueue_cursor <= #buildings do
+-        if not TIME.check_time_budget() then
++        budget_check = budget_check + 1
++        if budget_check % 16 == 0 and not TIME.check_time_budget() then
+             return
+         end
+ 
+@@ -851,8 +971,10 @@ local function enqueue_agents_for_hour()
+ 
+     local hour_mark = agent_hour_enqueue_mark
+     local agents = T.runtime_agents
++    local budget_check = 0
+     while agent_hour_enqueue_cursor <= #agents do
+-        if not TIME.check_time_budget() then
++        budget_check = budget_check + 1
++        if budget_check % 16 == 0 and not TIME.check_time_budget() then
+             return
+         end
+ 
+@@ -891,8 +1013,10 @@ local function enqueue_agents_for_minute()
+     local minute_mark = agent_enqueue_minute
+ 
+     local agents = T.runtime_agents
++    local budget_check = 0
+     while agent_enqueue_cursor <= #agents do
+-        if not TIME.check_time_budget() then
++        budget_check = budget_check + 1
++        if budget_check % 16 == 0 and not TIME.check_time_budget() then
+             return
+         end
+ 
+@@ -975,6 +1099,12 @@ local function prime_migration_enqueue_minute(minute_mark)
+ end
+ 
+ local function prime_replay_enqueue_from_authoritative_start()
++    -- Once both enqueue minutes are primed, further calls are no-ops;
++    -- skip the full buildings+agents scan that get_authoritative_replay_start
++    -- would do every frame.
++    if task_enqueue_minute and migration_enqueue_minute then
++        return
++    end
+     local replay_start = get_authoritative_replay_start()
+     if replay_start and replay_start <= S.last_min then
+         prime_task_enqueue_minute(replay_start)
+@@ -1025,6 +1155,7 @@ end
+ 
+ function M.event_update()
+     local simulation_paused = is_simulation_paused()
++    advance_active_sim_clock(simulation_paused)
+     local paused_ui_refresh_due = should_refresh_ui_while_game_speed_paused(simulation_paused)
+     local is_day = false
+     local is_hour = false
+@@ -1052,10 +1183,23 @@ function M.event_update()
+ 
+     if is_day then
+         queue_day_hooks(S.last_day - 1)
++        governance.every_day()
++        empire.every_day()
++        seasons.every_day()
++        market.every_day()
++        origins.every_day()
+     end
+ 
+     if is_hour then
+         queue_hour_hooks(S.last_hour)
++        governance.every_hour()
++        empire.every_hour()
++        seasons.every_hour()
++        factions.every_hour()
++        veterancy.every_hour()
++        districts.every_hour()
++        protocols.every_hour()
++        traits.every_hour()
+     end
+ 
+     pull_agent_runtime_dirty()
+@@ -1063,6 +1207,9 @@ function M.event_update()
+         prime_task_enqueue_minute(S.last_min)
+         prime_migration_enqueue_minute(S.last_min)
+         politics.check_active_quests()
++        contracts.every_minute()
++        journey_events.every_minute()
++        empire.every_minute()
+         dirt.every_minute()
+     end
+ 
+@@ -1127,6 +1274,12 @@ function M.reset_runtime_state()
+     reset_local_queues()
+     clear_runtime_queue_marks()
+     restore_persisted_scheduler_replay()
++    active_sim_wall_seconds = 0
++    last_wall_sample = nil
++    if T then
++        T.agent_stuck = {}
++        T.agent_stuck_episodes = {}
++    end
+ end
+ 
+ function M.get_authoritative_backlog_minutes()

@@ -1,0 +1,93 @@
+diff --git a/game_events.lua b/game_events.lua
+index 534aabb..5253cb3 100644
+--- a/game_events.lua
++++ b/game_events.lua
+@@ -27,9 +27,12 @@ local panel_movement = require 'UI.in_game.panel_train.panel_train'
+ local panel_research = require 'UI.in_game.panel_research'
+ local panel_right = require 'UI.in_game.right_bot.panel_right'
+ local panel_mission = require 'UI.in_game.right_top.panel_mission'
++local panel_directory = require 'UI.in_game.panel_directory'
++local settings_clipboard = require 'build.settings_clipboard'
+ local status_problem_panel = require 'UI.in_game.top_left.status_problem_panel'
+ local bg_events = require 'bg.bg_events'
+ local debugbox = require 'libs.sa_debug.debugbox'
++local save_module = require 'save'
+ -- local light = require 'render.light'
+ local agents_render = require 'render.agents_render'
+ local train_engine_chassis = require 'render.train_engine_chassis'
+@@ -537,15 +540,6 @@ function M.event_keypressed(key, scancode, isrepeat)
+     if (GAME.room == 'Game' or GAME.room == 'Map') then
+ 
+         if APP_DEBUG then
+-            -- Alt+F6+F7: переключение сандбокс-режима в кампании
+-            if (scancode == 'f6' or scancode == 'f7') then
+-                local other = scancode == 'f6' and 'f7' or 'f6'
+-                if love.keyboard.isScancodeDown('lalt') and love.keyboard.isScancodeDown(other) then
+-                    S.is_sandbox_mode = not S.is_sandbox_mode
+-                    menu_game.to_game()
+-                end
+-            end
+-
+             if GAME.room == 'Game'
+                 and scancode == 'f6'
+                 and not isrepeat
+@@ -564,6 +558,9 @@ function M.event_keypressed(key, scancode, isrepeat)
+         if scancode == 'escape' then             
+             if T.hide_UI_mode then CAMERA.toggle_hide_UI_mode(false)            
+             elseif T.camera_freeze_mode then CAMERA.toggle_freeze_mode(false)    
++            elseif panel_directory.is_open() then
++                panel_directory.hide()
++                return
+             elseif GAME.room == 'Game' and status_problem_panel.clear_heatmaps() then
+                 return
+             elseif GAME.room == 'Map' and not GAME.paused then
+@@ -577,6 +574,38 @@ function M.event_keypressed(key, scancode, isrepeat)
+         if not GAME.paused then 
+ 
+             if APP_DEBUG then debugbox.event_keyreleased(key, scancode, isrepeat) end
++
++            -- QoL hotkeys: F2 / Ctrl+F = Train Directory, Ctrl+C / Ctrl+V = copy/paste
++            -- selected building settings, [ / ] = cycle same building type.
++            -- Checked before sandbox_mode so F2 doesn't double-fire Freeplay human spawn.
++            local ctrl_down = love.keyboard.isScancodeDown('lctrl') or love.keyboard.isScancodeDown('rctrl')
++            if GAME.room == 'Game' and not isrepeat then
++                if scancode == 'f2' or (ctrl_down and scancode == 'f') then
++                    panel_directory.toggle()
++                    return
++                elseif ctrl_down and scancode == 'c' and T.selected and T.selected.object_type == 'building' then
++                    if settings_clipboard.copy(T.selected) then
++                        NOTIFY.new(LI.qol_copied_notify, 'info')
++                    end
++                    return
++                elseif ctrl_down and scancode == 'v' and T.selected and T.selected.object_type == 'building' then
++                    local ok, err = settings_clipboard.paste(T.selected)
++                    if ok then
++                        NOTIFY.new(LI.qol_pasted_notify, 'info')
++                        require('UI.building.panel_b').show(T.selected.id)
++                    else
++                        NOTIFY.new(LI[err] or tostring(err), 'error')
++                    end
++                    return
++                elseif scancode == 'leftbracket' and T.selected and T.selected.object_type == 'building' then
++                    settings_clipboard.cycle_same_type(T.selected, -1)
++                    return
++                elseif scancode == 'rightbracket' and T.selected and T.selected.object_type == 'building' then
++                    settings_clipboard.cycle_same_type(T.selected, 1)
++                    return
++                end
++            end
++
+             if S.is_sandbox_mode then sandbox_mode.event_keypressed(key, scancode, isrepeat) end
+             
+             if (scancode == '1' or scancode == '2' or scancode == '3' or scancode == '4') and not (GAME.game_state == 'building' or GAME.game_state == 'ghost') then 
+@@ -706,6 +735,10 @@ end
+ local ui_should_update = false
+ 
+ function M.event_update(dt)
++    -- Finish a save whose screenshot was captured during draw:
++    -- serialization + file write run here, not in the draw path.
++    if S and S.save and S.save.pending_write then save_module.complete_save() end
++
+     mouse_cursor.event_update()
+ 
+     ui_update_cooldown = ui_update_cooldown - dt

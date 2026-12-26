@@ -1,0 +1,15 @@
+diff --git a/data/game_modes/campaign/research/drive_system_t4/locale.lua b/data/game_modes/campaign/research/drive_system_t4/locale.lua
+index 63f151c..796d48b 100644
+--- a/data/game_modes/campaign/research/drive_system_t4/locale.lua
++++ b/data/game_modes/campaign/research/drive_system_t4/locale.lua
+@@ -4,8 +4,8 @@ return {
+         description = 'Schaltet neue Gebäude zur Verbesserung des Zugantriebssystems frei — Fahrgestell, Motor und Führerkabine.\nDas verstärkte Fahrgestell erhöht die maximale Bauhöhe auf 40 Zellen.',
+     },
+     en = {
+-        name = 'Drive system IV',
+-        description = 'Unlocks new buildings for improving the train\'s drive system — Chassis, Engine and Driver\'s cabin.\nThe reinforced chassis increases the maximum construction height to 40 cells.',
++        name = 'Leviathan Drive IV',
++        description = 'Unlocks the Leviathan Electric Engine IV.\nMounts on Tier III Dreadnought Chassis to deliver a staggering 32,000 power with 12-hour fuel endurance.',
+     },
+     es = {
+         name = 'Sistema de tracción IV',

@@ -1,0 +1,108 @@
+diff --git a/libs/sa_file.lua b/libs/sa_file.lua
+index 00d9435..dafcc20 100644
+--- a/libs/sa_file.lua
++++ b/libs/sa_file.lua
+@@ -12,12 +12,33 @@ local function get_folder_name(folder)
+     return save_format.versioned_folder(folder)..'/'
+ end
+ 
++local function real_path(relative)
++    -- love.filesystem.getSaveDirectory() returns the save root without
++    -- a trailing slash; join explicitly so os.rename sees the real path.
++    local base = love.filesystem.getSaveDirectory() or ''
++    base = base:gsub('[/\\]+$', '')
++    relative = tostring(relative or ''):gsub('^[/\\]+', '')
++    if base == '' then
++        return relative
++    end
++    return base .. '/' .. relative
++end
++
++local function remove_quiet(relative)
++    pcall(love.filesystem.remove, relative)
++end
++
++-- Diagnostic marker of the last M.save() write path ('rename',
++-- 'rename_replace', or 'direct_fallback') so tests can verify the
++-- atomic rename path actually ran instead of silently falling back.
++M.last_save_method = nil
++
+ --- Saves data (table) to file
+ --- @param data table table to save
+ --- @param filename string filename
+ --- @param folder? string default to root directory. Non-root folders live under the versioned cloud root.
+ --- @param overwrite? boolean Default false. If true, file will be overwritten if it already exists.
+-function M.save(data, filename, folder, overwrite)      
++function M.save(data, filename, folder, overwrite)
+     if type(data) == 'table' then data = bitser.dumps(data) else error('data is not a table') end
+ 
+     -- Определяем директорию и создаем ее, если ее нет
+@@ -27,20 +48,59 @@ function M.save(data, filename, folder, overwrite)
+     end
+ 
+     -- Сообщаем, если файл уже существует и выходим, если нет перезаписи
+-    local overwrite = overwrite or false    
+-    if love.filesystem.getInfo(system_folder..filename, 'file') then        
+-        -- print('Saving: file already exists '..system_folder..filename..'. Overwrite? '..tostring(overwrite))        
++    local overwrite = overwrite or false
++    local target_relative = system_folder .. filename
++    if love.filesystem.getInfo(target_relative, 'file') then
++        -- print('Saving: file already exists '..target_relative..'. Overwrite? '..tostring(overwrite))
+         if not overwrite then return false end
+-    end    
++    end
+ 
+-    local success, message = love.filesystem.write(system_folder .. filename, data)
+-    if success then 
+-        -- print('File saved: '..system_folder..filename)
+-        return true
+-    else
++    -- Atomic write: write to a sibling .tmp file first, then swap into
++    -- place via os.rename. On Windows, os.rename does not replace an
++    -- existing target, so move the old file to .bak first and restore
++    -- it if the replacement rename fails.
++    local tmp_relative = target_relative .. '.tmp'
++    local bak_relative = target_relative .. '.bak'
++    local success, message = love.filesystem.write(tmp_relative, data)
++    if not success then
++        remove_quiet(tmp_relative)
+         -- print(message)
+         return false
+     end
++
++    local tmp_real = real_path(tmp_relative)
++    local target_real = real_path(target_relative)
++    local bak_real = real_path(bak_relative)
++
++    local renamed = os.rename(tmp_real, target_real)
++    if renamed then
++        M.last_save_method = 'rename'
++        return true
++    end
++
++    if love.filesystem.getInfo(target_relative, 'file') then
++        remove_quiet(bak_relative)
++        local backed_up = os.rename(target_real, bak_real)
++        if backed_up then
++            renamed = os.rename(tmp_real, target_real)
++            if renamed then
++                remove_quiet(bak_relative)
++                M.last_save_method = 'rename_replace'
++                return true
++            end
++            -- Restore the previous save before falling back.
++            os.rename(bak_real, target_real)
++        end
++    end
++
++    -- Last resort: fall back to the previous direct write so a save
++    -- still lands if the rename path is unavailable on this platform.
++    local direct_success = love.filesystem.write(target_relative, data)
++    remove_quiet(tmp_relative)
++    if direct_success then
++        M.last_save_method = 'direct_fallback'
++    end
++    return direct_success
+ end
+ 
+ local function get_load_attempts(options)

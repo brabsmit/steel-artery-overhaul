@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_024/step.lua b/data/game_modes/campaign/tutorial/step_024/step.lua
+index d06ea40..3476bbc 100644
+--- a/data/game_modes/campaign/tutorial/step_024/step.lua
++++ b/data/game_modes/campaign/tutorial/step_024/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_024',
+-    order = 25,
++    order = 24,
+     buildings_check = {
+         treasury = {state = {'builded'}, is_showed = true},
+     },

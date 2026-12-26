@@ -1,0 +1,18 @@
+diff --git a/data/game_modes/campaign/research/hall_of_law_and_justice/research.lua b/data/game_modes/campaign/research/hall_of_law_and_justice/research.lua
+index 1e7b5a2..cf118e9 100644
+--- a/data/game_modes/campaign/research/hall_of_law_and_justice/research.lua
++++ b/data/game_modes/campaign/research/hall_of_law_and_justice/research.lua
+@@ -1,11 +1,10 @@
+ return {
+     id = 'hall_of_law_and_justice',
+     name = 'hall_of_law_and_justice',
+-    disabled_hidden = true,
+-    cost = 20,
++    cost = 10,
+     requires = {
+         city_administration = {0, 0.5, 1, 0.5},
+-        public_execution = {0.5, 0, 0.5, 1},
++        taxes = true,
+     },
+     pos = {0, 2},
+ }

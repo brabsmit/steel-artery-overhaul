@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_030/step.lua b/data/game_modes/campaign/tutorial/step_030/step.lua
+index da72d94..0f94a58 100644
+--- a/data/game_modes/campaign/tutorial/step_030/step.lua
++++ b/data/game_modes/campaign/tutorial/step_030/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_030',
+-    order = 31,
++    order = 30,
+     buildings_check = {
+         eatery = {recipe = 'fish'},
+     },

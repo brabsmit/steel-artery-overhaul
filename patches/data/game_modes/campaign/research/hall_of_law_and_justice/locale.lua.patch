@@ -1,0 +1,53 @@
+diff --git a/data/game_modes/campaign/research/hall_of_law_and_justice/locale.lua b/data/game_modes/campaign/research/hall_of_law_and_justice/locale.lua
+index 5f33173..58a4ec3 100644
+--- a/data/game_modes/campaign/research/hall_of_law_and_justice/locale.lua
++++ b/data/game_modes/campaign/research/hall_of_law_and_justice/locale.lua
+@@ -1,38 +1,38 @@
+ return {
+     de = {
+         name = 'Halle des Rechts und der Gerechtigkeit',
+-        description = 'Schaltet ein neues Gebäude frei — Halle des Rechts und der Gerechtigkeit.\nDies ist ein Superprojekt ???.',
++        description = 'Schaltet ein neues Gebäude frei — Halle des Rechts und der Gerechtigkeit.\nDies ist ein Superprojekt.',
+     },
+     en = {
+-        name = 'Hall of law and justice',
+-        description = 'Unlocks a new building — Hall of law and justice.\nThis is a superproject ???.',
++        name = 'Hall of Law and Justice',
++        description = 'Unlocks a Grand Monument — Hall of Law and Justice.\nEnforces civic order, boosts daily tax revenue by +25%, and lifts Human & Elf Harmony.',
+     },
+     es = {
+         name = 'Sala de ley y justicia',
+-        description = 'Desbloquea un nuevo edificio — Sala de ley y justicia.\nEste es un superproyecto ???.',
++        description = 'Desbloquea un nuevo edificio — Sala de ley y justicia.\nEste es un superproyecto.',
+     },
+     fr = {
+         name = 'Palais de la loi et de la justice',
+-        description = 'Débloque un nouveau bâtiment — Palais de la loi et de la justice.\nC\'est un superprojet ???.',
++        description = 'Débloque un nouveau bâtiment — Palais de la loi et de la justice.\nC\'est un superprojet.',
+     },
+     ja = {
+         name = '法と正義の殿堂',
+-        description = '新しい建物を解禁 — 法と正義の殿堂。\nスーパープロジェクト???',
++        description = '新しい建物を解禁 — 法と正義の殿堂。\nスーパープロジェクト。',
+     },
+     pl = {
+         name = 'Sala prawa i sprawiedliwości',
+-        description = 'Odblokowuje nowy budynek — Sala prawa i sprawiedliwości.\nTo superprojekt ???.',
++        description = 'Odblokowuje nowy budynek — Sala prawa i sprawiedliwości.\nTo superprojekt.',
+     },
+     pt = {
+         name = 'Salão da lei e justiça',
+-        description = 'Desbloqueia um novo edifício — Salão da lei e justiça.\nEste é um superprojeto ???.',
++        description = 'Desbloqueia um novo edifício — Salão da lei e justiça.\nEste é um superprojeto.',
+     },
+     ru = {
+         name = 'Зал закона и справедливости',
+-        description = 'Открывает новое здание — Здание закона и справедливости.\nЭто сверхпроект ???.',
++        description = 'Открывает новое здание — Здание закона и справедливости.\nЭто сверхпроект.',
+     },
+     zh = {
+         name = '法律与正义大厅',
+-        description = '解锁新建筑——法律与正义大厅。\n这是一个超级项目???。',
++        description = '解锁新建筑——法律与正义大厅。\n这是一个超级项目。',
+     },
+ }

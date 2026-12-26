@@ -1,0 +1,13 @@
+diff --git a/data/game_modes/campaign/buildings/chassis_t1/building.lua b/data/game_modes/campaign/buildings/chassis_t1/building.lua
+index dd2995f..44e587c 100644
+--- a/data/game_modes/campaign/buildings/chassis_t1/building.lua
++++ b/data/game_modes/campaign/buildings/chassis_t1/building.lua
+@@ -4,7 +4,7 @@ return {
+     category_order = 1,
+     type = 'chassis',
+     costs = {iron_plates = 150, iron_parts = 300, copper_parts = 100, gears = 50},
+-    points = {manual = 240, intellectual = 180, creative = 120},
++    points = {manual = 180, intellectual = 130, creative = 90},
+     w = 20,
+     h = 2,
+     tier = 1,

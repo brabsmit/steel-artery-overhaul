@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_027/step.lua b/data/game_modes/campaign/tutorial/step_027/step.lua
+index 1fe39ff..764abb9 100644
+--- a/data/game_modes/campaign/tutorial/step_027/step.lua
++++ b/data/game_modes/campaign/tutorial/step_027/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_027',
+-    order = 28,
++    order = 27,
+     buildings_check = {
+         water_barrel = {state = {'builded'}, is_showed = true},
+     },

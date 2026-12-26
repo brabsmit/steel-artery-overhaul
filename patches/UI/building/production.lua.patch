@@ -1,0 +1,90 @@
+diff --git a/UI/building/production.lua b/UI/building/production.lua
+index 3fb8427..a25d837 100644
+--- a/UI/building/production.lua
++++ b/UI/building/production.lua
+@@ -21,9 +21,67 @@ c_production:set_behaviour('v', nil, C.panel_gap)
+     local t_production_progress_title = SA_UI.h3()    
+ 
+     local w = C.wraplimit_short - C.icon_wh - C.element_gap
+-    local c_production_progress = SA_UI.all_icons_and_text(true, w) 
++    local c_production_progress = SA_UI.all_icons_and_text(true, w)
+ 
+-c_production:add_children(t_title, c_recipes, t_production_products_title, c_production_products, t_production_progress_title, c_production_progress)
++    local c_production_controls = SA_UI.zero()
++    c_production_controls:set_behaviour('v', nil, C.element_gap)
++
++        local b_pause = SA_UI.small_button()
++        b_pause:set_selectable(true)
++        b_pause:set_text(LI.production_pause)
++
++        local c_limit_header = SA_UI.zero()
++        c_limit_header:set_behaviour('h', nil, C.element_gap)
++            local t_limit = SA_UI.text()
++            t_limit:set_text(LI.production_limit .. ':')
++
++            local t_limit_value = SA_UI.text()
++            t_limit_value:set_text(LI.production_limit_none)
++        c_limit_header:add_children(t_limit, t_limit_value)
++
++        local function cap_step(delta)
++            local b = T.selected
++            if not b or not b.p.production then return end
++            local cap = (b.production_cap or 0) + delta
++            b.production_cap = cap > 0 and cap or nil
++            require('agents.states.production').check_ready_for_production(b)
++        end
++
++        local c_limit_buttons = SA_UI.zero()
++        c_limit_buttons:set_behaviour('h', nil, C.element_gap)
++            local b_limit_down_100 = SA_UI.small_button()
++            b_limit_down_100:set_text('-100')
++            b_limit_down_100:add_event('released', function() cap_step(-100) end)
++            local b_limit_down_10 = SA_UI.small_button()
++            b_limit_down_10:set_text('-10')
++            b_limit_down_10:add_event('released', function() cap_step(-10) end)
++            local b_limit_up_10 = SA_UI.small_button()
++            b_limit_up_10:set_text('+10')
++            b_limit_up_10:add_event('released', function() cap_step(10) end)
++            local b_limit_up_100 = SA_UI.small_button()
++            b_limit_up_100:set_text('+100')
++            b_limit_up_100:add_event('released', function() cap_step(100) end)
++            local b_limit_clear = SA_UI.small_button()
++            b_limit_clear:set_text('x')
++            b_limit_clear:add_event('released', function()
++                local b = T.selected
++                if not b or not b.p.production then return end
++                b.production_cap = nil
++                require('agents.states.production').check_ready_for_production(b)
++            end)
++        c_limit_buttons:add_children(
++            b_limit_down_100, b_limit_down_10, b_limit_up_10, b_limit_up_100, b_limit_clear)
++
++    c_production_controls:add_children(b_pause, c_limit_header, c_limit_buttons)
++
++    b_pause:add_event('released', function()
++        local b = T.selected
++        if not b or not b.p.production then return end
++        b.paused_production = not b.paused_production
++        require('agents.states.production').check_ready_for_production(b)
++    end)
++
++c_production:add_children(t_title, c_recipes, t_production_products_title, c_production_products, t_production_progress_title, c_production_progress, c_production_controls)
+ c_production:hide(true)
+ 
+ function M.init() return c_production end 
+@@ -150,7 +208,14 @@ end
+ 
+ function M.event_update()
+     local b = T.selected
+-    if not b.p.production then return end   
++    if not b.p.production then return end
++
++    -- Sync pause toggle and production-limit display.
++    b_pause:set_text(b.paused_production and LI.production_resume or LI.production_pause)
++    if b_pause.selected ~= (b.paused_production == true) then
++        b_pause:select(b.paused_production == true)
++    end
++    t_limit_value:set_text(b.production_cap and tostring(b.production_cap) or LI.production_limit_none)
+ 
+     local recipe = recipe_index.get_production_by_key(b, b.current_recipe)
+     

@@ -1,0 +1,28 @@
+# Release & Steam Workshop Distribution Guide — Steel Artery: Grand Rail-Empire Overhaul (v2.0.0)
+
+## 1. Build the Fresh v2.0.0 Release & Workshop Artifacts
+From the repository root, run:
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\package_workshop.ps1
+```
+This builds:
+- `dist\SteelArtery-Overhaul\` — complete verified overhaul installer directory (`manifest.json` SHA-256 verification, safety-guarded installer/uninstaller, bundled LÖVE 11.5 runtime, auto-copies `sa_path_native.dll` from the player's own Steam install).
+- `dist\SteelArtery-Overhaul-v2.0.0.zip` — standalone release archive ready for **GitHub Releases** / **Nexus Mods** / direct sharing.
+- `dist\workshop_upload.vdf` — ready-to-submit SteamCMD VDF (defaults to `visibility "2"` Private for safe preview before publishing; preserves `publishedfileid` from `workshop\workshop_item.vdf`).
+
+## 2. Primary Distribution Channel (GitHub Releases / Nexus Mods + Steam Community Guide)
+> **Important:** As of v1.0.6, Steam AppID `3602030` (*Steel Artery: Train City Builder*) does **not** have Steam Workshop UGC enabled on Steam's store backend, and the fused `.exe` has no native mod loader.
+
+Recommended publish workflow:
+1. Upload `dist\SteelArtery-Overhaul-v2.0.0.zip` to **GitHub Releases** (and/or **Nexus Mods**).
+2. Post a **Steam Community Guide** on the `3602030` Steam Hub using `workshop\preview.jpg` as the guide cover and `workshop\STEAM_DESCRIPTION.bbcode` as the guide body (linking to your GitHub Release / Nexus download).
+3. Players unzip anywhere and double-click **`Install Overhaul.bat`** — it locates their Steam copy via the registry / `libraryfolders.vdf`, verifies the base `.exe` hash, installs into `%LOCALAPPDATA%\Steel Artery - Overhaul` without modifying Steam, and keeps overhaul saves separate in `%APPDATA%\LOVE\Steel Artery Train City Builder`.
+
+## 3. Steam Workshop Upload via SteamCMD (If Publisher Enables UGC for App 3602030)
+If Crytivo enables Steam Workshop on `3602030`:
+1. Download [SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD) and run:
+   ```bat
+   C:\steamcmd\steamcmd.exe +login YOUR_STEAM_USERNAME +workshop_build_item "<REPO_ROOT>\dist\workshop_upload.vdf" +quit
+   ```
+2. On first upload, SteamCMD assigns a `publishedfileid` and writes it into `dist\workshop_upload.vdf`. Copy that ID into `workshop\workshop_item.vdf` so future `package_workshop.ps1` runs update the same item instead of creating duplicates.
+3. Verify the private item (`visibility "2"`) on Steam, replace `<THIS_ITEM_ID>` in the description, then flip visibility to Public (`0`).

@@ -1,0 +1,80 @@
+diff --git a/politics.lua b/politics.lua
+index 7b90e0e..6748117 100644
+--- a/politics.lua
++++ b/politics.lua
+@@ -27,6 +27,12 @@ local function get_quest_title(quest_name)
+     })
+ end
+ 
++local function get_quest_hint(quest_name)
++    return content_quests.get_active_quest_hint(quest_name, {
++        global_locale = LQ,
++    })
++end
++
+ local function get_quest_content_record(quest_name)
+     local quest_content = D and D.quest_content or nil
+     local record = type(quest_content) == 'table' and quest_content[quest_name] or nil
+@@ -528,6 +534,14 @@ local function generate_display_task_desc(quest)
+         lines[#lines + 1] = get_storage_task_desc(quest.name, win_cond.storage_group)
+     end
+ 
++    local hint = get_quest_hint(quest.name)
++    if type(hint) == 'string' and hint ~= '' then
++        if #lines > 0 then
++            lines[#lines + 1] = ''
++        end
++        lines[#lines + 1] = (LQ.task_hint_prefix or 'Hint: ') .. hint
++    end
++
+     if #lines == 0 then
+         return quest.task_desc
+     end
+@@ -828,6 +842,9 @@ local function migrate_loaded_quest(quest)
+ 
+     local outcome = get_outcome_for_quest_state(quest.state)
+     local delayed_entry = outcome and resolve_delayed_next_quest(quest, outcome) or nil
++    if not delayed_entry and outcome == 'decline' then
++        delayed_entry = resolve_delayed_next_quest(quest, 'win')
++    end
+     if delayed_entry and not has_any_quest_instance(delayed_entry.name) then
+         quest.pending_next_quests = {
+             [outcome] = delayed_entry,
+@@ -909,7 +926,7 @@ end
+ function M.refuse(quest_id)
+     local quest = S.quests[quest_id]
+     if not quest then return end
+-    if not quest.decline_penalty then return end
++    if not quest.decline_penalty or quest.completion_screen then return end
+     if quest.state ~= 'new' and quest.state ~= 'active' then return end
+     quest.state = 'refused'
+ 
+@@ -921,7 +938,14 @@ function M.refuse(quest_id)
+ 
+     apply_decline_penalty(quest)
+ 
+-    trigger_next_quest(quest, 'decline')
++    -- No decline-specific successor in the chain: fall through to the win
++    -- successor so refusing a quest costs reputation but doesn't dead-end
++    -- (or end) the campaign.
++    local outcome = 'decline'
++    if not (quest.next_quest and quest.next_quest.decline) then
++        outcome = 'win'
++    end
++    trigger_next_quest(quest, outcome)
+ 
+     refresh_ui()
+ end
+@@ -993,7 +1017,11 @@ function M.check_active_quests()
+             if quest.win_cond.build and quest.building_counts then
+                 for _, title in ipairs(quest.win_cond.build) do
+                     local base = quest.building_counts[title] or 0
+-                    if count_buildings(title) <= base then
++                    local cur = count_buildings(title)
++                    if title == 'cabin_t2' then
++                        cur = cur + count_buildings('cabin_t3')
++                    end
++                    if cur <= base then
+                         all_met = false
+                         break
+                     end

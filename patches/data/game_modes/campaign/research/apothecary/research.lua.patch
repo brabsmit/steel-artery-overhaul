@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/research/apothecary/research.lua b/data/game_modes/campaign/research/apothecary/research.lua
+index 1854503..eb06c94 100644
+--- a/data/game_modes/campaign/research/apothecary/research.lua
++++ b/data/game_modes/campaign/research/apothecary/research.lua
+@@ -1,7 +1,6 @@
+ return {
+     id = 'apothecary',
+     name = 'apothecary',
+-    disabled_hidden = true,
+     cost = 4,
+     requires = {
+         alchemy = {1, 0.5, 0, 0.5},

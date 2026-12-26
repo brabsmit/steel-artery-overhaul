@@ -1,0 +1,57 @@
+diff --git a/data/game_modes/campaign/quests/campaign_imperor_good_deed/quest.lua b/data/game_modes/campaign/quests/campaign_imperor_good_deed/quest.lua
+index d845737..515e057 100644
+--- a/data/game_modes/campaign/quests/campaign_imperor_good_deed/quest.lua
++++ b/data/game_modes/campaign/quests/campaign_imperor_good_deed/quest.lua
+@@ -1,26 +1,26 @@
+-return {
+-    id = 'campaign_imperor_good_deed',
+-    order = 7,
+-    author = 'imperor',
+-    win_cond = {
+-        destination = 'closest_unused_capital',
+-        storage_group = {
+-            food = 3000,
+-        },
+-    },
+-    reward = {
+-        reputation = {
+-            imperor = 1500,
+-        },
+-    },
+-    decline_penalty = {
+-        game_over = true,
+-    },
+-    next_quest = {
+-        win = 'campaign_imperor_great_feast',
+-    },
+-    description_placeholders = {
+-        name = 'train_name',
+-        name2 = 'target_city',
+-    },
+-}
++return {
++    id = 'campaign_imperor_good_deed',
++    order = 7,
++    author = 'imperor',
++    win_cond = {
++        destination = 'closest_unused_capital',
++        storage_group = {
++            food = 3000,
++        },
++    },
++    reward = {
++        reputation = {
++            imperor = 1500,
++        },
++    },
++    decline_penalty = {
++        reputation = { imperor = -100 },
++    },
++    next_quest = {
++        win = 'campaign_imperor_great_feast',
++    },
++    description_placeholders = {
++        name = 'train_name',
++        name2 = 'target_city',
++    },
++}

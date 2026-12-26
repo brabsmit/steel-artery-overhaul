@@ -1,0 +1,61 @@
+diff --git a/UI/in_game/right_top/panel_mission.lua b/UI/in_game/right_top/panel_mission.lua
+index 4ab1703..858a6e2 100644
+--- a/UI/in_game/right_top/panel_mission.lua
++++ b/UI/in_game/right_top/panel_mission.lua
+@@ -203,6 +203,22 @@ b_skip_tutorial:add_event('released', function()
+ end)
+ b_skip_tutorial:hide(true)
+ 
++local b_jump_departure = SA_UI.small_button()
++b_jump_departure:set_bg_color(
++    C.UI_colors.bg_dark,
++    C.UI_colors.bg,
++    C.UI_colors.bg,
++    C.UI_colors.bg,
++    C.UI_colors.button_bg_disabled,
++    C.UI_colors.button_bg_disabled,
++    nil,
++    C.transparency
++)
++b_jump_departure:add_event('released', function()
++    MI.jump_to_departure()
++end)
++b_jump_departure:hide(true)
++
+ local b_quest_toggle = SA_UI.small_button()
+ b_quest_toggle:add_event('released', function()
+     toggle_quest_panel_visibility()
+@@ -219,7 +235,7 @@ local quest_cards_order_key = nil
+ 
+ local c_buttons = SA_UI.zero()
+ c_buttons:set_behaviour('v', nil, C.element_gap)
+-c_buttons:add_children(b_toggle, b_skip_tutorial, b_quest_toggle)
++c_buttons:add_children(b_toggle, b_skip_tutorial, b_jump_departure, b_quest_toggle)
+ 
+ local c_right_col = SA_UI.zero()
+ c_right_col:set_behaviour('v', nil, C.element_gap)
+@@ -486,6 +502,7 @@ function M.update()
+             panel:hide(true)
+             b_toggle:hide(true)
+             b_skip_tutorial:hide(true)
++            b_jump_departure:hide(true)
+         else
+             c_tutorial:hide(true)
+         end
+@@ -499,6 +516,7 @@ function M.update()
+             panel:hide(true)
+             b_toggle:hide(true)
+             b_skip_tutorial:hide(true)
++            b_jump_departure:hide(true)
+         else
+             c_tutorial:hide(true)
+         end
+@@ -509,6 +527,8 @@ function M.update()
+     update_toggle_button()
+     b_skip_tutorial:hide(false)
+     update_skip_tutorial_button()
++    b_jump_departure:set_text(LI.tutorial_jump_departure)
++    b_jump_departure:hide(mission_index >= 41)
+     update_quest_timer()
+ 
+     local tutorial_panel_visible = is_tutorial_panel_visible()

@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_035/step.lua b/data/game_modes/campaign/tutorial/step_035/step.lua
+index 5d37c59..2088d4a 100644
+--- a/data/game_modes/campaign/tutorial/step_035/step.lua
++++ b/data/game_modes/campaign/tutorial/step_035/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_035',
+-    order = 36,
++    order = 35,
+     buildings_check = {
+         fisherman_house = {state = {'builded'}, is_showed = true},
+     },

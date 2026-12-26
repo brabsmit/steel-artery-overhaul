@@ -1,0 +1,20 @@
+diff --git a/data/game_modes/campaign/research/drive_system_t3/research.lua b/data/game_modes/campaign/research/drive_system_t3/research.lua
+index ec8b9fe..02bb906 100644
+--- a/data/game_modes/campaign/research/drive_system_t3/research.lua
++++ b/data/game_modes/campaign/research/drive_system_t3/research.lua
+@@ -1,12 +1,11 @@
+ return {
+     id = 'drive_system_t3',
+     name = 'drive_system_t3',
+-    disabled_hidden = true,
+-    cost = 16,
++    cost = 12,
+     requires = {
+         drive_system_t2 = {0.5, 1, 0.5, 0},
+-        lubricants = true,
+-        copper_steel = true,
++        alchemy = true,
++        joinery = true,
+     },
+     pos = {2, 10},
+ }

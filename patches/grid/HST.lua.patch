@@ -1,0 +1,38 @@
+diff --git a/grid/HST.lua b/grid/HST.lua
+index e835d93..ca6cb3d 100644
+--- a/grid/HST.lua
++++ b/grid/HST.lua
+@@ -205,6 +205,33 @@ function M.select()
+     end
+ end
+ 
++function M.select_object(obj)
++    if not obj or not M.is_exist(obj) then
++        M.unselect()
++        return
++    end
++    if not panel_a or not panel_b or not panel_i or not panel_ground then init_panels() end
++    if T.selected and T.selected ~= obj then
++        T.selected.selected = false
++    end
++    obj.selected = true
++    T.selected = obj
++    if obj.object_type == 'item' then panel_i.show() else panel_i.hide() end
++    if obj.object_type == 'dirt' or obj.object_type == 'corpse' then panel_ground.show() else panel_ground.hide() end
++    if obj.object_type == 'agent' then
++        panel_a.show()
++        play_agent_select_sound(obj)
++    else
++        panel_a.hide()
++    end
++    if obj.object_type == 'building' then
++        panel_b.show(obj.id)
++    else
++        panel_b.hide()
++    end
++    GAME.change_mode()
++end
++
+ function M.unselect()
+     if not panel_a or not panel_b or not panel_i or not panel_ground then init_panels() end
+ 

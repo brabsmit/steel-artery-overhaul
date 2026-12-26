@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_039/step.lua b/data/game_modes/campaign/tutorial/step_039/step.lua
+index 71dcec8..1181da9 100644
+--- a/data/game_modes/campaign/tutorial/step_039/step.lua
++++ b/data/game_modes/campaign/tutorial/step_039/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_039',
+-    order = 40,
++    order = 39,
+     checklist = {
+         {
+             track_new_buildings = true,

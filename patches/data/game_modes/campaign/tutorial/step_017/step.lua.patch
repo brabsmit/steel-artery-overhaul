@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_017/step.lua b/data/game_modes/campaign/tutorial/step_017/step.lua
+index dc1aa94..5fe6293 100644
+--- a/data/game_modes/campaign/tutorial/step_017/step.lua
++++ b/data/game_modes/campaign/tutorial/step_017/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_017',
+-    order = 18,
++    order = 17,
+     problem_bar_highlights = {
+         {title = 'loaders_workshop', tile = {44, 53}},
+     },

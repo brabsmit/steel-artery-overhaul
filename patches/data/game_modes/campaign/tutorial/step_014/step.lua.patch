@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/tutorial/step_014/step.lua b/data/game_modes/campaign/tutorial/step_014/step.lua
+index 85b9c98..1dec89f 100644
+--- a/data/game_modes/campaign/tutorial/step_014/step.lua
++++ b/data/game_modes/campaign/tutorial/step_014/step.lua
+@@ -1,6 +1,6 @@
+ return {
+     id = 'step_014',
+-    order = 15,
++    order = 14,
+     buildings_check = {
+         frame = {state = {'builded'}, tile = {{44, 56}, {44, 57}}, is_showed = true},
+     },

@@ -1,0 +1,117 @@
+diff --git a/UI/building/work.lua b/UI/building/work.lua
+index b24ebe4..eb2ac18 100644
+--- a/UI/building/work.lua
++++ b/UI/building/work.lua
+@@ -307,11 +307,29 @@ function M.show()
+             c_employees:add_children(shift_header)
+ 
+             local c_shift_employees = SA_UI.zero()
++            local dismiss_w = math.floor(24 * (C.runtime_UIscale or SETTINGS.UIscale or 1))
++            local bar_w = math.max(40, C.wraplimit_short - dismiss_w - C.element_gap)
+             for _ = 1, b.p.work.max_employees do
+-                local b_agent = work_shift_bar.create(C.wraplimit_short)
++                local c_row = SA_UI.zero()
++                c_row:set_behaviour('h', nil, C.element_gap)
++                local b_agent = work_shift_bar.create(bar_w)
+                 work_shift_bar.set_text(b_agent, LI.work_free_slot)
+                 HST.init_target_UI(b_agent, function() return b_agent.slot end)
+-                c_shift_employees:add_children(b_agent)
++                local b_dismiss = SA_UI.small_button()
++                b_dismiss:set_text('x')
++                b_dismiss:set_size(dismiss_w, nil, dismiss_w, nil)
++                b_dismiss:hide(true)
++                b_dismiss:add_event('released', function()
++                    local a = c_row.employee_id and S.agents and S.agents[c_row.employee_id] or b_agent.slot
++                    if a and type(a) == 'table' and a.holdings then
++                        require('agents.states.work').dismiss_employee(a, false, nil)
++                        M.event_update()
++                    end
++                end)
++                c_row.agent_bar = b_agent
++                c_row.dismiss_button = b_dismiss
++                c_row:add_children(b_agent, b_dismiss)
++                c_shift_employees:add_children(c_row)
+             end
+             c_employees:add_children(c_shift_employees)
+             c_employees.shifts[i] = c_shift_employees     
+@@ -335,7 +353,8 @@ end
+ local function get_reason(a)
+     local b = S.buildings[a.holdings.workplace.id]
+     if shift_module.get_current_shift(b) == a.holdings.workplace.shift then        
+-        if a.statuses.fatigue then return LI.reason_fatigue
++        if a.statuses.rich then return LI.reason_rich
++        elseif a.statuses.fatigue then return LI.reason_fatigue
+         elseif a.activity_state == 'sleep' then return LI.reason_sleep
+         elseif a.activity_state == 'dying' then return LI.reason_dying
+         elseif a.activity_state == 'dead' then return LI.reason_dead           
+@@ -367,20 +386,29 @@ function M.event_update()
+ 
+     for i, shift_slot in ipairs(c_employees.shifts) do -- идем по сменам
+         for j = 1, b.p.work.max_employees do -- идем по сотрудникам
+-            if not work_policy.is_shift_enabled(b, i) then
+-                shift_slot.children[j].slot = nil
+-                work_shift_bar.clear_progress(shift_slot.children[j])
+-                work_shift_bar.set_text(shift_slot.children[j], LI.work_shift_disabled_slot)
+-                work_shift_bar.set_text_color(shift_slot.children[j], C.UI_colors.text)
++            local row = shift_slot.children[j]
++            local b_agent = row and (row.agent_bar or row)
++            local b_dismiss = row and row.dismiss_button
++            if not b_agent then
++                -- guard against mismatch
++            elseif not work_policy.is_shift_enabled(b, i) then
++                row.employee_id = nil
++                b_agent.slot = nil
++                work_shift_bar.clear_progress(b_agent)
++                work_shift_bar.set_text(b_agent, LI.work_shift_disabled_slot)
++                work_shift_bar.set_text_color(b_agent, C.UI_colors.text)
++                if b_dismiss then b_dismiss:hide(true) end
+ 
+             elseif b.employees[i][j] then -- если сотрудник есть, то показываем его
+ 
+                 local a = S.agents[b.employees[i][j]]          
++                row.employee_id = a and a.id or nil
+                 if a.activity_state == 'out' then
+-                    shift_slot.children[j].slot = a.target --gate
++                    b_agent.slot = a.target --gate
+                 else
+-                    shift_slot.children[j].slot = a
++                    b_agent.slot = a
+                 end
++                if b_dismiss then b_dismiss:hide(false) end
+                 
+                 local work_shift = b.p.work.shifts[i]                                       
+                 local current_value, late_value = 0, 0
+@@ -392,23 +420,25 @@ function M.event_update()
+                 end
+ 
+                 if current_value >= duration then current_value = duration end -- если время смены превысило бар
+-                work_shift_bar.set_progress(shift_slot.children[j], current_value, duration, late_value)
++                work_shift_bar.set_progress(b_agent, current_value, duration, late_value)
+                 
+-                work_shift_bar.set_text_color(shift_slot.children[j], C.UI_colors.target)
++                work_shift_bar.set_text_color(b_agent, C.UI_colors.target)
+                 local work_state_text = get_work_state_text(a)
+                 local reason = get_reason(a)                
+                 if reason then
+-                    work_shift_bar.set_text(shift_slot.children[j], generated_names.get_agent_full_name(a)..'\n'..work_state_text..' ('..reason..')')
++                    work_shift_bar.set_text(b_agent, generated_names.get_agent_full_name(a)..'\n'..work_state_text..' ('..reason..')')
+                 else
+-                    work_shift_bar.set_text(shift_slot.children[j], generated_names.get_agent_full_name(a)..'\n'..work_state_text)
++                    work_shift_bar.set_text(b_agent, generated_names.get_agent_full_name(a)..'\n'..work_state_text)
+                 end
+ 
+             else -- если сотрудника нет, то превращаем слот в свободный
+             
+-                shift_slot.children[j].slot = nil
+-                work_shift_bar.clear_progress(shift_slot.children[j])
+-                work_shift_bar.set_text(shift_slot.children[j], LI.free_slot)
+-                work_shift_bar.set_text_color(shift_slot.children[j], C.UI_colors.text)
++                row.employee_id = nil
++                b_agent.slot = nil
++                work_shift_bar.clear_progress(b_agent)
++                work_shift_bar.set_text(b_agent, LI.free_slot)
++                work_shift_bar.set_text_color(b_agent, C.UI_colors.text)
++                if b_dismiss then b_dismiss:hide(true) end
+                 
+             end
+         end

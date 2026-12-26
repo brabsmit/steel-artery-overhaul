@@ -1,0 +1,51 @@
+diff --git a/data/game_modes/campaign/quests/campaign_imperor_papers/quest.lua b/data/game_modes/campaign/quests/campaign_imperor_papers/quest.lua
+index f258245..6bfc902 100644
+--- a/data/game_modes/campaign/quests/campaign_imperor_papers/quest.lua
++++ b/data/game_modes/campaign/quests/campaign_imperor_papers/quest.lua
+@@ -1,23 +1,23 @@
+-return {
+-    id = 'campaign_imperor_papers',
+-    order = 4,
+-    author = 'imperor',
+-    win_cond = {
+-        destination = 'closest_capital',
+-    },
+-    reward = {
+-        reputation = {
+-            imperor = 300,
+-        },
+-    },
+-    decline_penalty = {
+-        game_over = true,
+-    },
+-    next_quest = {
+-        win = 'campaign_imperor_gold',
+-    },
+-    description_placeholders = {
+-        name = 'current_city',
+-        name2 = 'target_city',
+-    },
+-}
++return {
++    id = 'campaign_imperor_papers',
++    order = 4,
++    author = 'imperor',
++    win_cond = {
++        destination = 'closest_capital',
++    },
++    reward = {
++        reputation = {
++            imperor = 300,
++        },
++    },
++    decline_penalty = {
++        reputation = { imperor = -100 },
++    },
++    next_quest = {
++        win = 'campaign_imperor_gold',
++    },
++    description_placeholders = {
++        name = 'current_city',
++        name2 = 'target_city',
++    },
++}

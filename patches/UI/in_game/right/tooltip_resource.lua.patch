@@ -1,0 +1,25 @@
+diff --git a/UI/in_game/right/tooltip_resource.lua b/UI/in_game/right/tooltip_resource.lua
+index a3b657d..4ea9beb 100644
+--- a/UI/in_game/right/tooltip_resource.lua
++++ b/UI/in_game/right/tooltip_resource.lua
+@@ -4,6 +4,7 @@ local building_text = require 'UI.building.content_text'
+ local content_registry = require 'data.game_modes.content_registry'
+ local research_text = require 'UI.research.content_text'
+ local resource_text = require 'UI.resource.content_text'
++local engine_fuel = require 'build.engine_fuel'
+ 
+ local EXAMPLE_MANUAL_WORK = 2
+ local EXAMPLE_INTELLECTUAL_WORK = 3
+@@ -291,10 +292,8 @@ function M.to_game()
+                 end
+             end
+ 
+-            if building.engine then
+-                if building.engine.fuel and building.engine.fuel[resource] then
+-                    add_tip(resource, 'costs', building_title, building_research)
+-                end
++            if building.engine and engine_fuel.get_union(building)[resource] then
++                add_tip(resource, 'costs', building_title, building_research)
+             end
+         end
+ 

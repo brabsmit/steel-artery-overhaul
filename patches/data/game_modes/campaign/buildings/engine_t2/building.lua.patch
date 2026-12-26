@@ -1,0 +1,12 @@
+diff --git a/data/game_modes/campaign/buildings/engine_t2/building.lua b/data/game_modes/campaign/buildings/engine_t2/building.lua
+index 7e4fb62..c31ff2c 100644
+--- a/data/game_modes/campaign/buildings/engine_t2/building.lua
++++ b/data/game_modes/campaign/buildings/engine_t2/building.lua
+@@ -19,6 +19,7 @@ return {
+     },
+     engine = {
+         fuel = {coal = 200, dirty_water = 1000},
++        fuel_alternatives = {{logs = 500, dirty_water = 1000}},
+         power = 7200,
+         warming_up_time = 90,
+         engine_time = 360,

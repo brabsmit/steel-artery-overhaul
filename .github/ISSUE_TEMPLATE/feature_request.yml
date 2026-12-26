@@ -1,0 +1,24 @@
+name: Feature or Balance Suggestion
+description: Propose a new building, event, mechanic, QoL improvement, or balance tweak
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to add or improve?
+      description: Describe the gameplay idea, balance change, or modding hook.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does this make Steel Artery more fun?
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution Interest
+      options:
+        - label: I'd be interested in helping implement this with guidance
