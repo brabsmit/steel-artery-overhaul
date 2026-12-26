@@ -577,7 +577,7 @@ local EVENTS = {
     },
     {
         id = 'frost_refugee_convoy',
-        regions = {snow = true, tundra = true, mountains = true},
+        regions = {ice_desert = true, taiga = true, tundra = true, mountains = true},
         winter_eligible = true,
         title = 'Stranded Frostline Convoy',
         body = 'A snowbound horse-drawn caravan signals frantically beside the tracks, begging for coal and shelter.',

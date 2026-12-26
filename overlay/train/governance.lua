@@ -184,18 +184,12 @@ end
 local harmony_cache_S, harmony_cache_key, harmony_cache_val = nil, nil, nil
 
 function M.compute_harmony()
-    local b_active, b_frozen = 0, 0
-    for _, b in pairs(S and S.buildings or {}) do
-        if b and b.build_state == 'builded' then
-            b_active = b_active + 1
-            if b.freezed then b_frozen = b_frozen + 1 end
-        end
-    end
+    local b_rev = (T and T.building_structure_revision) or -1
     local ok_w, wonder = pcall(require, 'train.wonder')
     local w_bonus = (ok_w and wonder and wonder.get_harmony_bonus) and wonder.get_harmony_bonus() or 0
     local depots = count_depots()
     local is_clean = ((S and S.dirt_count) or 0) <= 5
-    local key = string.format('%d:%d:%d:%d:%s:%d', S and S.last_min or -1, b_active, b_frozen, depots, tostring(is_clean), w_bonus)
+    local key = string.format('%d:%d:%d:%s:%d', S and S.last_min or -1, b_rev, depots, tostring(is_clean), w_bonus)
     if harmony_cache_val and harmony_cache_S == S and harmony_cache_key == key then
         return harmony_cache_val
     end

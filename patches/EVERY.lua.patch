@@ -1,8 +1,8 @@
 diff --git a/EVERY.lua b/EVERY.lua
-index 0988fc6..c4ba817 100644
+index 0988fc6..9c544c7 100644
 --- a/EVERY.lua
 +++ b/EVERY.lua
-@@ -2,6 +2,18 @@ local M = {}
+@@ -2,6 +2,19 @@ local M = {}
  
  local task_events = require 'agents.tasks.task_events'
  local politics = require 'politics'
@@ -17,11 +17,12 @@ index 0988fc6..c4ba817 100644
 +local districts = require 'train.districts'
 +local protocols = require 'train.protocols'
 +local origins = require 'train.origins'
++local wonder = require 'train.wonder'
 +local traits = require 'agents.traits'
  local every_rules = require 'agents.every_rules'
  local service = require 'agents.states.service'
  local work = require 'agents.states.work'
-@@ -23,6 +35,9 @@ local cart_scaffold = require 'render.cart_scaffold'
+@@ -23,6 +36,9 @@ local cart_scaffold = require 'render.cart_scaffold'
  local walkable = require 'grid.walkable'
  local sa_path = require 'grid.path'
  local state = require 'agents.state'
@@ -31,7 +32,7 @@ index 0988fc6..c4ba817 100644
  local engine = require 'build.moving.engine'
  local research_center = require 'build.uniq.research'
  local panel_train_right = require 'UI.in_game.panel_train.panel_train_right'
-@@ -596,6 +611,106 @@ local function run_pending_day_hooks()
+@@ -596,6 +612,106 @@ local function run_pending_day_hooks()
      end
  end
  
@@ -138,7 +139,7 @@ index 0988fc6..c4ba817 100644
  local function update_a(a, minute_mark)
      -- если клетка, на которой стоит агент, не проходима, то ищем ближайшую проходимую клетку (застроили или стоит на demolition)
      if walkable.get_cell(a.tile_x, a.tile_y) == 0 then
-@@ -605,6 +720,9 @@ local function update_a(a, minute_mark)
+@@ -605,6 +721,9 @@ local function update_a(a, minute_mark)
              state.change(a, 'think')
          end
      end
@@ -148,7 +149,7 @@ index 0988fc6..c4ba817 100644
      every_rules.every_minute(a)
      service.every_minute(a)
      work.every_minute(a)
-@@ -746,8 +864,10 @@ local function enqueue_buildings_for_minute()
+@@ -746,8 +865,10 @@ local function enqueue_buildings_for_minute()
      local minute_mark = building_enqueue_minute
  
      local buildings = T.minute_buildings
@@ -160,7 +161,7 @@ index 0988fc6..c4ba817 100644
              return
          end
  
-@@ -851,8 +971,10 @@ local function enqueue_agents_for_hour()
+@@ -851,8 +972,10 @@ local function enqueue_agents_for_hour()
  
      local hour_mark = agent_hour_enqueue_mark
      local agents = T.runtime_agents
@@ -172,7 +173,7 @@ index 0988fc6..c4ba817 100644
              return
          end
  
-@@ -891,8 +1013,10 @@ local function enqueue_agents_for_minute()
+@@ -891,8 +1014,10 @@ local function enqueue_agents_for_minute()
      local minute_mark = agent_enqueue_minute
  
      local agents = T.runtime_agents
@@ -184,7 +185,7 @@ index 0988fc6..c4ba817 100644
              return
          end
  
-@@ -975,6 +1099,12 @@ local function prime_migration_enqueue_minute(minute_mark)
+@@ -975,6 +1100,12 @@ local function prime_migration_enqueue_minute(minute_mark)
  end
  
  local function prime_replay_enqueue_from_authoritative_start()
@@ -197,7 +198,7 @@ index 0988fc6..c4ba817 100644
      local replay_start = get_authoritative_replay_start()
      if replay_start and replay_start <= S.last_min then
          prime_task_enqueue_minute(replay_start)
-@@ -1025,6 +1155,7 @@ end
+@@ -1025,6 +1156,7 @@ end
  
  function M.event_update()
      local simulation_paused = is_simulation_paused()
@@ -205,7 +206,7 @@ index 0988fc6..c4ba817 100644
      local paused_ui_refresh_due = should_refresh_ui_while_game_speed_paused(simulation_paused)
      local is_day = false
      local is_hour = false
-@@ -1052,10 +1183,23 @@ function M.event_update()
+@@ -1052,10 +1184,24 @@ function M.event_update()
  
      if is_day then
          queue_day_hooks(S.last_day - 1)
@@ -214,6 +215,7 @@ index 0988fc6..c4ba817 100644
 +        seasons.every_day()
 +        market.every_day()
 +        origins.every_day()
++        wonder.every_day()
      end
  
      if is_hour then
@@ -229,7 +231,7 @@ index 0988fc6..c4ba817 100644
      end
  
      pull_agent_runtime_dirty()
-@@ -1063,6 +1207,9 @@ function M.event_update()
+@@ -1063,6 +1209,9 @@ function M.event_update()
          prime_task_enqueue_minute(S.last_min)
          prime_migration_enqueue_minute(S.last_min)
          politics.check_active_quests()
@@ -239,7 +241,7 @@ index 0988fc6..c4ba817 100644
          dirt.every_minute()
      end
  
-@@ -1127,6 +1274,12 @@ function M.reset_runtime_state()
+@@ -1127,6 +1276,12 @@ function M.reset_runtime_state()
      reset_local_queues()
      clear_runtime_queue_marks()
      restore_persisted_scheduler_replay()

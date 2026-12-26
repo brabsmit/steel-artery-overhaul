@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.IO.Compression;
+using System.Net;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
@@ -16,18 +18,21 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Steel Artery: Grand Rail-Empire Overhaul Setup")]
 [assembly: AssemblyDescription("Standalone clean-room installer for Steel Artery: Grand Rail-Empire Overhaul")]
 [assembly: AssemblyProduct("Steel Artery: Grand Rail-Empire Overhaul")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyFileVersion("2.1.0.0")]
 
 namespace SteelArterySetup
 {
     static class Program
     {
-        public const string ModVersion = "2.0.0";
+        public const string ModVersion = "2.1.0";
         public const string GameVersion = "1.0.6";
+        public const string RepoUrl = "https://github.com/brabsmit/steel-artery-overhaul";
+        public const string ReleasesApiUrl = "https://api.github.com/repos/brabsmit/steel-artery-overhaul/releases/latest";
         public const string MarkerFile = ".steel_artery_overhaul";
         public const string UninstallRegKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\SteelArteryOverhaul";
         public const string PayloadResourceName = "SteelArtery.payload.zip";
+        public const string BannerResourceName = "SteelArtery.banner.jpg";
 
         [STAThread]
         static int Main(string[] args)
@@ -645,6 +650,35 @@ namespace SteelArterySetup
             log("Your Steam installation and save files were not touched.");
         }
 
+        public static void OpenSaveFolder()
+        {
+            string saveDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                @"LOVE\Steel Artery Train City Builder");
+            if (!Directory.Exists(saveDir)) Directory.CreateDirectory(saveDir);
+            Process.Start(new ProcessStartInfo { FileName = saveDir, UseShellExecute = true });
+        }
+
+        public static string CheckLatestRelease(out string releaseUrl)
+        {
+            releaseUrl = Program.RepoUrl + "/releases/latest";
+            ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072 | SecurityProtocolType.Tls12;
+            var req = (HttpWebRequest)WebRequest.Create(Program.ReleasesApiUrl);
+            req.UserAgent = "SteelArteryOverhaulSetup/" + Program.ModVersion;
+            req.Accept = "application/vnd.github+json";
+            req.Timeout = 10000;
+            using (var resp = (HttpWebResponse)req.GetResponse())
+            using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+            {
+                var ser = new JavaScriptSerializer();
+                var data = ser.Deserialize<Dictionary<string, object>>(sr.ReadToEnd());
+                string tag = data != null && data.ContainsKey("tag_name") ? Convert.ToString(data["tag_name"]) : "";
+                if (data != null && data.ContainsKey("html_url"))
+                    releaseUrl = Convert.ToString(data["html_url"]);
+                return tag.TrimStart('v', 'V');
+            }
+        }
+
         public static void LaunchOverhaul(string dest)
         {
             string fullDest = NormalizeFullPath(dest);
@@ -680,8 +714,8 @@ namespace SteelArterySetup
         public InstallerForm(CliOptions opts)
         {
             Text = "Steel Artery: Grand Rail-Empire Overhaul v" + Program.ModVersion + " Setup";
-            Size = new Size(640, 540);
-            MinimumSize = new Size(600, 500);
+            Size = new Size(650, 610);
+            MinimumSize = new Size(620, 570);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -695,13 +729,37 @@ namespace SteelArterySetup
             }
             catch { }
 
-            // Header panel
+            // Steampunk banner header with embedded artwork
             var header = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 76,
+                Height = 116,
                 BackColor = Color.FromArgb(18, 20, 26),
-                Padding = new Padding(18, 12, 18, 10)
+            };
+            Image bannerImg = null;
+            try
+            {
+                using (var bs = Assembly.GetExecutingAssembly().GetManifestResourceStream(Program.BannerResourceName))
+                {
+                    if (bs != null) bannerImg = Image.FromStream(bs);
+                }
+            }
+            catch { }
+            header.Paint += (s, e) =>
+            {
+                if (bannerImg != null)
+                {
+                    e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    float scale = Math.Max((float)header.Width / bannerImg.Width, (float)header.Height / bannerImg.Height);
+                    int dw = (int)(bannerImg.Width * scale);
+                    int dh = (int)(bannerImg.Height * scale);
+                    e.Graphics.DrawImage(bannerImg, (header.Width - dw) / 2, (header.Height - dh) / 2, dw, dh);
+                }
+                using (var br = new LinearGradientBrush(new Rectangle(0, 0, header.Width, header.Height),
+                    Color.FromArgb(205, 16, 18, 24), Color.FromArgb(140, 16, 18, 24), LinearGradientMode.Horizontal))
+                {
+                    e.Graphics.FillRectangle(br, 0, 0, header.Width, header.Height);
+                }
             };
             var accent = new Panel { Dock = DockStyle.Bottom, Height = 3, BackColor = Color.FromArgb(217, 138, 43) };
             header.Controls.Add(accent);
@@ -710,23 +768,35 @@ namespace SteelArterySetup
             {
                 Text = "Steel Artery: Grand Rail-Empire Overhaul  v" + Program.ModVersion,
                 Font = new Font("Segoe UI Semibold", 13.5f, FontStyle.Bold),
-                ForeColor = Color.FromArgb(245, 202, 118),
+                ForeColor = Color.FromArgb(250, 212, 128),
+                BackColor = Color.Transparent,
                 AutoSize = true,
-                Location = new Point(18, 12)
+                Location = new Point(18, 24)
             };
             var lblSub = new Label
             {
                 Text = "Standalone installer for Steam v" + Program.GameVersion + "  •  Your original Steam copy is never modified.",
                 Font = new Font("Segoe UI", 9f),
-                ForeColor = Color.FromArgb(180, 185, 195),
+                ForeColor = Color.FromArgb(222, 226, 232),
+                BackColor = Color.Transparent,
                 AutoSize = true,
-                Location = new Point(19, 41)
+                Location = new Point(19, 55)
+            };
+            var lblOpenSource = new Label
+            {
+                Text = "Open-source (MIT) • github.com/brabsmit/steel-artery-overhaul",
+                Font = new Font("Segoe UI", 8.25f),
+                ForeColor = Color.FromArgb(186, 198, 214),
+                BackColor = Color.Transparent,
+                AutoSize = true,
+                Location = new Point(19, 79)
             };
             header.Controls.Add(lblTitle);
             header.Controls.Add(lblSub);
+            header.Controls.Add(lblOpenSource);
             Controls.Add(header);
 
-            int y = 92;
+            int y = 130;
             var lblSteam = new Label { Text = "Steam Game Folder (Steel Artery: Train City Builder):", Location = new Point(18, y), AutoSize = true };
             Controls.Add(lblSteam);
             y += 22;
@@ -821,6 +891,19 @@ namespace SteelArterySetup
             btnInstall.Font = new Font("Segoe UI Semibold", 9.5f, FontStyle.Bold);
             btnInstall.Click += async (s, e) => await DoInstallAsync(opts.IgnoreHash);
             Controls.Add(btnInstall);
+
+            y += 42;
+            var lnkSaves = new LinkLabel { Text = "Open Save & Crash Log Folder", Location = new Point(18, y), AutoSize = true, LinkColor = Color.FromArgb(148, 196, 245) };
+            lnkSaves.LinkClicked += (s, e) => { try { InstallerEngine.OpenSaveFolder(); } catch { } };
+            Controls.Add(lnkSaves);
+
+            var lnkUpdates = new LinkLabel { Text = "Check for Updates", Location = new Point(225, y), AutoSize = true, LinkColor = Color.FromArgb(245, 202, 118) };
+            lnkUpdates.LinkClicked += async (s, e) => await DoCheckUpdatesAsync();
+            Controls.Add(lnkUpdates);
+
+            var lnkRepo = new LinkLabel { Text = "GitHub Repo & Issues", Location = new Point(478, y), AutoSize = true, LinkColor = Color.FromArgb(148, 196, 245) };
+            lnkRepo.LinkClicked += (s, e) => { try { Process.Start(new ProcessStartInfo { FileName = Program.RepoUrl, UseShellExecute = true }); } catch { } };
+            Controls.Add(lnkRepo);
 
             UpdateButtons();
 
@@ -928,6 +1011,38 @@ namespace SteelArterySetup
             finally
             {
                 SetBusy(false);
+            }
+        }
+
+        async Task DoCheckUpdatesAsync()
+        {
+            AppendLog("Checking GitHub for newer releases ...");
+            try
+            {
+                string url = Program.RepoUrl + "/releases/latest";
+                string latest = await Task.Run(() => InstallerEngine.CheckLatestRelease(out url));
+                if (string.IsNullOrEmpty(latest))
+                {
+                    AppendLog("Could not determine latest version.");
+                    return;
+                }
+                if (string.Equals(latest, Program.ModVersion, StringComparison.OrdinalIgnoreCase))
+                {
+                    AppendLog("You are running the latest version (v" + Program.ModVersion + ").");
+                    MessageBox.Show(this, "You already have the latest version (v" + Program.ModVersion + ")!", "Up to Date", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else
+                {
+                    AppendLog("Newer release available: v" + latest + " (" + url + ")");
+                    if (MessageBox.Show(this, "A newer version (v" + latest + ") is available on GitHub!\n\nOpen the download page now?", "Update Available", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                    {
+                        Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppendLog("Update check failed: " + ex.Message);
             }
         }
 

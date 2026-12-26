@@ -170,7 +170,7 @@ try {
     Write-Host "  Uninstall PASS: clean removal verified." -ForegroundColor Green
 
     # 5d. Standalone Setup EXE end-to-end verification (safety guard + install + smoke + uninstall)
-    $setupExe = Get-ChildItem -Path (Join-Path $root 'dist') -Filter 'SteelArtery-Overhaul-Setup-v*.exe' | Select-Object -First 1
+    $setupExe = Get-ChildItem -Path (Join-Path $root 'dist') -Filter 'SteelArtery-Overhaul-Setup-v*.exe' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (-not $setupExe) { throw "Missing compiled standalone installer EXE in dist/" }
     $exeDest = Join-Path $env:TEMP ("SteelArtery-ExeGate-" + [guid]::NewGuid().ToString('N'))
     try {

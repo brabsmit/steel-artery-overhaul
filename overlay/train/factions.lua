@@ -74,13 +74,9 @@ function M.compute_all()
     local orig_id = (ok_o and origins and origins.get_selected and origins.get_selected() and origins.get_selected().id) or ''
     local ok_p, protocols = pcall(require, 'train.protocols')
     local p_pen = (ok_p and protocols and protocols.get_commons_penalty) and protocols.get_commons_penalty() or 0
-    local b_active, b_frozen = 0, 0
-    for _, b in pairs(S and S.buildings or {}) do
-        if b and b.build_state == 'builded' then
-            b_active = b_active + 1
-            if b.freezed then b_frozen = b_frozen + 1 end
-        end
-    end
+    local ok_w, wonder = pcall(require, 'train.wonder')
+    local cr_pen = (ok_w and wonder and wonder.get_active_crisis_commons_penalty) and wonder.get_active_crisis_commons_penalty() or 0
+    local b_rev = (T and T.building_structure_revision) or -1
     local b_ind = get_active_boost('industrialists')
     local b_mer = get_active_boost('merchants')
     local b_com = get_active_boost('commons')
@@ -97,7 +93,7 @@ function M.compute_all()
         if owned then depots = depots + 1 end
     end
     local key = string.format('%d:%s:%d:%d:%s:%d:%d:%d:%d:%d:%d:%d:%d:%d',
-        S and S.last_min or -1, tax, dirt, rep, orig_id, p_pen, b_active, b_frozen, b_ind, b_mer, b_com, e_mask, rich_coins, depots)
+        S and S.last_min or -1, tax, dirt, rep, orig_id, p_pen, cr_pen, b_rev, b_ind, b_mer, b_com, e_mask, rich_coins, depots)
     if fac_cache_val and fac_cache_S == S and fac_cache_key == key then
         return fac_cache_val
     end
@@ -138,7 +134,7 @@ function M.compute_all()
     elseif tax == 'standard' then com = com - 10
     elseif tax == 'heavy' then com = com - 25 end
     if dirt <= 5 then com = com + 5 elseif dirt >= 20 then com = com - 15 end
-    com = com + p_pen
+    com = com + p_pen + cr_pen
     com = math.max(0, math.min(100, com + b_com))
 
     local function band(v)

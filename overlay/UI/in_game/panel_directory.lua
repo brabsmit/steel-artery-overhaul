@@ -656,6 +656,13 @@ function M.refresh()
         local next_def = wonder.get_next_wonder_stage()
         if next_def then
             local parts = {}
+            if next_def.research_required then
+                local ok_rt, rtext = pcall(require, 'UI.research.content_text')
+                local rname = (ok_rt and rtext and rtext.get_name and rtext.get_name(next_def.research_required)) or next_def.research_required
+                local ok_r, rmod = pcall(require, 'build.uniq.research')
+                local unlocked = ok_r and rmod and rmod.is_unlocked and rmod.is_unlocked(next_def.research_required)
+                parts[#parts + 1] = string.format('Research: %s%s', tostring(rname), unlocked and ' [OK]' or ' [REQUIRED]')
+            end
             if next_def.coins then parts[#parts + 1] = tostring(next_def.coins) .. ' coins' end
             if next_def.depots_required then parts[#parts + 1] = tostring(next_def.depots_required) .. ' Rail Depots' end
             for res, amt in pairs(next_def.resources or {}) do
@@ -702,14 +709,24 @@ function M.refresh()
         local t_cr = SA_UI.h3()
         t_cr:set_text(LI.endgame_crises_title)
         c_list:add_children(t_cr)
+        local active_cr = wonder.get_active_crisis and wonder.get_active_crisis() or nil
+        if active_cr then
+            local t_acr = SA_UI.text_long()
+            t_acr:set_text(string.format('[URGENT — %d DAYS LEFT] %s is pressuring the continent! Resolve now for +25%% Hero Bonus.',
+                wonder.get_active_crisis_days_left(), active_cr.name))
+            t_acr:set_text_color(bad_col)
+            c_list:add_children(t_acr)
+        end
         for _, cr in ipairs(wonder.CRISES) do
             local done = wonder.is_crisis_completed(cr.id)
+            local is_urgent = active_cr and active_cr.id == cr.id
+            local tag = done and '[RESOLVED]' or (is_urgent and string.format('[URGENT %dd +25%%]', wonder.get_active_crisis_days_left()) or '[OPEN]')
             local btn = SA_UI.small_button()
             btn:set_size(panel_w - C.panel_padding * 2 - 12, nil, panel_w - C.panel_padding * 2 - 12, nil)
             btn:set_text(string.format('%s %s — %s (+%dc, +%d rep)',
-                done and '[RESOLVED]' or '[ACTIVE]', cr.name, cr.desc, cr.reward_coins or 0, cr.reward_rep or 0), nil, 'left')
+                tag, cr.name, cr.desc, cr.reward_coins or 0, cr.reward_rep or 0), nil, 'left')
             btn:disable(done or not wonder.can_resolve_crisis(cr.id))
-            if done then btn:set_text_color(ok_col) end
+            if done then btn:set_text_color(ok_col) elseif is_urgent then btn:set_text_color(warn_col) end
             local cid = cr.id
             btn:add_event('released', function()
                 local ok, err = wonder.resolve_crisis(cid)
@@ -737,6 +754,15 @@ end
 
 function M.show(tab)
     if tab then current_tab = tab end
+    -- Clamp scrollable list height dynamically to the current viewport so the
+    -- header & Close button never clip off-screen at smaller windowed resolutions or high UI scale.
+    if love and love.graphics and love.graphics.getHeight then
+        local scale = (SETTINGS and tonumber(SETTINGS.interface_scale)) or 1
+        if scale <= 0 then scale = 1 end
+        local avail_h = math.floor((love.graphics.getHeight() / scale) - 180)
+        local clamped_h = math.max(180, math.min(list_h, avail_h))
+        c_list:set_scrolling(clamped_h)
+    end
     c_panel:hide(false)
     M.refresh()
 end

@@ -137,7 +137,7 @@ function M.get_bazaar_sell_multiplier()
 end
 
 function M.get_tax_multiplier()
-    local offices = count_building_type('tax_office')
+    local offices = math.min(3, count_building_type('tax_office')) -- capped at 3 offices (+60% max)
     local halls = count_building_type('hall_of_justice')
     local mult = 1.0 + offices * 0.20 + (halls > 0 and 0.25 or 0)
     local ok_p, protocols = pcall(require, 'train.protocols')
@@ -173,7 +173,13 @@ function M.set_tax_tier(tier_id)
         end
     end
     local st = ensure_state()
+    local cur_day = math.floor(((S and S.game_time) or 0) / 1440) + 1
+    if not (S and S.is_sandbox_mode) and cur_day > 1 and st.tax_tier ~= tier_id
+        and st.last_tax_change_day == cur_day then
+        return false, 'tax_already_changed_today'
+    end
     st.tax_tier = tier_id
+    st.last_tax_change_day = cur_day
     return true
 end
 
@@ -227,6 +233,9 @@ function M.estimate_daily_tribute()
     local ok_w, wonder = pcall(require, 'train.wonder')
     if ok_w and wonder and wonder.get_tax_multiplier then
         trib_mult = trib_mult * wonder.get_tax_multiplier()
+    end
+    if ok_w and wonder and wonder.get_active_crisis_tribute_multiplier then
+        trib_mult = trib_mult * wonder.get_active_crisis_tribute_multiplier()
     end
     local stipend = (rep_ok and reputation and reputation.get_daily_stipend)
         and reputation.get_daily_stipend() or 0

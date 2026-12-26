@@ -117,6 +117,8 @@ local function ensure_state()
         prestige_rank = 0,
         completed_crises = {},
         trade_embargo_broken = false,
+        active_crisis = nil, -- { id = ..., started_day = ..., deadline_day = ... }
+        last_crisis_day = 0,
     }
     S.endgame.completed_crises = S.endgame.completed_crises or {}
     return S.endgame
@@ -293,8 +295,106 @@ function M.advance_prestige()
 end
 
 -- =========================================================================
--- Continental Crises
+-- Living Continental Crises (Eruptions, Active Pressures & Hero Bonuses)
 -- =========================================================================
+local CRISIS_DURATION_DAYS = 5
+local CRISIS_COOLDOWN_DAYS = 10
+
+local function get_current_day()
+    return math.floor(((S and S.game_time) or 0) / 1440) + 1
+end
+
+function M.get_active_crisis()
+    if not S or type(S.endgame) ~= 'table' or type(S.endgame.active_crisis) ~= 'table' then
+        return nil
+    end
+    local ac = S.endgame.active_crisis
+    local def = CRISES_BY_ID[ac.id]
+    if not def or M.is_crisis_completed(ac.id) then
+        S.endgame.active_crisis = nil
+        return nil
+    end
+    return def, ac
+end
+
+function M.get_active_crisis_days_left()
+    local def, ac = M.get_active_crisis()
+    if not def or not ac then return 0 end
+    return math.max(0, (ac.deadline_day or 0) - get_current_day())
+end
+
+function M.get_active_crisis_cold_penalty()
+    local def = M.get_active_crisis()
+    return (def and def.id == 'great_frost') and -0.5 or 0
+end
+
+function M.get_active_crisis_commons_penalty()
+    local def = M.get_active_crisis()
+    return (def and def.id == 'imperial_famine') and -15 or 0
+end
+
+function M.get_active_crisis_buy_multiplier()
+    local def = M.get_active_crisis()
+    return (def and def.id == 'iron_embargo') and 1.15 or 1.0
+end
+
+function M.get_active_crisis_tribute_multiplier()
+    local def = M.get_active_crisis()
+    return (def and def.id == 'railhead_rebellion') and 0.80 or 1.0
+end
+
+function M.trigger_crisis(id)
+    local st = ensure_state()
+    local target = id and CRISES_BY_ID[id] or nil
+    if not target then
+        for _, c in ipairs(M.CRISES) do
+            if not st.completed_crises[c.id] then
+                target = c
+                break
+            end
+        end
+    end
+    if not target or st.completed_crises[target.id] then return false end
+    local day = get_current_day()
+    st.active_crisis = {
+        id = target.id,
+        started_day = day,
+        deadline_day = day + CRISIS_DURATION_DAYS,
+    }
+    st.last_crisis_day = day
+    local msg = string.format('CONTINENTAL CRISIS ERUPTED: %s! Resolve in Directory -> Endgame within %d days for +25%% Hero Bonus.',
+        target.name, CRISIS_DURATION_DAYS)
+    if NOTIFY then NOTIFY.new(msg, 'warning') end
+    local ok_e, empire = pcall(require, 'train.empire')
+    if ok_e and empire and empire.log_chronicle then empire.log_chronicle(msg) end
+    return true, target
+end
+
+function M.every_day()
+    if not S then return end
+    local st = ensure_state()
+    local day = get_current_day()
+    local def, ac = M.get_active_crisis()
+    if def and ac and day > (ac.deadline_day or 0) then
+        st.active_crisis = nil
+        st.last_crisis_day = day
+        S.reputation = S.reputation or {}
+        S.reputation.imperor = (S.reputation.imperor or 0) - 25
+        local msg = string.format('Continental Crisis Unresolved: %s subsided (-25 Emperor rep).', def.name)
+        if NOTIFY then NOTIFY.new(msg, 'warning') end
+        local ok_e, empire = pcall(require, 'train.empire')
+        if ok_e and empire and empire.log_chronicle then empire.log_chronicle(msg) end
+        return
+    end
+    if not def and not S.is_sandbox_mode then
+        local ready = day >= 10 or count_depots() >= 1 or (st.wonder_stage or 0) >= 1
+        local cooled = (st.last_crisis_day or 0) == 0 or (day - (st.last_crisis_day or 0)) >= CRISIS_COOLDOWN_DAYS
+        if ready and cooled then
+            M.trigger_crisis(nil)
+        end
+    end
+end
+
 local function get_total_warehouse_food()
     local sum = 0
     for _, k in ipairs(FOOD_KEYS) do
@@ -349,13 +449,21 @@ function M.resolve_crisis(id)
 
     local st = ensure_state()
     local delivery = require 'train.delivery'
+    local is_hero = st.active_crisis and st.active_crisis.id == id
+    local hero_mult = is_hero and 1.25 or 1.0
     st.completed_crises[id] = true
-    if def.reward_coins and def.reward_coins > 0 then
-        delivery.deliver_coins(def.reward_coins, 'crisis_reward')
+    if is_hero then
+        st.active_crisis = nil
+        st.last_crisis_day = get_current_day()
     end
-    if def.reward_rep and def.reward_rep > 0 then
+    local reward_coins = math.floor(((def.reward_coins or 0) * hero_mult) + 0.5)
+    local reward_rep = math.floor(((def.reward_rep or 0) * hero_mult) + 0.5)
+    if reward_coins > 0 then
+        delivery.deliver_coins(reward_coins, 'crisis_reward')
+    end
+    if reward_rep > 0 then
         S.reputation = S.reputation or {}
-        S.reputation.imperor = (S.reputation.imperor or 0) + def.reward_rep
+        S.reputation.imperor = (S.reputation.imperor or 0) + reward_rep
     end
     if def.reward_rp and def.reward_rp > 0 then
         delivery.grant_research_points(def.reward_rp)
@@ -373,8 +481,9 @@ function M.resolve_crisis(id)
         end
     end
 
-    local msg = string.format('Continental Crisis Resolved: %s! (+%dc, +%d rep)',
-        def.name, def.reward_coins or 0, def.reward_rep or 0)
+    local hero_tag = is_hero and ' [HERO +25%]' or ''
+    local msg = string.format('Continental Crisis Resolved%s: %s! (+%dc, +%d rep)',
+        hero_tag, def.name, reward_coins, reward_rep)
     if NOTIFY then NOTIFY.new(msg, 'info') end
     local ok_e, empire = pcall(require, 'train.empire')
     if ok_e and empire and empire.log_chronicle then empire.log_chronicle(msg) end

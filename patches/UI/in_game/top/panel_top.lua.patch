@@ -1,5 +1,5 @@
 diff --git a/UI/in_game/top/panel_top.lua b/UI/in_game/top/panel_top.lua
-index a7f2b1b..5c5efc9 100644
+index a7f2b1b..ab0bffe 100644
 --- a/UI/in_game/top/panel_top.lua
 +++ b/UI/in_game/top/panel_top.lua
 @@ -1,6 +1,11 @@
@@ -50,7 +50,7 @@ index a7f2b1b..5c5efc9 100644
  end
  
  function M.show()
-@@ -154,11 +176,45 @@ function M.refresh_locale()
+@@ -154,11 +176,55 @@ function M.refresh_locale()
      end
  end
  
@@ -77,15 +77,25 @@ index a7f2b1b..5c5efc9 100644
 +        local cur_season = seasons.get_current()
 +        local cur_tier = reputation.get_tier()
 +        local cur_wave = market.get_wave()
++        local ok_w, wonder = pcall(require, 'train.wonder')
++        local active_crisis = ok_w and wonder and wonder.get_active_crisis and wonder.get_active_crisis() or nil
 +        local active_prot = nil
 +        for _, pr in ipairs(protocols.PROTOCOLS) do
 +            if protocols.is_active(pr.id) then active_prot = pr.name break end
 +        end
-+        local tele_text = active_prot
-+            and string.format('%s D%d | %s | [!] %s', cur_season.name, seasons.get_day_in_season(), cur_tier.name, active_prot)
-+            or string.format('%s D%d | %s | %s', cur_season.name, seasons.get_day_in_season(), cur_tier.name, cur_wave.name)
++        local tele_text
++        if active_crisis then
++            local dleft = wonder.get_active_crisis_days_left and wonder.get_active_crisis_days_left() or 0
++            tele_text = string.format('[CRISIS %dd] %s | %s D%d', dleft, active_crisis.name, cur_season.name, seasons.get_day_in_season())
++        elseif active_prot then
++            tele_text = string.format('%s D%d | %s | [!] %s', cur_season.name, seasons.get_day_in_season(), cur_tier.name, active_prot)
++        else
++            tele_text = string.format('%s D%d | %s | %s', cur_season.name, seasons.get_day_in_season(), cur_tier.name, cur_wave.name)
++        end
 +        b_telemetry:set_text(tele_text)
-+        if active_prot or (cur_season.id == 'winter' and not seasons.is_train_warmed()) or cur_tier.id == 'outlaw' then
++        if active_crisis then
++            b_telemetry:set_text_color({love.math.colorFromBytes(255, 110, 100)})
++        elseif active_prot or (cur_season.id == 'winter' and not seasons.is_train_warmed()) or cur_tier.id == 'outlaw' then
 +            b_telemetry:set_text_color({love.math.colorFromBytes(245, 160, 120)})
 +        elseif cur_tier.id == 'viceroy' or cur_season.id == 'autumn' then
 +            b_telemetry:set_text_color(C.UI_colors.increase)

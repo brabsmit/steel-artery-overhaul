@@ -159,8 +159,12 @@ function M.every_hour()
     if not S or not S.agents then return end
     local cur = M.get_current()
     local morale = cur.morale_hr or 0
-    if cur.id == 'winter' and M.is_train_warmed() then
-        morale = 0 -- warmed train shrugs off winter chill
+    local ok_w, wonder = pcall(require, 'train.wonder')
+    if ok_w and wonder and wonder.get_active_crisis_cold_penalty then
+        morale = morale + wonder.get_active_crisis_cold_penalty()
+    end
+    if morale < 0 and M.is_train_warmed() then
+        morale = 0 -- warmed train shrugs off winter & Great Frost chill
     end
     local thirst = cur.thirst_hr or 0
     if morale == 0 and thirst == 0 then return end

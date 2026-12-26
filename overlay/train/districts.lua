@@ -94,6 +94,9 @@ function M.invalidate()
 end
 
 local function compute_building_sig()
+    if T and T.building_structure_revision ~= nil then
+        return T.building_structure_revision
+    end
     local n, active_n, freezed_n = 0, 0, 0
     for _, b in pairs(S and S.buildings or {}) do
         n = n + 1

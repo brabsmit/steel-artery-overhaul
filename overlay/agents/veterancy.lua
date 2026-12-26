@@ -36,11 +36,12 @@ function M.is_exempt_from_rich_quit(a)
     return M.get_rank_info(a).no_rich_quit == true
 end
 
-local train_cache_S, train_cache_min, train_cache_val = nil, nil, nil
+local train_cache_S, train_cache_min, train_cache_rev, train_cache_val = nil, nil, nil, nil
 
 function M.get_training_multiplier()
     local cur_min = S and S.last_min or -1
-    if train_cache_val and train_cache_S == S and train_cache_min == cur_min then
+    local cur_rev = (T and T.building_structure_revision) or -1
+    if train_cache_val and train_cache_S == S and train_cache_min == cur_min and train_cache_rev == cur_rev then
         return train_cache_val
     end
     local mult = 1.0
@@ -55,6 +56,7 @@ function M.get_training_multiplier()
     end
     train_cache_S = S
     train_cache_min = cur_min
+    train_cache_rev = cur_rev
     train_cache_val = mult
     return mult
 end

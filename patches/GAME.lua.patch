@@ -1,8 +1,21 @@
 diff --git a/GAME.lua b/GAME.lua
-index 58e9337..69ef47c 100644
+index 58e9337..6b7e7d3 100644
 --- a/GAME.lua
 +++ b/GAME.lua
-@@ -215,12 +215,19 @@ function M.to_game()
+@@ -35,6 +35,12 @@ local function load_locale(name, mode_id)
+         if ok and target then
+             base = merge_locale(target, en)
+         end
++        if name == 'interface' then
++            local ok_i, i18n = pcall(require, 'locale.overhaul_i18n')
++            if ok_i and type(i18n) == 'table' and type(i18n[lang]) == 'table' then
++                base = merge_locale(i18n[lang], base)
++            end
++        end
+     end
+ 
+     return game_modes.merge_mode_locale(base, name, lang, mode_id)
+@@ -215,12 +221,19 @@ function M.to_game()
      map_generation.invalidate_canvas_maps()
      M.change_room('Loading')
      M.loading_complete = false
@@ -23,7 +36,7 @@ index 58e9337..69ef47c 100644
          room_visibility.hide_gameplay_roots()
          -- Небольшая задержка для отображения загрузочного экрана
          if not M.loading_start_time then
-@@ -231,154 +238,223 @@ function M.loading()
+@@ -231,154 +244,223 @@ function M.loading()
          if love.timer.getTime() - M.loading_start_time < 0.01 then
              return true
          end
@@ -379,7 +392,7 @@ index 58e9337..69ef47c 100644
      end
  end
  
-@@ -399,6 +475,7 @@ function M.to_game_over()
+@@ -399,6 +481,7 @@ function M.to_game_over()
      panel_wiki.hide()
      panel_politics.hide()
      panel_mission.hide()
@@ -387,7 +400,7 @@ index 58e9337..69ef47c 100644
      menu_game.to_main()
  
      MT.unset_tip()
-@@ -423,6 +500,7 @@ function M.to_campaign_complete(args)
+@@ -423,6 +506,7 @@ function M.to_campaign_complete(args)
      panel_wiki.hide()
      panel_politics.hide()
      panel_mission.hide()
@@ -395,7 +408,7 @@ index 58e9337..69ef47c 100644
      menu_game.to_main()
  
      MT.unset_tip()
-@@ -439,6 +517,7 @@ function M.continue_after_campaign_complete()
+@@ -439,6 +523,7 @@ function M.continue_after_campaign_complete()
      menu_main.to_game()
      menu_game.to_game()
      menu_bot.hide()
@@ -403,7 +416,7 @@ index 58e9337..69ef47c 100644
      panel_top.show()
      panel_modes.show()
      panel_right.show()
-@@ -460,6 +539,8 @@ function M.to_main()
+@@ -460,6 +545,8 @@ function M.to_main()
      page_more.reset_temp_state()
      panel_wiki.reset_temp_state()
      panel_politics.reset_temp_state()

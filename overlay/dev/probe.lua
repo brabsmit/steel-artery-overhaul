@@ -3701,7 +3701,84 @@ qa_fixes_entry = function()
     print(string.format('[probe] qa_fixes Q14 PASS (Event speed=5 & Space toggle restored; Winter braking %.3f < Spring %.3f)',
         brake_winter, brake_spring))
 
-    print('[probe] qa_fixes PASS: all 14 Opus playtester & productionization regressions verified')
+    -- Q15: 8-language overhaul_i18n pack parity check (every translated key's % format specifiers must match en_interface)
+    local i18n = require 'locale.overhaul_i18n'
+    local en_if = require 'locale.en_interface'
+    local function extract_fmt(s)
+        local out = {}
+        for spec in tostring(s or ''):gmatch('%%[-+#0 ]*%d*%.?%d*[a-zA-Z%%]') do
+            if spec ~= '%%' then out[#out + 1] = spec end
+        end
+        return table.concat(out, ',')
+    end
+    local langs = {'de', 'es', 'fr', 'ja', 'pl', 'pt', 'ru', 'zh'}
+    local i18n_keys = 0
+    for _, lang in ipairs(langs) do
+        local tbl = i18n[lang]
+        if type(tbl) ~= 'table' then fail('Q15 missing overhaul_i18n lang: ' .. lang) return end
+        for k, v in pairs(tbl) do
+            i18n_keys = i18n_keys + 1
+            if type(en_if[k]) ~= 'string' then fail('Q15 unknown key in ' .. lang .. ': ' .. tostring(k)) return end
+            if extract_fmt(v) ~= extract_fmt(en_if[k]) then
+                fail(string.format('Q15 format mismatch %s.%s: got "%s" vs en "%s"', lang, k, extract_fmt(v), extract_fmt(en_if[k])))
+                return
+            end
+        end
+    end
+    print(string.format('[probe] qa_fixes Q15 PASS (8-language overhaul_i18n verified: %d translated entries, 0 format mismatches)', i18n_keys))
+
+    -- Q16: Living Continental Crises (+25% Hero Bonus & active pressures) + Tax Office cap & 1/day tax-flip guard + O(1) building_rev cache
+    local wonder = require 'train.wonder'
+    local empire = require 'train.empire'
+    S.endgame = { wonder_stage = 0, prestige_rank = 0, completed_crises = {}, active_crisis = nil, last_crisis_day = 0 }
+    local trig_ok = wonder.trigger_crisis('iron_embargo')
+    if not trig_ok or not wonder.get_active_crisis() or wonder.get_active_crisis().id ~= 'iron_embargo' then
+        fail('Q16 failed to trigger active Continental Crisis')
+        return
+    end
+    if math.abs(wonder.get_active_crisis_buy_multiplier() - 1.15) > 0.001 then
+        fail('Q16 active iron_embargo did not apply 1.15x buy pressure')
+        return
+    end
+    T.instant_building = true
+    local wh_q16 = place('warehouse_compact', 74, 54)
+    T.instant_building = false
+    if not wh_q16 then fail('Q16 failed to place warehouse_compact') return end
+    warehouse.set_storage_type(wh_q16, 'iron_parts', 1)
+    warehouse.set_storage_type(wh_q16, 'gears', 2)
+    wh_q16.storage.iron_parts = 350
+    wh_q16.storage.gears = 200
+    local rep_pre_hero = (S.reputation and S.reputation.imperor) or 0
+    local res_cr_ok, res_cr_err = wonder.resolve_crisis('iron_embargo')
+    if not res_cr_ok then fail('Q16 resolve active crisis failed: ' .. tostring(res_cr_err)) return end
+    local rep_gain_hero = ((S.reputation and S.reputation.imperor) or 0) - rep_pre_hero
+    if rep_gain_hero ~= 125 or wonder.get_active_crisis() ~= nil then
+        fail(string.format('Q16 Hero Bonus mismatch: rep_gain=%d (expected 125), active=%s', rep_gain_hero, tostring(wonder.get_active_crisis())))
+        return
+    end
+    -- Tax-flip guard on Day 2+
+    local old_gt = S.game_time
+    S.game_time = 2000 -- Day 2
+    S.is_sandbox_mode = false
+    S.research = S.research or {}
+    S.research.taxes = true
+    S.empire = S.empire or { tax_tier = 'light', expeditions = {}, chronicle = {} }
+    S.empire.last_tax_change_day = nil
+    local t1_ok = empire.set_tax_tier('none')
+    local t2_ok, t2_err = empire.set_tax_tier('heavy')
+    S.game_time = old_gt
+    if not t1_ok or t2_ok or t2_err ~= 'tax_already_changed_today' then
+        fail('Q16 midnight tax-flip guard failed: t1=' .. tostring(t1_ok) .. ' t2=' .. tostring(t2_ok) .. ' err=' .. tostring(t2_err))
+        return
+    end
+    if not T or (T.building_structure_revision or 0) <= 0 then
+        fail('Q16 T.building_structure_revision not populated')
+        return
+    end
+    print(string.format('[probe] qa_fixes Q16 PASS (Active Crisis Hero +25%% rep=%d, tax-flip guard, building_structure_revision=%d)',
+        rep_gain_hero, T.building_structure_revision))
+
+    print('[probe] qa_fixes PASS: all 16 Opus playtester & v2.1.0 regressions verified')
     love.event.quit(0)
 end
 

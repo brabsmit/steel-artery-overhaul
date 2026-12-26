@@ -1,0 +1,46 @@
+diff --git a/build/runtime_lists.lua b/build/runtime_lists.lua
+index 0ca18ef..1f88e50 100644
+--- a/build/runtime_lists.lua
++++ b/build/runtime_lists.lua
+@@ -36,6 +36,9 @@ local function ensure_tables()
+     if T.building_visibility_revision == nil then
+         T.building_visibility_revision = 0
+     end
++    if T.building_structure_revision == nil then
++        T.building_structure_revision = 0
++    end
+     T.minute_buildings = T.minute_buildings or {}
+     T.minute_building_slots = T.minute_building_slots or {}
+     T.service_stat_buildings = T.service_stat_buildings or {}
+@@ -77,6 +80,7 @@ local function clear_tables()
+     T.problem_indicator_buildings = {}
+     T.problem_indicator_building_slots = {}
+     T.building_visibility_revision = 0
++    T.building_structure_revision = 0
+     T.minute_buildings = {}
+     T.minute_building_slots = {}
+     T.minute_buildings_dirty = false
+@@ -620,6 +624,7 @@ function M.remove_building(b)
+     ensure_tables()
+ 
+     if not b or not b.id then return end
++    T.building_structure_revision = (T.building_structure_revision or 0) + 1
+ 
+     remove_from_list(T.runtime_buildings, T.runtime_building_slots, b.id)
+     remove_from_list(T.problem_indicator_buildings, T.problem_indicator_building_slots, b.id)
+@@ -649,6 +654,7 @@ function M.refresh_building(b)
+     ensure_tables()
+ 
+     if not b or not b.id then return end
++    T.building_structure_revision = (T.building_structure_revision or 0) + 1
+ 
+     if not S or not S.buildings or S.buildings[b.id] ~= b then
+         M.remove_building(b)
+@@ -746,6 +752,7 @@ function M.rebuild_all()
+ 
+     T.minute_buildings_dirty = false
+     T.building_visibility_revision = 1
++    T.building_structure_revision = (T.building_structure_revision or 0) + 1
+ 
+     indexed_state = S
+     indexed_buildings = S.buildings

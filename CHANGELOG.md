@@ -2,6 +2,24 @@
 
 All notable changes for this community overhaul mod targeting **Steel Artery: Train City Builder v1.0.6**.
 
+## [2.1.0] — The Living Empire & Standalone Installer
+
+### Gameplay & Endgame Depth
+- **Living Continental Crises (`train/wonder.lua`):** Crises now actively erupt during mid/late-game (Day 10+, 1+ Rail Depot, or Wonder Stage I+) with 5-day deadlines, real empire-wide pressures (*Great Frost* cold chill, *Provincial Famine* Commons unrest, *Iron Embargo* +15% buy prices, *Railhead Uprising* -20% depot tribute), crimson top-bar HUD alerts (`[CRISIS 5d]`), and **+25% Hero Bonus** rewards when resolved in time!
+- **8-Language Community Localization Pack (`locale/overhaul_i18n.lua`):** Native translations for core overhaul UI menus, Directory tabs, Trade/Contracts, Production Controls, Runway, Governance, Empire, and Endgame panels across **German, Spanish, French, Japanese, Polish, Portuguese, Russian, and Chinese** — verified 1:1 on printf format specifiers.
+- **Wonder Research Prerequisite Labels:** `Directory -> Endgame` now explicitly names the required late-game research (with `[OK]` / `[REQUIRED]` badges) for each Wonder Stage.
+- **Balance & Performance Hardening:**
+  - Replaced per-call building loops in `districts`, `factions`, `governance`, and `veterancy` caches with O(1) `T.building_structure_revision` tracking in `runtime_lists.lua` (instant cache hits + zero same-minute swap staleness).
+  - Capped Tax Office bonus at 3 offices (`+60%` max) and added a once-per-day tax tier change guard to prevent midnight tax-flipping.
+  - Dynamically clamped Train Directory scroll height to the current viewport & UI scale so Close/tabs never clip off-screen in windowed mode.
+  - Fixed `frost_refugee_convoy` cold biome keys (`ice_desert`, `taiga`, `tundra`, `mountains`) and updated Freeplay F2 hotkey help text.
+
+### Standalone Windows Installer (`SteelArtery-Overhaul-Setup-v2.1.0.exe`)
+- **Single-File Windows GUI Installer:** Zero `.bat` files or `.zip` extraction — embeds the verified overhaul overlay, LÖVE 11.5 runtime, custom steampunk `overhaul.ico`, and pixel-art banner header right inside one ~5 MB `.exe`.
+- **Built-In Update Checker & Quick Links:** Check GitHub Releases for newer versions right inside the installer, open your Save & Crash Log folder in 1 click, create clean Desktop & Start Menu `.lnk` shortcuts, and uninstall anytime from Windows Settings → Installed Apps.
+
+---
+
 ## [2.0.0] — Grand Rail-Empire Overhaul (Production Release)
 
 ### Major Gameplay Overhaul (Phases 1–17)

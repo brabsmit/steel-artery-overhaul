@@ -7,7 +7,7 @@
   powershell -ExecutionPolicy Bypass -File scripts\package_workshop.ps1
 #>
 param(
-    [string]$ModVersion = '2.0.0',
+    [string]$ModVersion = '2.1.0',
     [string]$GameVersion = '1.0.6',
     [string]$PublishedFileId = '',
     [string]$Visibility = '2'

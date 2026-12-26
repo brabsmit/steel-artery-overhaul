@@ -1,5 +1,5 @@
 diff --git a/locale/en_interface.lua b/locale/en_interface.lua
-index 58d1f4d..70a857b 100644
+index 58d1f4d..27507ef 100644
 --- a/locale/en_interface.lua
 +++ b/locale/en_interface.lua
 @@ -25,6 +25,7 @@ return {
@@ -28,7 +28,7 @@ index 58d1f4d..70a857b 100644
      reason_fatigue = 'fatigue',
      reason_sleep = 'sleep',
      reason_dying = 'dying',
-@@ -863,6 +868,111 @@ Corpses and waste can now be carried directly to the furnace without requiring i
+@@ -863,6 +868,112 @@ Corpses and waste can now be carried directly to the furnace without requiring i
      production_reason_no_employees = 'no employees',
      production_reason_no_resources = 'not enough resources',
      production_reason_no_space_for_products = 'no storage space for products',
@@ -82,6 +82,7 @@ index 58d1f4d..70a857b 100644
 +    empire_chronicle_empty = 'Your rail-state history has just begun...',
 +    tax_invalid = 'Unknown tax tier.',
 +    tax_research_required = 'Research Taxes first to unlock Imperial & Heavy tax tiers.',
++    tax_already_changed_today = 'Tax policy can only be changed once per game-day.',
 +    expedition_invalid = 'Unknown expedition.',
 +    expedition_max_active = 'Maximum 2 expeditions already in the field.',
 +    gov_origin_title = 'Rail Baron Founding Charter (Choose Once by Day 3)',
@@ -140,7 +141,7 @@ index 58d1f4d..70a857b 100644
      production_manual = 'strength points',
      production_costs = 'Costs',
      production_products = 'Products',
-@@ -1038,6 +1148,7 @@ Corpses and waste can now be carried directly to the furnace without requiring i
+@@ -1038,6 +1149,7 @@ Corpses and waste can now be carried directly to the furnace without requiring i
      tutorial_hide = 'Hide tutorial %s',
      tutorial_show = 'Show tutorial %s',
      tutorial_skip = 'Skip tutorial',
@@ -148,7 +149,7 @@ index 58d1f4d..70a857b 100644
      quest_panel_hide = 'Hide quests',
      quest_panel_show = 'Show quests',
      dashboard_hide = 'Hide Summary %s',
-@@ -1113,7 +1224,63 @@ Corpses and waste can now be carried directly to the furnace without requiring i
+@@ -1113,7 +1225,63 @@ Corpses and waste can now be carried directly to the furnace without requiring i
      city_tab_route = 'Route',
      city_tab_politics = 'Politics',
      city_tab_trade = 'Trade',
@@ -212,3 +213,12 @@ index 58d1f4d..70a857b 100644
      city_btn_complete = 'Complete',
      city_btn_show_quest = 'Show quest',
      city_no_quests = 'No city quests',
+@@ -1133,7 +1301,7 @@ Corpses and waste can now be carried directly to the furnace without requiring i
+     infinite_region_resources = 'Infinite resources in region',
+     teleport_train = 'Press [F2] to teleport the train',
+     change_region = 'Change region',
+-    creative_description = '[F2] / [F3] / [F4] add human / orc / elf on mouse tile (foundation required)',
++    creative_description = '[F3] / [F4] add orc / elf on mouse tile (foundation required); [F2] opens Train Directory',
+     intro1 = 'The legendary Steelpolis train.',
+     intro2 = 'The machinery of the Empire pulsed in unison with its engines.',
+     intro3 = 'It visited the greatest cities of the continent,',

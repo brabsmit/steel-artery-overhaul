@@ -131,7 +131,12 @@ local function compute_side_multipliers(has_depot, city_or_cell)
     -- Keep buy discounts floored at 0.85 and sell bonuses capped at 0.82 so
     -- stacking buy perks or upgrading depots NEVER lowers sell prices and a
     -- structural spread (buy > sell) always holds without collapsing margins.
-    local raw_buy_mult = (has_depot and 0.90 or 1.0) * depot_buy_extra * edict_buy_mult * rep_buy_mult * orig_buy_mult
+    local crisis_buy_mult = 1.0
+    local ok_w, wonder = pcall(require, 'train.wonder')
+    if ok_w and wonder and wonder.get_active_crisis_buy_multiplier then
+        crisis_buy_mult = wonder.get_active_crisis_buy_multiplier()
+    end
+    local raw_buy_mult = (has_depot and 0.90 or 1.0) * depot_buy_extra * edict_buy_mult * rep_buy_mult * orig_buy_mult * crisis_buy_mult
     local buy_mult = math.max(0.85, raw_buy_mult)
 
     local sell_mult = (has_depot and 0.74 or 0.68) * depot_sell_extra * (1.0 + orig_sell_bonus)

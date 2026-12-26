@@ -12,7 +12,7 @@
   powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1
 #>
 param(
-    [string]$ModVersion = '2.0.0',
+    [string]$ModVersion = '2.1.0',
     [string]$GameVersion = '1.0.6'
 )
 $ErrorActionPreference = 'Stop'
@@ -21,6 +21,7 @@ $root       = Split-Path -Parent $PSScriptRoot
 $contentDir = Join-Path $root 'dist\SteelArtery-Overhaul'
 $csSource   = Join-Path $PSScriptRoot 'installer\SteelArterySetup.cs'
 $iconPath   = Join-Path $root 'assets\overhaul.ico'
+$bannerPath = Join-Path $root 'workshop\preview.jpg'
 $exeOut     = Join-Path $root ("dist\SteelArtery-Overhaul-Setup-v$ModVersion.exe")
 
 if (-not (Test-Path (Join-Path $contentDir 'manifest.json'))) {
@@ -78,6 +79,9 @@ try {
     )
     if (Test-Path $iconPath) {
         $cscArgs += "/win32icon:$iconPath"
+    }
+    if (Test-Path $bannerPath) {
+        $cscArgs += "/resource:$bannerPath,SteelArtery.banner.jpg"
     }
     $cscArgs += $csSource
 
