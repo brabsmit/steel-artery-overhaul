@@ -168,6 +168,42 @@ try {
         throw "uninstall_overhaul.ps1 did not cleanly remove test install"
     }
     Write-Host "  Uninstall PASS: clean removal verified." -ForegroundColor Green
+
+    # 5d. Standalone Setup EXE end-to-end verification (safety guard + install + smoke + uninstall)
+    $setupExe = Get-ChildItem -Path (Join-Path $root 'dist') -Filter 'SteelArtery-Overhaul-Setup-v*.exe' | Select-Object -First 1
+    if (-not $setupExe) { throw "Missing compiled standalone installer EXE in dist/" }
+    $exeDest = Join-Path $env:TEMP ("SteelArtery-ExeGate-" + [guid]::NewGuid().ToString('N'))
+    try {
+        # Safety guard: Setup EXE MUST refuse unmarked non-empty folder
+        $pGuard = Start-Process -FilePath $setupExe.FullName -ArgumentList @('--install', '--no-shortcuts', '--dest', "`"$guardDir`"") -PassThru
+        $null = $pGuard.Handle
+        $pGuard.WaitForExit()
+        if ($pGuard.ExitCode -eq 0 -or -not (Test-Path (Join-Path $guardDir 'precious_user_file.txt'))) {
+            throw "Setup EXE safety guard FAILED: unmarked folder was not protected!"
+        }
+        Write-Host "  Setup EXE safety guard PASS." -ForegroundColor Green
+
+        # Full headless install + built-in smoke verify
+        $pInst = Start-Process -FilePath $setupExe.FullName -ArgumentList @('--install', '--no-shortcuts', '--verify', '--dest', "`"$exeDest`"") -PassThru
+        $null = $pInst.Handle
+        $pInst.WaitForExit()
+        if ($pInst.ExitCode -ne 0) { throw "Setup EXE --install --verify failed (exit $($pInst.ExitCode))" }
+        if (-not (Test-Path (Join-Path $exeDest 'runtime\love.exe')) -or -not (Test-Path (Join-Path $exeDest '.steel_artery_overhaul')) -or -not (Test-Path (Join-Path $exeDest 'overhaul.ico'))) {
+            throw "Setup EXE install missing expected runtime/marker/icon files."
+        }
+        Write-Host "  Setup EXE install + smoke verify PASS ($($setupExe.Name))." -ForegroundColor Green
+
+        # Clean headless uninstall
+        $pUn = Start-Process -FilePath $setupExe.FullName -ArgumentList @('--uninstall', '--quiet', '--dest', "`"$exeDest`"") -PassThru
+        $null = $pUn.Handle
+        $pUn.WaitForExit()
+        if ($pUn.ExitCode -ne 0 -or (Test-Path $exeDest)) {
+            throw "Setup EXE --uninstall failed (exit $($pUn.ExitCode))"
+        }
+        Write-Host "  Setup EXE uninstall PASS." -ForegroundColor Green
+    } finally {
+        Remove-Item -Recurse -Force $exeDest -ErrorAction SilentlyContinue
+    }
 } finally {
     Remove-Item -Recurse -Force $testDest -ErrorAction SilentlyContinue
     Remove-Item -Recurse -Force $guardDir -ErrorAction SilentlyContinue

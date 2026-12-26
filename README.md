@@ -25,16 +25,16 @@ This project is an **open-source, clean-room community overhaul** that fixes the
 
 ---
 
-## Play It (3-Step Player Install)
+## Play It (1-Click Standalone Installer)
 
 Your original Steam installation is **never modified**, and overhaul saves live in a separate folder (`%APPDATA%\LOVE\Steel Artery Train City Builder`) so your vanilla saves stay completely safe.
 
-1. Download **`SteelArtery-Overhaul-v2.0.0.zip`** from the **[GitHub Releases](https://github.com/brabsmit/steel-artery-overhaul/releases/latest)** page and extract it anywhere.
-2. Open the extracted **`SteelArtery-Overhaul`** folder and double-click **`Install Overhaul.bat`**.
-   - Automatically finds your Steam install via the registry & `libraryfolders.vdf`, verifies the v1.0.6 `.exe` SHA-256 hash, applies the verified overlay into `%LOCALAPPDATA%\Steel Artery - Overhaul`, bundles LÖVE 11.5, and copies `sa_path_native.dll` from your Steam copy for full-speed C++ pathfinding.
-3. Launch **`Play Steel Artery - Overhaul.bat`** inside `%LOCALAPPDATA%\Steel Artery - Overhaul`!
+1. Download **`SteelArtery-Overhaul-Setup-v2.0.0.exe`** from **[GitHub Releases](https://github.com/brabsmit/steel-artery-overhaul/releases/latest)** and double-click it.
+2. Confirm your auto-detected Steam folder and click **Install Overhaul**.
+   - Automatically verifies your Steam v1.0.6 base `.exe` SHA-256 hash, applies and verifies all 268 overhaul files into `%LOCALAPPDATA%\Steel Artery - Overhaul`, bundles LÖVE 11.5, copies `sa_path_native.dll` from your Steam install for full-speed C++ pathfinding, and creates clean **Desktop & Start Menu shortcuts** (no `.bat` files or console windows).
+3. Click **Launch Overhaul** (or double-click the **Steel Artery - Overhaul** Desktop shortcut)!
 
-To uninstall, run **`Uninstall Overhaul.bat`** (guarded by `.steel_artery_overhaul` ownership checks so it can never delete unrelated folders).
+To uninstall anytime, use **Windows Settings → Installed Apps** (or run the **Uninstall Overhaul** Start Menu shortcut / re-open the setup `.exe` and click **Uninstall**). A portable `.zip` archive is also provided on GitHub Releases for manual/scripted installs.
 
 ---
 

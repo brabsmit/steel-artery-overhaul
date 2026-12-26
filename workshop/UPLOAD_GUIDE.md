@@ -6,8 +6,9 @@ From the repository root, run:
 powershell -ExecutionPolicy Bypass -File scripts\package_workshop.ps1
 ```
 This builds:
-- `dist\SteelArtery-Overhaul\` — complete verified overhaul installer directory (`manifest.json` SHA-256 verification, safety-guarded installer/uninstaller, bundled LÖVE 11.5 runtime, auto-copies `sa_path_native.dll` from the player's own Steam install).
-- `dist\SteelArtery-Overhaul-v2.0.0.zip` — standalone release archive ready for **GitHub Releases** / **Nexus Mods** / direct sharing.
+- `dist\SteelArtery-Overhaul-Setup-v2.0.0.exe` — **recommended single-file Windows GUI installer** (embeds verified overlay + LÖVE 11.5 runtime + custom icon, creates Desktop/Start Menu shortcuts and Add/Remove Programs uninstaller, zero `.bat` files).
+- `dist\SteelArtery-Overhaul-v2.0.0.zip` — portable archive for power users / manual installs.
+- `dist\SHA256SUMS.txt` — SHA-256 release checksums covering the Setup `.exe`, portable `.zip`, `manifest.json`, and preview banner.
 - `dist\workshop_upload.vdf` — ready-to-submit SteamCMD VDF (defaults to `visibility "2"` Private for safe preview before publishing; preserves `publishedfileid` from `workshop\workshop_item.vdf`).
 
 ## 2. Primary Distribution Channel (GitHub Releases / Nexus Mods + Steam Community Guide)

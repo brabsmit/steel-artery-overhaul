@@ -23,6 +23,7 @@ $templateVdf = Join-Path $root 'workshop\workshop_item.vdf'
 $changelogSrc = Join-Path $root 'CHANGELOG.md'
 $vdfOut = Join-Path $root 'dist\workshop_upload.vdf'
 $zipOut = Join-Path $root ("dist\SteelArtery-Overhaul-v$ModVersion.zip")
+$setupOut = Join-Path $root ("dist\SteelArtery-Overhaul-Setup-v$ModVersion.exe")
 $sumsOut = Join-Path $root 'dist\SHA256SUMS.txt'
 
 if (-not $PublishedFileId) {
@@ -70,13 +71,20 @@ $vdfContent = @"
 "@
 [System.IO.File]::WriteAllText($vdfOut, $vdfContent, (New-Object System.Text.UTF8Encoding($false)))
 
-# 4. Build standalone release ZIP for GitHub / Nexus / direct sharing
+# 4. Build standalone release ZIP for portable/manual installs
 if (Test-Path $zipOut) { Remove-Item -Force $zipOut }
 Compress-Archive -Path $contentDir -DestinationPath $zipOut -CompressionLevel Optimal
 
-# 5. Emit SHA-256 release checksums for verification
+# 5. Compile standalone single-file Windows GUI installer (.exe)
+$installerScript = Join-Path $PSScriptRoot 'build_installer.ps1'
+if (Test-Path $installerScript) {
+    & $installerScript -ModVersion $ModVersion -GameVersion $GameVersion
+    if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "build_installer.ps1 failed with exit code $LASTEXITCODE" }
+}
+
+# 6. Emit SHA-256 release checksums for verification
 $sumLines = @()
-foreach ($artifact in @($zipOut, (Join-Path $contentDir 'manifest.json'), $previewFile)) {
+foreach ($artifact in @($setupOut, $zipOut, (Join-Path $contentDir 'manifest.json'), $previewFile)) {
     if (Test-Path $artifact) {
         $h = (Get-FileHash -Path $artifact -Algorithm SHA256).Hash.ToLowerInvariant()
         $rel = ($artifact.Substring($root.Length).TrimStart('\', '/')) -replace '\\', '/'
@@ -87,6 +95,7 @@ foreach ($artifact in @($zipOut, (Join-Path $contentDir 'manifest.json'), $previ
 
 $contentMb = [math]::Round(((Get-ChildItem -Recurse -File $contentDir | Measure-Object Length -Sum).Sum / 1MB), 2)
 $zipMb = [math]::Round(((Get-Item $zipOut).Length / 1MB), 2)
+$setupMb = if (Test-Path $setupOut) { [math]::Round(((Get-Item $setupOut).Length / 1MB), 2) } else { 0 }
 $previewKb = [math]::Round(($previewBytes / 1KB), 1)
 
 Write-Host ""
@@ -94,6 +103,7 @@ Write-Host "Workshop package ready!"
 Write-Host "  Content folder : $contentDir ($contentMb MB)"
 Write-Host "  Preview image  : $previewFile ($previewKb KB)"
 Write-Host "  SteamCMD VDF   : $vdfOut"
+Write-Host "  Setup EXE      : $setupOut ($setupMb MB)"
 Write-Host "  Release ZIP    : $zipOut ($zipMb MB)"
 Write-Host "  SHA-256 sums   : $sumsOut"
 Write-Host "Upload command:"
