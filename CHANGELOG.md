@@ -2,6 +2,30 @@
 
 All notable changes for this community overhaul mod targeting **Steel Artery: Train City Builder v1.0.6**.
 
+## [2.3.0] — First-Session UX, Tutorial & Worker Attendance Overhaul
+
+### Critical UI, Tutorial & Clickability Fixes
+- **Fixed Unclickable Directory Tabs & Toggles (`panel_directory.lua`, `production.lua`, `map.lua`):** Removed conflicting `set_selectable(true)` flags on click-driven buttons that listen to `'released'`, restoring real mouse clicks on all 7 Train Directory tabs, Citizen filter, Edicts, Passenger Express, Tax tiers, Production Pause, and City Trade batch buttons (`x10`/`x50`/`x100`/`Max`).
+- **Fixed Multi-Row Build Submenus (`panel_build/menu.lua`):** Wrapped crowded build categories (Service 17 buildings, Maintenance 16 buildings) into rows of up to 8 buttons so every overhaul building (`luxury_cabin`, `capsule_cabin`, `warehouse_compact`, `bathhouse`, `tavern_restaurant`, `grand_observatory`, `pleasure_palace`, `dynamo_generator`) stays 100% reachable on screen from `1366×768` through `2560×1440`.
+- **Fixed Top-Bar Season HUD vs Missions Box Overlap (`panel_top.lua`):** Stacked the compact Directory + Season/Empire telemetry bar cleanly beneath the region banner at exact vanilla width (`c_row1.w`, with full telemetry tooltip on hover) and dynamically slid the top bar clear of the Missions panel — eliminating both the Missions box overlap and Map route panel overflow.
+- **Fixed Tutorial Soft-Locks & Highlight Boxes (`MISSIONS.lua`, `step_007`, `step_008`, `step_023`, `panel_politics.lua`, `interface_highlight.lua`, `panel_modes.lua`):**
+  - `step_014` ("Build 2 Frames") now checks `BUILD.get_frame()` instead of `BUILD.get_b_o_f()`, so building Structural blocks (`wall`) or ladders inside the green rectangle (which auto-build frames underneath) advances cleanly and unsticks existing saves.
+  - Restored the `step_007`/`step_008` Toilet placement rectangle so `step_009` can no longer soft-lock on misplaced toilets.
+  - Pinned Quest `Accept` / `Decline` / `Complete` buttons outside the scrollable text box in `panel_politics.lua` with viewport-clamped scroll heights so Step 4's `Accept` button and its highlight box are always visible and pixel-accurate at every UI scale.
+  - Stopped caching background `'owner'` highlights in `interface_highlight.lua` (fixes Step 20 Migration tab highlight) and redirected hidden Map-room button highlights in `panel_modes.lua` to the Map button.
+  - `step_023` now accepts expanding the train chassis on either the left or right side.
+
+### Day-1 Worker Attendance & First-Session QoL
+- **Clear Off-Duty Status & Mid-Shift Hire Fix (`UI/building/work.lua`, `agents/states/work.lua`):** Off-duty employees now read **`off duty (next shift HH:00)`** instead of misleadingly saying `"absent (shift not started)"`, and workers hired mid-shift (like Day 0 at `10:00`) no longer show a false 2-hour red lateness bar.
+- **On-Time Shift Attendance & Starter Wages (`agents/every_rules.lua`, `game.lua`, `agents/states/work.lua`):** Awake idle workers (`sit`/`idle_wait`/`walk`) now head to work on time down to `C.min_energy` (keeping 70 energy for sleepers), starter workshops begin with `500` coins so workers don't silently quit unpaid on Day 1 afternoon, and unpaid quits now display a clear warning notification.
+- **Speed-Button Sync, Modals, Hotkeys & macOS Polish (`panel_top.lua`, `game_events.lua`, `panel_msg.lua`, `origins.lua`, `notify.lua`, `main.lua`, `menu_main.lua`):**
+  - Top-bar speed buttons now auto-sync silently to `S.gamespeed`, and `M.pause()`/`Space` always enforce `S.gamespeed = 0`.
+  - Properly `require`d `panel_journey_event` in `game_events.lua` and blocked both keyboard speed hotkeys and speed-button clicks while a Journey Event or Welcome modal is open.
+  - Added a clickable **Close** button (plus `Enter`/`Space` dismiss without unpausing) on the Welcome popup, deferred the Founding Charter toast until after the Welcome popup closes, and made toast wrappers click-through.
+  - Fixed Left `Ctrl+C`/`Ctrl+V` (preserving building selection when entering demolition mode), added macOS `Cmd+F/C/V` support, fixed `Alt+Enter` per-frame flicker, added Directory window-resize clamping & Map-room jump-back, fixed `bad_col` on urgent Crisis text, fixed `toggle_edict` over-cap revocation, smoothed boosted Engine fuel bars (`engine_max_time`), gated `engine_t3`/`engine_t4` lights on `is_engine_started`, hid the vanilla launch popup on New Game, and pointed `Report a Bug` links to GitHub Issues.
+
+---
+
 ## [2.2.1] — Dynamic Night Lighting & Launch Polish
 
 ### Atmospheric Dynamic 2D Lighting (All 24 Superstructure & Locomotive Buildings)

@@ -1,5 +1,5 @@
 diff --git a/UI/building/engine.lua b/UI/building/engine.lua
-index 8affd51..0ed81b5 100644
+index 8affd51..52ad9e1 100644
 --- a/UI/building/engine.lua
 +++ b/UI/building/engine.lua
 @@ -1,6 +1,7 @@
@@ -34,7 +34,7 @@ index 8affd51..0ed81b5 100644
 -    c_fuel:set_current_drawbar('time', b.engine_time or 0, b.p.engine.engine_time)
 -    c_fuel:set_str('time', string.format('%s / %s', time.format_duration(b.engine_time or 0), time.format_duration(b.p.engine.engine_time)))
 +    local cur_t = b.engine_time or 0
-+    local max_t = math.max(b.p.engine.engine_time or 1, cur_t)
++    local max_t = math.max(b.engine_max_time or b.p.engine.engine_time or 1, cur_t)
 +    c_fuel:set_current_drawbar('time', cur_t, max_t)
 +    c_fuel:set_str('time', string.format('%s / %s', time.format_duration(cur_t), time.format_duration(max_t)))
      

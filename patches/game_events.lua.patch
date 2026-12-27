@@ -1,13 +1,15 @@
 diff --git a/game_events.lua b/game_events.lua
-index 534aabb..8ac8d8b 100644
+index 534aabb..87ba508 100644
 --- a/game_events.lua
 +++ b/game_events.lua
-@@ -27,9 +27,12 @@ local panel_movement = require 'UI.in_game.panel_train.panel_train'
+@@ -27,9 +27,14 @@ local panel_movement = require 'UI.in_game.panel_train.panel_train'
  local panel_research = require 'UI.in_game.panel_research'
  local panel_right = require 'UI.in_game.right_bot.panel_right'
  local panel_mission = require 'UI.in_game.right_top.panel_mission'
 +local panel_directory = require 'UI.in_game.panel_directory'
++local panel_journey_event = require 'UI.in_game.panel_journey_event'
 +local settings_clipboard = require 'build.settings_clipboard'
++local last_selected_before_ctrl = nil
  local status_problem_panel = require 'UI.in_game.top_left.status_problem_panel'
  local bg_events = require 'bg.bg_events'
  local debugbox = require 'libs.sa_debug.debugbox'
@@ -15,7 +17,17 @@ index 534aabb..8ac8d8b 100644
  -- local light = require 'render.light'
  local agents_render = require 'render.agents_render'
  local train_engine_chassis = require 'render.train_engine_chassis'
-@@ -537,15 +540,6 @@ function M.event_keypressed(key, scancode, isrepeat)
+@@ -532,20 +537,16 @@ function M.event_keypressed(key, scancode, isrepeat)
+ 
+     if scancode == 'f11' then         
+         page_settings_game.toggle_fullscreen()
++    elseif (scancode == 'return' or scancode == 'kpenter') and not isrepeat
++        and (love.keyboard.isScancodeDown('lalt') or love.keyboard.isScancodeDown('ralt'))
++    then
++        page_settings_game.toggle_fullscreen()
++        return
+     end
+ 
      if (GAME.room == 'Game' or GAME.room == 'Map') then
  
          if APP_DEBUG then
@@ -31,7 +43,7 @@ index 534aabb..8ac8d8b 100644
              if GAME.room == 'Game'
                  and scancode == 'f6'
                  and not isrepeat
-@@ -564,6 +558,9 @@ function M.event_keypressed(key, scancode, isrepeat)
+@@ -564,6 +565,9 @@ function M.event_keypressed(key, scancode, isrepeat)
          if scancode == 'escape' then             
              if T.hide_UI_mode then CAMERA.toggle_hide_UI_mode(false)            
              elseif T.camera_freeze_mode then CAMERA.toggle_freeze_mode(false)    
@@ -41,29 +53,33 @@ index 534aabb..8ac8d8b 100644
              elseif GAME.room == 'Game' and status_problem_panel.clear_heatmaps() then
                  return
              elseif GAME.room == 'Map' and not GAME.paused then
-@@ -577,14 +574,49 @@ function M.event_keypressed(key, scancode, isrepeat)
+@@ -577,8 +581,57 @@ function M.event_keypressed(key, scancode, isrepeat)
          if not GAME.paused then 
  
              if APP_DEBUG then debugbox.event_keyreleased(key, scancode, isrepeat) end
 +
-+            -- QoL hotkeys: F2 / Ctrl+F = Train Directory, Ctrl+C / Ctrl+V = copy/paste
-+            -- selected building settings, [ / ] = cycle same building type.
++            -- QoL hotkeys: F2 / Ctrl+F (or Cmd+F on macOS) = Train Directory,
++            -- Ctrl/Cmd+C / Ctrl/Cmd+V = copy/paste selected building settings, [ / ] = cycle same building type.
 +            -- Checked before sandbox_mode so F2 doesn't double-fire Freeplay human spawn.
 +            local ctrl_down = love.keyboard.isScancodeDown('lctrl') or love.keyboard.isScancodeDown('rctrl')
++                or love.keyboard.isScancodeDown('lgui') or love.keyboard.isScancodeDown('rgui')
 +            if GAME.room == 'Game' and not isrepeat then
++                local selected_b = (T.selected and T.selected.object_type == 'building') and T.selected
++                    or (last_selected_before_ctrl and HST.is_exist(last_selected_before_ctrl) and last_selected_before_ctrl)
++                    or nil
 +                if scancode == 'f2' or (ctrl_down and scancode == 'f') then
 +                    panel_directory.toggle()
 +                    return
-+                elseif ctrl_down and scancode == 'c' and T.selected and T.selected.object_type == 'building' then
-+                    if settings_clipboard.copy(T.selected) then
++                elseif ctrl_down and scancode == 'c' and selected_b then
++                    if settings_clipboard.copy(selected_b) then
 +                        NOTIFY.new(LI.qol_copied_notify, 'info')
 +                    end
 +                    return
-+                elseif ctrl_down and scancode == 'v' and T.selected and T.selected.object_type == 'building' then
-+                    local ok, err = settings_clipboard.paste(T.selected)
++                elseif ctrl_down and scancode == 'v' and selected_b then
++                    local ok, err = settings_clipboard.paste(selected_b)
 +                    if ok then
 +                        NOTIFY.new(LI.qol_pasted_notify, 'info')
-+                        require('UI.building.panel_b').show(T.selected.id)
++                        require('UI.building.panel_b').show(selected_b.id)
 +                    else
 +                        NOTIFY.new(LI[err] or tostring(err), 'error')
 +                    end
@@ -77,27 +93,48 @@ index 534aabb..8ac8d8b 100644
 +                end
 +            end
 +
++            -- Welcome/info modal ('msg'): allow Enter or Space to close it cleanly without unpausing,
++            -- and block speed/action hotkeys behind it.
++            if GAME.room == 'Game' and GAME.game_state == 'msg' then
++                if (scancode == 'return' or scancode == 'kpenter' or scancode == 'space') and not isrepeat then
++                    GAME.change_mode()
++                end
++                return
++            end
++
              if S.is_sandbox_mode then sandbox_mode.event_keypressed(key, scancode, isrepeat) end
              
--            if (scancode == '1' or scancode == '2' or scancode == '3' or scancode == '4') and not (GAME.game_state == 'building' or GAME.game_state == 'ghost') then 
--                panel_top.button_released(scancode)                
--
--            elseif scancode == 'space' and T.changing_region ~= 'coming' and T.changing_region ~= 'leaving' then 
--                panel_top.button_released('space')           
--                
 +            local event_modal_open = panel_journey_event and panel_journey_event.is_open and panel_journey_event.is_open()
-+            if not event_modal_open then
-+                if (scancode == '1' or scancode == '2' or scancode == '3' or scancode == '4') and not (GAME.game_state == 'building' or GAME.game_state == 'ghost') then 
-+                    panel_top.button_released(scancode)                
-+
-+                elseif scancode == 'space' and T.changing_region ~= 'coming' and T.changing_region ~= 'leaving' then 
-+                    panel_top.button_released('space')           
-+                    
-+                end
-             end
++            if event_modal_open then
++                return
++            end
+             if (scancode == '1' or scancode == '2' or scancode == '3' or scancode == '4') and not (GAME.game_state == 'building' or GAME.game_state == 'ghost') then 
+                 panel_top.button_released(scancode)                
  
-             if not T.hide_UI_mode and not T.camera_freeze_mode then                 
-@@ -706,6 +738,10 @@ end
+@@ -680,6 +733,9 @@ function M.event_keypressed(key, scancode, isrepeat)
+                 panel_build.handle_build_hotkey()
+ 
+             elseif scancode == 'lctrl' then 
++                if T.selected and T.selected.object_type == 'building' then
++                    last_selected_before_ctrl = T.selected
++                end
+                 GAME.change_mode('demolition') 
+ 
+             elseif scancode == 'lalt' then 
+@@ -696,6 +752,12 @@ function M.event_keyreleased(key, scancode, isrepeat)
+ 
+     if GAME.game_state == 'demolition' and scancode == 'lctrl' then 
+         GAME.change_mode()                        
++        if last_selected_before_ctrl and HST.is_exist(last_selected_before_ctrl) then
++            HST.select_object(last_selected_before_ctrl)
++        end
++        last_selected_before_ctrl = nil
++    elseif scancode == 'lctrl' then
++        last_selected_before_ctrl = nil
+     elseif GAME.game_state == 'freeze' and scancode == 'lalt' then 
+         GAME.change_mode()
+     elseif GAME.game_state == 'priority' and scancode == PRIORITY_MODE_SCANCODE then
+@@ -706,6 +768,10 @@ end
  local ui_should_update = false
  
  function M.event_update(dt)
@@ -108,3 +145,22 @@ index 534aabb..8ac8d8b 100644
      mouse_cursor.event_update()
  
      ui_update_cooldown = ui_update_cooldown - dt
+@@ -724,10 +790,6 @@ function M.event_update(dt)
+ 
+     if APP_DEBUG then debugbox.event_update(dt) end
+ 
+-    if (love.keyboard.isScancodeDown('lalt') or love.keyboard.isScancodeDown('ralt')) and love.keyboard.isScancodeDown('return') then        
+-        page_settings_game.toggle_fullscreen()            
+-    end
+-
+     if GAME.room == 'Intro' then
+         GAME.intro_update(dt)
+         return
+@@ -836,6 +898,7 @@ function M.event_resize(w, h)
+     page_save.event_resize()
+     page_credits.event_resize()    
+     page_more.event_resize()
++    if panel_directory.event_resize then panel_directory.event_resize() end
+     -- Обновляем панели для текущей страницы
+     if GAME.page == 'load' then page_load.event_resize()
+     elseif GAME.page == 'save' then page_save.event_resize()

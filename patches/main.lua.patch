@@ -1,5 +1,5 @@
 diff --git a/main.lua b/main.lua
-index 465fd29..cf1570a 100644
+index 465fd29..c26d85d 100644
 --- a/main.lua
 +++ b/main.lua
 @@ -1,330 +1,424 @@
@@ -384,8 +384,8 @@ index 465fd29..cf1570a 100644
 +local profiler, lovebird, debug
 +if APP_DEBUG then profiler = require 'libs.sa_profiler'	 end
 +
-+SURVEY_URL = 'https://forms.gle/DCfJenvhaMD8YooL6'
-+BUG_URL = 'https://forms.gle/xK9LCGeGwDriC1TR6'
++SURVEY_URL = 'https://github.com/brabsmit/steel-artery-overhaul/issues'
++BUG_URL = 'https://github.com/brabsmit/steel-artery-overhaul/issues'
 +
 +local function telemetry_enabled()
 +    return TELEMETRY ~= false

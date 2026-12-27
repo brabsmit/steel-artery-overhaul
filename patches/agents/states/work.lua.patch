@@ -1,5 +1,5 @@
 diff --git a/agents/states/work.lua b/agents/states/work.lua
-index ebed2c0..7214639 100644
+index ebed2c0..23123d6 100644
 --- a/agents/states/work.lua
 +++ b/agents/states/work.lua
 @@ -21,11 +21,12 @@ local price_policy = require 'build.price_policy'
@@ -16,6 +16,15 @@ index ebed2c0..7214639 100644
  end
  
  local function refresh_comfortable_workplace_status(a, b, is_inside)
+@@ -72,7 +73,7 @@ local function fire(a)
+ end
+ 
+ local function hire(a, b, shift_index)
+-    a.holdings.workplace = {id = b.id, shift = shift_index}
++    a.holdings.workplace = {id = b.id, shift = shift_index, hired_at = S and S.game_time or 0}
+     table.insert(b.employees[shift_index], a.id)
+     build_runtime_lists.on_employee_added(b, shift_index, a.work_state)
+     status_runtime.touch(b)
 @@ -83,6 +84,12 @@ function M.try_claim_workplace(a, b, preferred_shift)
          return false
      end
@@ -55,7 +64,20 @@ index ebed2c0..7214639 100644
      fire(a)
      invariant_hooks.check_agent(a, 'work.resign_after_becoming_rich')
      return true
-@@ -425,6 +446,9 @@ function M.dismiss_employee(a, settle_salary, workplace_id)
+@@ -233,6 +254,12 @@ local function pay_salary(a)
+                 a.last_work = b.p.title
+                 a.last_workplace_id = b.id
+                 nps.add_status(a, 'dont_like_work')
++                if NOTIFY then
++                    local agent_name = generated_names.get_agent_full_name(a)
++                    local building_name = (b and b.p and b.p.title) or tostring(b.id)
++                    local msg_tpl = (LI and LI.resigned_unpaid) or '%s quit %s because the workshop ran out of coins for wages!'
++                    NOTIFY.new(string.format(msg_tpl, agent_name, building_name), 'warning')
++                end
+                 clear_workplace_context_before_fire(a)
+                 fire(a)
+                 return false
+@@ -425,6 +452,9 @@ function M.dismiss_employee(a, settle_salary, workplace_id)
          pay_salary(a)
      end
  

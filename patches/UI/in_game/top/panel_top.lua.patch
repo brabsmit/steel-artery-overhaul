@@ -1,5 +1,5 @@
 diff --git a/UI/in_game/top/panel_top.lua b/UI/in_game/top/panel_top.lua
-index a7f2b1b..3155fab 100644
+index a7f2b1b..8356be2 100644
 --- a/UI/in_game/top/panel_top.lua
 +++ b/UI/in_game/top/panel_top.lua
 @@ -1,6 +1,11 @@
@@ -14,35 +14,164 @@ index a7f2b1b..3155fab 100644
  local icon_atlas = require 'UI.icon_atlas'
  
  local last_speed = 1
-@@ -93,10 +98,26 @@ local c_panel = SA_UI.zero('center', 'top', nil, nil, C.offset)
+@@ -23,10 +28,18 @@ local c_panel = SA_UI.zero('center', 'top', nil, nil, C.offset)
+         b_pause:add_event('hovered_tooltip', function() MT.set_tip(pause_tooltip, b_pause.id) end)
+         b_pause:add_event('unhovered_tooltip', function() MT.unset_tip(b_pause.id) end)
+ 
++        local function is_event_modal_open()
++            local ok_je, je_ui = pcall(require, 'UI.in_game.panel_journey_event')
++            return ok_je and je_ui and je_ui.is_open and je_ui.is_open()
++        end
++
+         local b_speed1 = SA_UI.icon_button()
+         icon_atlas.set_ui_icon(b_speed1, 'x1')
+         b_speed1:set_selectable(true)
+-        b_speed1:add_event('selected', function() S.gamespeed = C.gamespeed[2] last_speed = 1 end)
++        b_speed1:add_event('selected', function()
++            if is_event_modal_open() then b_pause:select(true) return end
++            S.gamespeed = C.gamespeed[2] last_speed = 1
++        end)
+         local speed1_tooltip = SA_UI.panel()
+         speed1_tooltip:set_padding(C.panel_gap, C.panel_gap, C.panel_gap, C.panel_gap)
+             local t_speed1_tooltip = SA_UI.text()
+@@ -39,7 +52,10 @@ local c_panel = SA_UI.zero('center', 'top', nil, nil, C.offset)
+         local b_speed2 = SA_UI.icon_button()
+         icon_atlas.set_ui_icon(b_speed2, 'x2')
+         b_speed2:set_selectable(true)
+-        b_speed2:add_event('selected', function() S.gamespeed = C.gamespeed[3] last_speed = 2 end)
++        b_speed2:add_event('selected', function()
++            if is_event_modal_open() then b_pause:select(true) return end
++            S.gamespeed = C.gamespeed[3] last_speed = 2
++        end)
+         local speed2_tooltip = SA_UI.panel()
+         speed2_tooltip:set_padding(C.panel_gap, C.panel_gap, C.panel_gap, C.panel_gap)
+             local t_speed2_tooltip = SA_UI.text()
+@@ -52,7 +68,10 @@ local c_panel = SA_UI.zero('center', 'top', nil, nil, C.offset)
+         local b_speed3 = SA_UI.icon_button()
+         icon_atlas.set_ui_icon(b_speed3, 'x3')
+         b_speed3:set_selectable(true)
+-        b_speed3:add_event('selected', function() S.gamespeed = C.gamespeed[4] last_speed = 3 end)
++        b_speed3:add_event('selected', function()
++            if is_event_modal_open() then b_pause:select(true) return end
++            S.gamespeed = C.gamespeed[4] last_speed = 3
++        end)
+         local speed3_tooltip = SA_UI.panel()
+         speed3_tooltip:set_padding(C.panel_gap, C.panel_gap, C.panel_gap, C.panel_gap)
+             local t_speed3_tooltip = SA_UI.text()
+@@ -65,7 +84,10 @@ local c_panel = SA_UI.zero('center', 'top', nil, nil, C.offset)
+         local b_speed4 = SA_UI.icon_button()
+         icon_atlas.set_ui_icon(b_speed4, 'x4')
+         b_speed4:set_selectable(true)
+-        b_speed4:add_event('selected', function() S.gamespeed = C.gamespeed[5] last_speed = 4 end)
++        b_speed4:add_event('selected', function()
++            if is_event_modal_open() then b_pause:select(true) return end
++            S.gamespeed = C.gamespeed[5] last_speed = 4
++        end)
+         local speed4_tooltip = SA_UI.panel()
+         speed4_tooltip:set_padding(C.panel_gap, C.panel_gap, C.panel_gap, C.panel_gap)
+             local t_speed4_tooltip = SA_UI.text()
+@@ -92,16 +114,97 @@ local c_panel = SA_UI.zero('center', 'top', nil, nil, C.offset)
+         c_time:add_event('unhovered', function() MT.unset_tip(c_time.id) end)
  
          c_row1:add_children(b_pause, b_speed1, b_speed2, b_speed3, b_speed4, c_time)
- 
++        c_row1:update()
++
++    local top_bar_w = c_row1.w
++    local dir_btn_w = math.floor(top_bar_w * 0.34)
++    local tele_btn_w = math.max(80, top_bar_w - dir_btn_w - C.element_gap)
++
 +    local b_directory = SA_UI.small_button()
++    b_directory:set_auto_text_width(false)
++    b_directory:set_size(dir_btn_w, C.small_button_h, dir_btn_w, C.small_button_h)
 +    b_directory:set_text(LI.directory_button)
 +    b_directory:add_event('released', function()
 +        panel_directory.toggle()
 +    end)
 +
++    local c_tele_tooltip = SA_UI.panel()
++    c_tele_tooltip:set_padding(C.panel_gap, C.panel_gap, C.panel_gap, C.panel_gap)
++        local t_tele_tooltip = SA_UI.text_long()
++        t_tele_tooltip:set_text(LI.top_telemetry_default, nil, nil, nil, nil, C.wraplimit_long)
++    c_tele_tooltip:add_children(t_tele_tooltip)
++    c_tele_tooltip:hide(true)
++
 +    local b_telemetry = SA_UI.small_button()
++    b_telemetry:set_auto_text_width(false)
++    b_telemetry:set_size(tele_btn_w, C.small_button_h, tele_btn_w, C.small_button_h)
 +    b_telemetry:set_text(LI.top_telemetry_default)
 +    b_telemetry:add_event('released', function()
 +        panel_directory.show('governance')
 +    end)
++    b_telemetry:add_event('hovered_tooltip', function() MT.set_tip(c_tele_tooltip, b_telemetry.id) end)
++    b_telemetry:add_event('unhovered_tooltip', function() MT.unset_tip(b_telemetry.id) end)
 +
++    -- Stack Directory + Season/Empire telemetry cleanly below c_region at exact c_row1.w width
++    -- so the top HUD never widens into the top-right Missions box or overflows Map route panels.
 +    local c_top_bar = SA_UI.zero()
 +    c_top_bar:set_behaviour('h', nil, C.element_gap)
-+    c_top_bar:add_children(c_row1, b_directory, b_telemetry)
-+
++    c_top_bar:set_size(top_bar_w, C.small_button_h, top_bar_w, C.small_button_h)
++    c_top_bar:add_children(b_directory, b_telemetry)
+ 
      local c_region = panel_top_train.init()
      c_region:set_size(c_row1.w, nil, nil, nil)
  
 -c_panel:add_children(c_row1, c_region)
-+c_panel:add_children(c_top_bar, c_region)
++c_panel:add_children(c_row1, c_region, c_top_bar)
  c_panel:hide(true)
  
++local function truncate_for_width(text, max_px)
++    if not text or text == '' then return '' end
++    local font = (B and B.fonts and B.fonts.XS_light) or (love and love.graphics and love.graphics.getFont and love.graphics.getFont())
++    if not font or not font.getWidth then return text end
++    local limit = math.max(24, (max_px or 160) - C.small_button_padding_hor * 2)
++    if font:getWidth(text) <= limit then return text end
++    local ell = '...'
++    local lo, hi = 1, #text
++    while lo < hi do
++        local mid = math.floor((lo + hi + 1) / 2)
++        if font:getWidth(text:sub(1, mid) .. ell) <= limit then
++            lo = mid
++        else
++            hi = mid - 1
++        end
++    end
++    return text:sub(1, lo) .. ell
++end
++
  local function set_panel_centered()
-@@ -110,36 +131,67 @@ local function refresh_panel_position()
+-    if c_panel.x_anchor ~= 'center' or c_panel.y_anchor ~= 'top' or c_panel.y_offset ~= C.offset then
+-        c_panel:set_pos('center', 'top', nil, 0, C.offset)
++    -- Keep the top HUD cleanly centered when room exists, or slide left to avoid colliding
++    -- with the top-right Missions/Tutorial panel at narrower widths or higher UI scales.
++    local win_w = (love and love.graphics and love.graphics.getWidth) and love.graphics.getWidth() or 1920
++    local bar_w = c_panel.w or top_bar_w
++    local ideal_x = math.floor((win_w - bar_w) / 2)
++    local ok_pm, pm = pcall(require, 'UI.in_game.right_top.panel_mission')
++    local right_limit = win_w - C.offset
++    if ok_pm and pm and pm.return_rectangle then
++        local mx, my, mw, mh = pm.return_rectangle()
++        if mx and mw and mw > 0 and mx > bar_w + C.offset * 2 then
++            right_limit = math.min(right_limit, mx - C.offset)
++        end
++    end
++    local left_limit = C.offset
++    local ok_sp, sp = pcall(require, 'UI.in_game.top_left.status_problem_panel')
++    if ok_sp and sp and sp.return_rectangle then
++        local sx, sy, sw = sp.return_rectangle()
++        if sx and sw and sw > 0 then
++            left_limit = math.max(left_limit, sx + sw + C.offset)
++        end
++    end
++    local target_x = ideal_x
++    if target_x + bar_w > right_limit then
++        target_x = math.max(left_limit, right_limit - bar_w)
++    end
++    if c_panel.x ~= target_x or c_panel.y ~= C.offset then
++        c_panel:set_pos(target_x, C.offset)
+     end
+     c_panel:update()
+ end
+@@ -110,36 +213,75 @@ local function refresh_panel_position()
      set_panel_centered()
  end
  
@@ -52,22 +181,30 @@ index a7f2b1b..3155fab 100644
 +local function sync_speed_buttons()
 +    if syncing_speed_ui or not S or not C or type(C.gamespeed) ~= 'table' then return end
 +    local cur = S.gamespeed or 0
-+    local target_idx = 1
++    local target_idx = nil
 +    for i = 1, #speed_buttons do
 +        if C.gamespeed[i] == cur then
 +            target_idx = i
 +            break
 +        end
 +    end
++    -- Ignore non-standard/unknown speeds instead of forcing pause (R4-4 L4).
++    if not target_idx then return end
 +    local target_btn = speed_buttons[target_idx]
 +    if target_btn and not target_btn.selected then
 +        syncing_speed_ui = true
-+        target_btn:select(true)
++        -- Update selection state directly without firing click sounds (R4-4 L5).
++        for i = 1, #speed_buttons do
++            speed_buttons[i].selected = (i == target_idx)
++        end
++        c_row1.chosen_element = target_btn
++        if target_idx > 1 then last_speed = target_idx - 1 end
 +        syncing_speed_ui = false
 +    end
 +end
 +
  function M.button_released(scancode)
++    if is_event_modal_open() then return end
      if scancode == 'space' then
 -        if S.gamespeed == 0 then
 +        if (S.gamespeed or 0) == 0 then
@@ -114,7 +251,7 @@ index a7f2b1b..3155fab 100644
  end
  
  function M.refresh_locale()
-@@ -154,11 +206,56 @@ function M.refresh_locale()
+@@ -154,11 +296,61 @@ function M.refresh_locale()
      end
  end
  
@@ -132,10 +269,10 @@ index a7f2b1b..3155fab 100644
 +        last_hud_refresh_t = now_t
 +        local blocked_count = #panel_directory.get_blocked_buildings()
 +        if blocked_count > 0 then
-+            b_directory:set_text(string.format(LI.directory_button_alert, blocked_count))
++            b_directory:set_text(truncate_for_width(string.format(LI.directory_button_alert, blocked_count), dir_btn_w))
 +            b_directory:set_text_color({love.math.colorFromBytes(245, 160, 120)})
 +        else
-+            b_directory:set_text(LI.directory_button)
++            b_directory:set_text(truncate_for_width(LI.directory_button, dir_btn_w))
 +            b_directory:set_text_color(C.UI_colors.text)
 +        end
 +
@@ -148,16 +285,21 @@ index a7f2b1b..3155fab 100644
 +        for _, pr in ipairs(protocols.PROTOCOLS) do
 +            if protocols.is_active(pr.id) then active_prot = pr.name break end
 +        end
-+        local tele_text
++        local tele_full
++        local tele_short
 +        if active_crisis then
 +            local dleft = wonder.get_active_crisis_days_left and wonder.get_active_crisis_days_left() or 0
-+            tele_text = string.format('[CRISIS %dd] %s | %s D%d', dleft, active_crisis.name, cur_season.name, seasons.get_day_in_season())
++            tele_full = string.format('[CRISIS %dd] %s | %s D%d', dleft, active_crisis.name, cur_season.name, seasons.get_day_in_season())
++            tele_short = string.format('[CRISIS %dd] %s', dleft, active_crisis.name)
 +        elseif active_prot then
-+            tele_text = string.format('%s D%d | %s | [!] %s', cur_season.name, seasons.get_day_in_season(), cur_tier.name, active_prot)
++            tele_full = string.format('%s D%d | %s | [!] %s', cur_season.name, seasons.get_day_in_season(), cur_tier.name, active_prot)
++            tele_short = string.format('%s D%d | [!] %s', cur_season.name, seasons.get_day_in_season(), active_prot)
 +        else
-+            tele_text = string.format('%s D%d | %s | %s', cur_season.name, seasons.get_day_in_season(), cur_tier.name, cur_wave.name)
++            tele_full = string.format('%s D%d | %s | %s', cur_season.name, seasons.get_day_in_season(), cur_tier.name, cur_wave.name)
++            tele_short = string.format('%s D%d | %s', cur_season.name, seasons.get_day_in_season(), cur_tier.name)
 +        end
-+        b_telemetry:set_text(tele_text)
++        b_telemetry:set_text(truncate_for_width(tele_short, tele_btn_w))
++        t_tele_tooltip:set_text(tele_full, nil, nil, nil, nil, C.wraplimit_long)
 +        if active_crisis then
 +            b_telemetry:set_text_color({love.math.colorFromBytes(255, 110, 100)})
 +        elseif active_prot or (cur_season.id == 'winter' and not seasons.is_train_warmed()) or cur_tier.id == 'outlaw' then

@@ -50,21 +50,13 @@ c_panel:set_size(panel_w, nil, panel_w, nil)
     c_tabs:set_behaviour('h', nil, C.element_gap)
 
         local b_tab_blocked = SA_UI.small_button()
-        b_tab_blocked:set_selectable(true)
         local b_tab_buildings = SA_UI.small_button()
-        b_tab_buildings:set_selectable(true)
         local b_tab_citizens = SA_UI.small_button()
-        b_tab_citizens:set_selectable(true)
         local b_tab_logistics = SA_UI.small_button()
-        b_tab_logistics:set_selectable(true)
         local b_tab_governance = SA_UI.small_button()
-        b_tab_governance:set_selectable(true)
         local b_tab_empire = SA_UI.small_button()
-        b_tab_empire:set_selectable(true)
         local b_tab_endgame = SA_UI.small_button()
-        b_tab_endgame:set_selectable(true)
         local b_citizen_filter = SA_UI.small_button()
-        b_citizen_filter:set_selectable(true)
         b_citizen_filter:hide(true)
 
     c_tabs:add_children(b_tab_blocked, b_tab_buildings, b_tab_citizens, b_tab_logistics, b_tab_governance, b_tab_empire, b_tab_endgame, b_citizen_filter)
@@ -162,6 +154,9 @@ end
 local function jump_to(obj)
     if not obj or not HST.is_exist(obj) then return end
     M.hide()
+    if GAME and GAME.room ~= 'Game' then
+        GAME.change_room('Game')
+    end
     HST.select_object(obj)
     CAMERA.show(obj)
 end
@@ -481,7 +476,6 @@ function M.refresh()
             local active = governance.is_edict_active(e.id)
             local btn = SA_UI.small_button()
             btn:set_size(panel_w - C.panel_padding * 2 - 12, nil, panel_w - C.panel_padding * 2 - 12, nil)
-            btn:set_selectable(true)
             btn:select(active)
             btn:set_text(string.format('%s %s — %s', active and '[ACTIVE]' or '[OFF]', e.name, e.desc), nil, 'left')
             if active then btn:set_text_color(ok_col) end
@@ -557,7 +551,6 @@ function M.refresh()
         local exp_on = charters.is_express_enabled()
         local b_exp = SA_UI.small_button()
         b_exp:set_size(panel_w - C.panel_padding * 2 - 12, nil, panel_w - C.panel_padding * 2 - 12, nil)
-        b_exp:set_selectable(true)
         b_exp:select(exp_on)
         b_exp:set_text(string.format(LI.empire_express_btn,
             exp_on and 'ACTIVE' or 'OFF', 45 * tier_sum, dcount), nil, 'left')
@@ -574,7 +567,6 @@ function M.refresh()
         c_tax_row:set_behaviour('h', nil, C.element_gap)
         for _, tier in ipairs(empire.TAX_TIERS) do
             local b_tier = SA_UI.small_button()
-            b_tier:set_selectable(true)
             b_tier:select(cur_tier.id == tier.id)
             b_tier:set_text(tier.label)
             local tid = tier.id
@@ -714,7 +706,7 @@ function M.refresh()
             local t_acr = SA_UI.text_long()
             t_acr:set_text(string.format('[URGENT — %d DAYS LEFT] %s is pressuring the continent! Resolve now for +25%% Hero Bonus.',
                 wonder.get_active_crisis_days_left(), active_cr.name))
-            t_acr:set_text_color(bad_col)
+            t_acr:set_text_color(C.UI_colors.decrease)
             c_list:add_children(t_acr)
         end
         for _, cr in ipairs(wonder.CRISES) do
@@ -752,21 +744,36 @@ function M.is_open()
     return not c_panel.hidden
 end
 
-function M.show(tab)
-    if tab then current_tab = tab end
-    -- Clamp scrollable list height dynamically to the current viewport so the
-    -- header & Close button never clip off-screen at smaller windowed resolutions or high UI scale.
-    if love and love.graphics and love.graphics.getHeight then
+local function apply_viewport_clamp()
+    if love and love.graphics and love.graphics.getHeight and love.graphics.getWidth then
         local scale = (C and tonumber(C.runtime_UIscale)) or (SETTINGS and tonumber(SETTINGS.UIscale)) or 1
         if scale <= 0 then scale = 1 end
+        local win_w = love.graphics.getWidth()
+        local win_h = love.graphics.getHeight()
+        local clamped_w = math.max(360, math.min(panel_w, win_w - 40))
+        c_panel:set_size(clamped_w, nil, clamped_w, nil)
+        local inner_w = clamped_w - C.panel_padding * 2
+        c_list:set_size(inner_w, nil, inner_w, nil)
         local chrome_h = math.floor(180 * scale)
-        local avail_h = math.floor(love.graphics.getHeight() - chrome_h)
+        local avail_h = math.floor(win_h - chrome_h)
         local min_h = math.min(list_h, math.max(120, math.floor(140 * scale)))
         local clamped_h = math.max(min_h, math.min(list_h, avail_h))
         c_list:set_scrolling(clamped_h)
     end
+end
+
+function M.show(tab)
+    if tab then current_tab = tab end
+    apply_viewport_clamp()
     c_panel:hide(false)
     M.refresh()
+end
+
+function M.event_resize()
+    if M.is_open() then
+        apply_viewport_clamp()
+        c_panel:update()
+    end
 end
 
 function M.hide()

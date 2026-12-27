@@ -1,8 +1,8 @@
 diff --git a/UI/building/production.lua b/UI/building/production.lua
-index 3fb8427..a25d837 100644
+index 3fb8427..0c076bd 100644
 --- a/UI/building/production.lua
 +++ b/UI/building/production.lua
-@@ -21,9 +21,67 @@ c_production:set_behaviour('v', nil, C.panel_gap)
+@@ -21,9 +21,66 @@ c_production:set_behaviour('v', nil, C.panel_gap)
      local t_production_progress_title = SA_UI.h3()    
  
      local w = C.wraplimit_short - C.icon_wh - C.element_gap
@@ -14,7 +14,6 @@ index 3fb8427..a25d837 100644
 +    c_production_controls:set_behaviour('v', nil, C.element_gap)
 +
 +        local b_pause = SA_UI.small_button()
-+        b_pause:set_selectable(true)
 +        b_pause:set_text(LI.production_pause)
 +
 +        local c_limit_header = SA_UI.zero()
@@ -72,7 +71,7 @@ index 3fb8427..a25d837 100644
  c_production:hide(true)
  
  function M.init() return c_production end 
-@@ -150,7 +208,14 @@ end
+@@ -150,7 +207,14 @@ end
  
  function M.event_update()
      local b = T.selected

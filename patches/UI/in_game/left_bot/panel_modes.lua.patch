@@ -1,0 +1,48 @@
+diff --git a/UI/in_game/left_bot/panel_modes.lua b/UI/in_game/left_bot/panel_modes.lua
+index 476fd59..da0f019 100644
+--- a/UI/in_game/left_bot/panel_modes.lua
++++ b/UI/in_game/left_bot/panel_modes.lua
+@@ -397,25 +397,34 @@ function M.every_minute(force_refresh)
+     status_problem_panel.every_minute(force_refresh)
+ end
+ 
++local function return_button_or_map_rect(button)
++    if button and not button.hidden then
++        return button.x, button.y, button.w, button.h
++    end
++    if GAME and GAME.room == 'Map' and b_map and not b_map.hidden then
++        return b_map.x, b_map.y, b_map.w, b_map.h
++    end
++end
++
+ function M.return_rectangle(name)
+     if name == 'wiki' then
+-        return b_wiki.x, b_wiki.y, b_wiki.w, b_wiki.h
++        return return_button_or_map_rect(b_wiki)
+     elseif name == 'build' then
+-        return b_build.x, b_build.y, b_build.w, b_build.h
++        return return_button_or_map_rect(b_build)
+     elseif name == 'demolish' then
+-        return b_demolish.x, b_demolish.y, b_demolish.w, b_demolish.h
++        return return_button_or_map_rect(b_demolish)
+     elseif name == 'freeze' then
+-        return b_freeze.x, b_freeze.y, b_freeze.w, b_freeze.h
++        return return_button_or_map_rect(b_freeze)
+     elseif name == 'priority' then
+-        return b_priority.x, b_priority.y, b_priority.w, b_priority.h
++        return return_button_or_map_rect(b_priority)
+     elseif name == 'research' then
+-        return b_research.x, b_research.y, b_research.w, b_research.h
++        return return_button_or_map_rect(b_research)
+     elseif name == 'stats' then
+-        return b_train.x, b_train.y, b_train.w, b_train.h
++        return return_button_or_map_rect(b_train)
+     elseif name == 'train' then
+-        return b_train.x, b_train.y, b_train.w, b_train.h
++        return return_button_or_map_rect(b_train)
+     elseif name == 'politics' then
+-        return b_politics.x, b_politics.y, b_politics.w, b_politics.h
++        return return_button_or_map_rect(b_politics)
+     elseif name == 'map' then
+         return b_map.x, b_map.y, b_map.w, b_map.h
+     elseif name == 'map_legend' and not b_legend.hidden then

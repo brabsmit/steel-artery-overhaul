@@ -1,0 +1,14 @@
+diff --git a/UI/in_main_menu/menu_main.lua b/UI/in_main_menu/menu_main.lua
+index 8fa3c97..831191d 100644
+--- a/UI/in_main_menu/menu_main.lua
++++ b/UI/in_main_menu/menu_main.lua
+@@ -19,6 +19,9 @@ local function close_changelog()
+     if menu_bot.hide_changelog then
+         menu_bot.hide_changelog()
+     end
++    if menu_bot.hide_welcome then
++        menu_bot.hide_welcome()
++    end
+ end
+ 
+ local c_logo = SA_UI.zero('left', 'top', 0, C.x_menu, C.x_menu)

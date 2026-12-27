@@ -77,6 +77,23 @@ end
 
 -- Called when a save finishes loading: grants legacy pre-v2.0 saves past Day 3
 -- a one-time 2-day grace window to sign a Founding Charter, and prompts Day-1 players.
+function M.maybe_prompt_charter()
+    if not S then return end
+    local st = ensure_state()
+    if st.selected_id or not M.can_choose() or st.prompted_day1 then return end
+    -- Defer until the Welcome popup ('msg') is closed so the toast doesn't cover it.
+    if GAME and GAME.game_state == 'msg' then return end
+    st.prompted_day1 = true
+    if NOTIFY then
+        if S.is_sandbox_mode then
+            NOTIFY.new('Founding Charter available! Press F2 -> Governance to sign your Rail Baron Charter anytime in Freeplay.', 'info')
+        else
+            local max_day = st.grace_until_day or M.MAX_SELECT_DAY
+            NOTIFY.new(string.format('Founding Charter available! Press F2 -> Governance to sign your Rail Baron Charter by Day %d.', max_day), 'info')
+        end
+    end
+end
+
 function M.on_game_loaded()
     if not S then return end
     local day = math.floor((S.game_time or 0) / 1440) + 1
@@ -85,17 +102,7 @@ function M.on_game_loaded()
     if was_missing and not st.selected_id and day > M.MAX_SELECT_DAY and not S.is_sandbox_mode then
         st.grace_until_day = day + 2
     end
-    if not st.selected_id and M.can_choose() and not st.prompted_day1 then
-        st.prompted_day1 = true
-        if NOTIFY then
-            if S.is_sandbox_mode then
-                NOTIFY.new('Founding Charter available! Press F2 -> Governance to sign your Rail Baron Charter anytime in Freeplay.', 'info')
-            else
-                local max_day = st.grace_until_day or M.MAX_SELECT_DAY
-                NOTIFY.new(string.format('Founding Charter available! Press F2 -> Governance to sign your Rail Baron Charter by Day %d.', max_day), 'info')
-            end
-        end
-    end
+    M.maybe_prompt_charter()
 end
 
 function M.every_day()

@@ -1,0 +1,15 @@
+diff --git a/data/game_modes/campaign/game.lua b/data/game_modes/campaign/game.lua
+index 2176712..e6bdeef 100644
+--- a/data/game_modes/campaign/game.lua
++++ b/data/game_modes/campaign/game.lua
+@@ -187,8 +187,8 @@ M.tutorial = {}
+ 
+ M.start_chassis = {'chassis_t1'}
+ M.start_buildings = {
+-    construction_workshop = {{49, 56, coins = M.cart_capacity * 2}},
+-    loaders_workshop = {{46, 56, coins = M.cart_capacity * 2}},
++    construction_workshop = {{49, 56, coins = 500}},
++    loaders_workshop = {{46, 56, coins = 500}},
+ }
+ M.starter = {53, 53, storage = deepcopy(defaults.starter_storage)}
+ M.start_agents = {

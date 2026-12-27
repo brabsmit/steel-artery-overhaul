@@ -1,0 +1,37 @@
+diff --git a/light/build_light.lua b/light/build_light.lua
+index 0e03418..4f03920 100644
+--- a/light/build_light.lua
++++ b/light/build_light.lua
+@@ -80,6 +80,9 @@ local function add_sources(b, descriptor)
+     
+     for i, ld in ipairs(light_list) do
+         local is_off = not is_time_active(ld.work_time)
++        if b.p and b.p.type == 'engine' and not b.is_engine_started then
++            is_off = true
++        end
+         local light_w = ld.w or 0
+         local light_id = L.set_source({
+             layer = ld.layer,
+@@ -96,7 +99,7 @@ local function add_sources(b, descriptor)
+             off = is_off,
+         })
+         data.light_ids[i] = {id = light_id, work_time = ld.work_time, quad = ld.quad}
+-        if ld.work_time then
++        if ld.work_time or (b.p and b.p.type == 'engine') then
+             data.has_work_time_lights = true
+         end
+         if ld.quad then
+@@ -172,10 +175,13 @@ function M.every_minute(b)
+     if is_light_disabled_state(b) then return end
+     local employee_override_off = (b.p.type == 'cabin' and not cabin_uniq.is_have_all_employees(b))
+         or (components.is_research(b) and not research_uniq.is_have_any_employee(b))
++        or (b.p.type == 'engine' and not b.is_engine_started)
+     for _, light_data in ipairs(data.light_ids) do
+         if light_data.work_time then
+             local should_be_off = not is_time_active(light_data.work_time) or employee_override_off
+             L.set_source({id = light_data.id, off = should_be_off})
++        elseif b.p.type == 'engine' then
++            L.set_source({id = light_data.id, off = not b.is_engine_started})
+         end
+     end
+ end

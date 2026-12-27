@@ -5,7 +5,7 @@
 	"contentfolder"		"<REPO_ROOT>\\dist\\SteelArtery-Overhaul"
 	"previewfile"		"<REPO_ROOT>\\workshop\\preview.jpg"
 	"visibility"		"2"
-	"title"		"Steel Artery: Grand Rail-Empire Overhaul (v2.0.0)"
-	"description"		"A 17-phase community overhaul for Steel Artery: Train City Builder (v1.0.6). Adds 25 new/revived buildings, 19 unlocked research lines, 5-stage Imperial Sovereign Wonder & Infinite Prestige endgame, 4-Season climate cycle, Dynamic Supply/Demand City Markets, Spatial Carriage Districts, Citizen Veterancy & Traits, 3 Political Factions, Imperial Standing tiers & Favors, Rail Depot Tier I-III upgrades, 4 Founding Charters, Frostpunk-style Emergency Protocols, 18 Rail Journey Events, and major pacing, QoL, and bug fixes. See README.txt inside the downloaded Workshop folder and double-click Install Overhaul.bat to install cleanly without touching your Steam files."
-	"changenote"		"v2.0.0 Initial Release — Phases 1-17 complete (25 new/revived buildings, Grand Endgame, Seasons, Dynamic Markets, Carriage Districts, Political Factions, Imperial Standing & Favors, Citizen Veterancy & Traits, Founding Charters, Emergency Protocols, Live Top-Bar Telemetry, 18 Journey Events)."
+	"title"		"Steel Artery: Grand Rail-Empire Overhaul (v2.3.0)"
+	"description"		"A 17-phase community overhaul for Steel Artery: Train City Builder (v1.0.6) with 25 handcrafted buildings, dynamic 2D night lighting, 19 unlocked research lines, 5-stage Imperial Sovereign Wonder & Living Crises endgame, 4-Season climate, Dynamic Markets, Carriage Districts, Citizen Veterancy & Traits, 3 Political Factions, Imperial Standing & Favors, Rail Depots I-III, 4 Founding Charters, Emergency Protocols, 18 Journey Events, and major UX/tutorial/QoL fixes. Download the 1-click SteelArtery-Overhaul-Setup-v2.3.0.exe from GitHub Releases to install cleanly without touching your Steam files."
+	"changenote"		"v2.3.0 — First-session UX, tutorial soft-lock fixes, multi-row build submenus, zero-overlap top-bar HUD, Day-1 worker attendance QoL, and clickable Directory tabs/toggles."
 }

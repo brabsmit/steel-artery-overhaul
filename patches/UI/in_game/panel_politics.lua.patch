@@ -1,8 +1,40 @@
 diff --git a/UI/in_game/panel_politics.lua b/UI/in_game/panel_politics.lua
-index f157b90..8fa0ac5 100644
+index f157b90..bbb5049 100644
 --- a/UI/in_game/panel_politics.lua
 +++ b/UI/in_game/panel_politics.lua
-@@ -568,7 +568,7 @@ local function show_quest(quest)
+@@ -120,10 +120,13 @@ panel:set_size(C.wraplimit_long, C.wraplimit_long, nil, nil)
+             left_box:set_scrolling(C.wraplimit_long, true)
+             left_box:set_radiobox(true, true)
+ 
+-            local right_box = SA_UI.zero()
+-            right_box:set_behaviour('v', nil, C.panel_gap)
+-            right_box:set_scrolling(C.wraplimit_long)
+-            right_box:set_padding(nil, 20, nil, C.panel_padding)
++            local right_col = SA_UI.zero()
++            right_col:set_behaviour('v', nil, C.panel_gap)
++            right_col:set_padding(nil, 20, nil, C.panel_padding)
++
++                local right_box = SA_UI.zero()
++                right_box:set_behaviour('v', nil, C.panel_gap)
++                right_box:set_scrolling(C.wraplimit_long)
+ 
+                 local t_quest_title = SA_UI.h1()
+                 t_quest_title:set_text(nil, nil, nil, nil, nil, wraplimit)
+@@ -187,9 +190,11 @@ panel:set_size(C.wraplimit_long, C.wraplimit_long, nil, nil)
+ 
+                 c_buttons:add_children(b_accept, b_complete_right, b_refuse, b_show_on_map)
+ 
+-            right_box:add_children(t_quest_title, t_quest_desc, t_task_line, t_time_left, t_reward_line, t_penalty_line, t_decline_penalty_line, c_buttons)
++                right_box:add_children(t_quest_title, t_quest_desc, t_task_line, t_time_left, t_reward_line, t_penalty_line, t_decline_penalty_line)
++
++            right_col:add_children(right_box, c_buttons)
+ 
+-        row:add_children(left_box, right_box)
++        row:add_children(left_box, right_col)
+ 
+     c_quests_content:add_children(c_tabs_group, row)
+ 
+@@ -568,7 +573,7 @@ local function show_quest(quest)
  
      local has_location = quest.target_x and quest.target_y
  
@@ -11,3 +43,31 @@ index f157b90..8fa0ac5 100644
  
      if quest.state == 'new' then
          c_buttons:hide(false)
+@@ -767,10 +772,27 @@ function M.event_update()
+     end
+ end
+ 
++local function clamp_politics_scroll_heights()
++    if love and love.graphics and love.graphics.getHeight then
++        local scale = (C and tonumber(C.runtime_UIscale)) or (SETTINGS and tonumber(SETTINGS.UIscale)) or 1
++        if scale <= 0 then scale = 1 end
++        local win_h = love.graphics.getHeight()
++        local base_h = C.wraplimit_long
++        -- Reserve room for section header, quest tabs, pinned Accept/Decline buttons, and margins.
++        local avail_left = math.floor(win_h - 190 * scale)
++        local avail_right = math.floor(win_h - 245 * scale)
++        local left_h = math.max(140, math.min(base_h, avail_left))
++        local right_h = math.max(120, math.min(math.floor(base_h - 50 * scale), avail_right))
++        left_box:set_scrolling(left_h, true)
++        right_box:set_scrolling(right_h)
++    end
++end
++
+ function M.refresh()
+     sync_section_availability()
+ 
+     if GAME.game_state == 'politics' and panel.hidden then
++        clamp_politics_scroll_heights()
+         panel:hide(false)
+         local selected_quest = selected_quest_id and S.quests[selected_quest_id] or nil
+         if selected_quest then

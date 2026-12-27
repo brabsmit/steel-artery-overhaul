@@ -1,13 +1,13 @@
 ﻿<#
 .SYNOPSIS
-  Builds the v2.0.0 Steam Workshop upload bundle, ready-to-run SteamCMD VDF,
-  and companion release ZIP archive for Steel Artery: Grand Rail-Empire Overhaul.
+  Builds the release upload bundle, ready-to-run SteamCMD VDF,
+  standalone Windows GUI Setup EXE, and companion release ZIP archive for Steel Artery: Grand Rail-Empire Overhaul.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts\package_workshop.ps1
 #>
 param(
-    [string]$ModVersion = '2.2.1',
+    [string]$ModVersion = '2.3.0',
     [string]$GameVersion = '1.0.6',
     [string]$PublishedFileId = '',
     [string]$Visibility = '2'

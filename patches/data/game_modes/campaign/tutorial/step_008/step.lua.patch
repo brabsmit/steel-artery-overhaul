@@ -1,17 +1,11 @@
 diff --git a/data/game_modes/campaign/tutorial/step_008/step.lua b/data/game_modes/campaign/tutorial/step_008/step.lua
-index 6a274a9..96125c8 100644
+index 6a274a9..9969ba8 100644
 --- a/data/game_modes/campaign/tutorial/step_008/step.lua
 +++ b/data/game_modes/campaign/tutorial/step_008/step.lua
-@@ -9,12 +9,6 @@ return {
-             state = {
-                 'builded',
-             },
--            tile = {
--                {
--                    45,
--                    56,
--                },
--            },
+@@ -23,4 +23,4 @@ return {
+             type = 'interface_text',
          },
      },
-     strings = {
+-}
++}
+\ No newline at end of file

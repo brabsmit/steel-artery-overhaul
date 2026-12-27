@@ -1,5 +1,5 @@
 diff --git a/MISSIONS.lua b/MISSIONS.lua
-index 22577bf..9a937e9 100644
+index 22577bf..ef8515e 100644
 --- a/MISSIONS.lua
 +++ b/MISSIONS.lua
 @@ -269,7 +269,7 @@ local function clear_checklist_transient_done()
@@ -37,6 +37,24 @@ index 22577bf..9a937e9 100644
  function M.skip_tutorial()
      if not S or S.tutorial_is ~= true then return end
  
+@@ -675,7 +685,7 @@ local function is_building_state_requirement_satisfied(title, check, count_key,
+ 
+     if check.tile then
+         for _, tile in ipairs(check.tile) do
+-            local b = BUILD.get_b_o_f(tile[1], tile[2])
++            local b = (title == 'frame' and BUILD.get_frame or BUILD.get_b_o_f)(tile[1], tile[2])
+             if not b or b.p.title ~= title or not check_building_props(b, check) then
+                 return false
+             end
+@@ -733,7 +743,7 @@ local function is_buildings_check_done(buildings_check, count_scope)
+             if subcheck.tile then
+                 -- проверка на конкретных тайлах
+                 for _, tile in ipairs(subcheck.tile) do
+-                    local b = BUILD.get_b_o_f(tile[1], tile[2])
++                    local b = (check_title == 'frame' and BUILD.get_frame or BUILD.get_b_o_f)(tile[1], tile[2])
+                     if not b or b.p.title ~= check_title or not check_building_props(b, subcheck) then
+                         is_done = false
+                         return
 @@ -850,7 +860,12 @@ function M.is_checklist_item_done(item, index)
      end
      if item.complete_task then

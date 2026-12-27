@@ -1,0 +1,34 @@
+diff --git a/UI/in_game/tutorial/panel_msg.lua b/UI/in_game/tutorial/panel_msg.lua
+index cce1fe9..7581705 100644
+--- a/UI/in_game/tutorial/panel_msg.lua
++++ b/UI/in_game/tutorial/panel_msg.lua
+@@ -19,7 +19,17 @@ panel:set_size(C.wraplimit_short, nil, nil, nil)
+     t_close_hint:set_hide_inheritance(false)
+     t_close_hint:hide(true)
+ 
+-panel:add_children(t_title, t_body, t_warning, t_body_after_warning, t_close_hint)
++    local b_close = SA_UI.small_button()
++    b_close:set_text(LI.changelog_close or 'Close')
++    b_close:add_event('released', function()
++        if GAME and GAME.game_state == 'msg' then
++            GAME.change_mode()
++        else
++            panel:hide(true)
++        end
++    end)
++
++panel:add_children(t_title, t_body, t_warning, t_body_after_warning, t_close_hint, b_close)
+ panel:hide(true)
+ 
+ local function split_last_paragraph(text)
+@@ -79,6 +89,10 @@ function M.refresh()
+     else
+         if panel.hidden then return end
+         panel:hide(true)
++        local ok_o, origins = pcall(require, 'train.origins')
++        if ok_o and origins and origins.maybe_prompt_charter then
++            origins.maybe_prompt_charter()
++        end
+     end
+ end
+ 

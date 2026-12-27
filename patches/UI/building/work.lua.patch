@@ -1,5 +1,5 @@
 diff --git a/UI/building/work.lua b/UI/building/work.lua
-index b24ebe4..eb2ac18 100644
+index b24ebe4..aa4b018 100644
 --- a/UI/building/work.lua
 +++ b/UI/building/work.lua
 @@ -307,11 +307,29 @@ function M.show()
@@ -34,7 +34,7 @@ index b24ebe4..eb2ac18 100644
              end
              c_employees:add_children(c_shift_employees)
              c_employees.shifts[i] = c_shift_employees     
-@@ -335,7 +353,8 @@ end
+@@ -335,17 +353,26 @@ end
  local function get_reason(a)
      local b = S.buildings[a.holdings.workplace.id]
      if shift_module.get_current_shift(b) == a.holdings.workplace.shift then        
@@ -44,7 +44,26 @@ index b24ebe4..eb2ac18 100644
          elseif a.activity_state == 'sleep' then return LI.reason_sleep
          elseif a.activity_state == 'dying' then return LI.reason_dying
          elseif a.activity_state == 'dead' then return LI.reason_dead           
-@@ -367,20 +386,29 @@ function M.event_update()
+         end
+     else
++        local ws = b and b.p and b.p.work and b.p.work.shifts and b.p.work.shifts[a.holdings.workplace.shift]
++        if ws and ws[1] then
++            local tpl = (LI and LI.reason_next_shift) or 'next shift %02d:00'
++            return string.format(tpl, ws[1] % 24)
++        end
+         return LI.reason_not_my_shift
+     end
+ end
+ 
+-local function get_work_state_text(a)
++local function get_work_state_text(a, is_current_shift)
++    if a.work_state == 'away' and not is_current_shift then
++        return (LI and LI.work_state_off_duty) or 'off duty'
++    end
+     local key = a.work_state and ('work_state_' .. a.work_state) or nil
+     return key and LI[key] or LI.work_state_unknown or '?'
+ end
+@@ -367,48 +394,69 @@ function M.event_update()
  
      for i, shift_slot in ipairs(c_employees.shifts) do -- идем по сменам
          for j = 1, b.p.work.max_employees do -- идем по сотрудникам
@@ -81,7 +100,21 @@ index b24ebe4..eb2ac18 100644
                  
                  local work_shift = b.p.work.shifts[i]                                       
                  local current_value, late_value = 0, 0
-@@ -392,23 +420,25 @@ function M.event_update()
+                 local duration = TIME.diff(work_shift[1],  work_shift[2])
++                local is_cur_shift = (shift_module.get_current_shift(b) == i)
+ 
+                 if a.work_started_time then
+                     late_value = TIME.diff(work_shift[1], a.work_started_time)
++                    -- Do not show a false red "late" bar when the worker was hired mid-shift (e.g. Day 0 at 10:00).
++                    local hired_at = a.holdings and a.holdings.workplace and a.holdings.workplace.hired_at
++                    if hired_at and S and S.game_time and (S.game_time - hired_at) < duration * 60 then
++                        local hired_h = (hired_at % 1440) / 60
++                        local hired_offset = TIME.diff(work_shift[1], hired_h)
++                        if hired_offset > 0 and hired_offset < duration then
++                            late_value = math.max(0, late_value - hired_offset)
++                        end
++                    end
+                     current_value = late_value + TIME.diff(a.work_started_time, TIME.get_current_hours())      
                  end
  
                  if current_value >= duration then current_value = duration end -- если время смены превысило бар
@@ -89,8 +122,9 @@ index b24ebe4..eb2ac18 100644
 +                work_shift_bar.set_progress(b_agent, current_value, duration, late_value)
                  
 -                work_shift_bar.set_text_color(shift_slot.children[j], C.UI_colors.target)
+-                local work_state_text = get_work_state_text(a)
 +                work_shift_bar.set_text_color(b_agent, C.UI_colors.target)
-                 local work_state_text = get_work_state_text(a)
++                local work_state_text = get_work_state_text(a, is_cur_shift)
                  local reason = get_reason(a)                
                  if reason then
 -                    work_shift_bar.set_text(shift_slot.children[j], generated_names.get_agent_full_name(a)..'\n'..work_state_text..' ('..reason..')')

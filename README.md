@@ -2,7 +2,7 @@
   <img src="workshop/preview.jpg" alt="Steel Artery: Grand Rail-Empire Overhaul" width="840">
 </p>
 
-<h1 align="center">Steel Artery: Grand Rail-Empire Overhaul (v2.2.1)</h1>
+<h1 align="center">Steel Artery: Grand Rail-Empire Overhaul (v2.3.0)</h1>
 
 <p align="center">
   <strong>Open-source community overhaul &amp; modding foundation for <em>Steel Artery: Train City Builder</em> (v1.0.6, LÖVE 11.5)</strong>
@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-2.2.1-brightgreen.svg" alt="Version 2.2.1"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-2.3.0-brightgreen.svg" alt="Version 2.3.0"></a>
   <img src="https://img.shields.io/badge/Base%20Game-Steam%20v1.0.6-orange.svg" alt="Base Game v1.0.6">
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-Welcome-brightgreen.svg" alt="PRs Welcome"></a>
 </p>
@@ -29,7 +29,7 @@ This project is an **open-source, clean-room community overhaul** that fixes the
 
 Your original Steam installation is **never modified**, and overhaul saves live in a separate folder (`%APPDATA%\LOVE\Steel Artery Train City Builder`) so your vanilla saves stay completely safe.
 
-1. Download **`SteelArtery-Overhaul-Setup-v2.2.1.exe`** from **[GitHub Releases](https://github.com/brabsmit/steel-artery-overhaul/releases/latest)** and double-click it.
+1. Download **`SteelArtery-Overhaul-Setup-v2.3.0.exe`** from **[GitHub Releases](https://github.com/brabsmit/steel-artery-overhaul/releases/latest)** and double-click it.
 2. Confirm your auto-detected Steam folder and click **Install Overhaul**.
    - Automatically verifies your Steam v1.0.6 base `.exe` SHA-256 hash, applies and verifies all 268 overhaul files into `%LOCALAPPDATA%\Steel Artery - Overhaul`, bundles LÖVE 11.5, copies `sa_path_native.dll` from your Steam install for full-speed C++ pathfinding, and creates clean **Desktop & Start Menu shortcuts** (no `.bat` files or console windows).
 3. Click **Launch Overhaul** (or double-click the **Steel Artery - Overhaul** Desktop shortcut)!
@@ -38,14 +38,18 @@ To uninstall anytime, use **Windows Settings → Installed Apps** (or run the **
 
 ---
 
-## Screenshots (v2.2.1 In-Game — Integrated Train Art & Dynamic Night Lighting)
+## Screenshots (v2.3.0 In-Game — Integrated Train Art & Dynamic Night Lighting)
 
 | Full 3-Story Integrated Train Metropolis (Day) | Dreadnought Prow & Dynamic Night Lighting (22:30) |
 |---|---|
 | ![Full Integrated Train](workshop/screenshots/01_grand_train.png) | ![Dreadnought Night](workshop/screenshots/06_dreadnought_night.png) |
-| **Dreadnought Bridge III, Chassis III & Leviathan Engine IV (Day)** | **Governance, Standing & Factions (`F2`)** |
+
+| Dreadnought Bridge III, Chassis III & Leviathan Engine IV (Day) | Governance, Standing & Factions (`F2`) |
+|---|---|
 | ![Dreadnought Prow](workshop/screenshots/05_dreadnought_prow.png) | ![Governance](workshop/screenshots/02_governance_directory.png) |
-| **Sovereign Wonder & Living Continental Crises** | **18 Handcrafted Rail Journey Events** |
+
+| Sovereign Wonder & Living Continental Crises | 18 Handcrafted Rail Journey Events |
+|---|---|
 | ![Endgame Crises](workshop/screenshots/03_endgame_crises.png) | ![Journey Event](workshop/screenshots/04_journey_event.png) |
 
 ---
@@ -103,8 +107,8 @@ See **[CONTRIBUTING.md](CONTRIBUTING.md)** for guides on adding buildings, resea
 
 | Path | Tracked in Git? | Purpose |
 |---|---|---|
-| `overlay/` | Yes | 127 brand-new original overhaul Lua modules, building/research packages, probes, and 25 custom pixel-art PNG sprites |
-| `patches/` | Yes | 141 unified `.patch` diffs applied cleanly to the Steam v1.0.6 baseline |
+| `overlay/` | Yes | Brand-new original overhaul Lua modules, building/research packages, probes, and 25 handcrafted pixel-art PNG sprites |
+| `patches/` | Yes | Unified `.patch` diffs applied cleanly to the Steam v1.0.6 baseline |
 | `scripts/` | Yes | Dev setup (`setup_dev.ps1`), patch exporter (`export_patches.ps1`), builder (`build.ps1`), packager (`package_workshop.ps1`), release gate (`verify_release.ps1`), and end-user installer/uninstaller |
 | `workshop/` | Yes | Banner art, Steam Community Guide BBCode, release & SteamCMD VDF guide |
 | `extracted/` | Ignored | Local pristine unpack of your Steam `.exe` (never edit) |

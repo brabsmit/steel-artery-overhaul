@@ -133,12 +133,14 @@ end
 function M.toggle_edict(id)
     if not EDICTS_BY_ID[id] then return false, 'edict_invalid' end
     local st = ensure_state()
-    M.enforce_edict_cap()
+    -- Handle turning OFF an active edict before enforcing cap so revoking doesn't drop two edicts.
     if st.active_edicts[id] then
         st.active_edicts[id] = nil
         remove_edict_from_order(st, id)
+        M.enforce_edict_cap()
         return true, false
     end
+    M.enforce_edict_cap()
     if M.get_active_edict_count() >= M.get_max_active_edicts() then
         return false, 'edict_max_active'
     end

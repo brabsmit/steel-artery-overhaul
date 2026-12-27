@@ -1,0 +1,20 @@
+diff --git a/libs/sa_UI/notify.lua b/libs/sa_UI/notify.lua
+index b2212cc..97bfc07 100644
+--- a/libs/sa_UI/notify.lua
++++ b/libs/sa_UI/notify.lua
+@@ -2,6 +2,7 @@ local M = {}
+ 
+ local c_notification = SA_UI.zero('center', 'top', C.notify_depth, 0, C.notify_y)
+ c_notification:set_behaviour(nil, nil, C.element_gap)
++c_notification:disable(true, false, true)
+ 
+ --- @param type? string Type of notification.
+ --- | 'info' #default
+@@ -14,6 +15,7 @@ function M.new(text, type, duration)
+     local c_wrapper = SA_UI.zero()
+     c_wrapper:set_size(C.wraplimit_long + C.panel_gap * 2, nil, nil, nil)
+     c_wrapper:set_behaviour('h', 'center', 0)
++    c_wrapper:disable(true, false, true)
+     c_wrapper:vanish(duration, true, true)
+     
+     local l_notification = SA_UI.text_long()    

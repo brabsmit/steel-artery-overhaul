@@ -1,0 +1,155 @@
+diff --git a/UI/in_game/panel_build/menu.lua b/UI/in_game/panel_build/menu.lua
+index 2948958..3f314fd 100644
+--- a/UI/in_game/panel_build/menu.lua
++++ b/UI/in_game/panel_build/menu.lua
+@@ -63,6 +63,17 @@ c_tools:set_behaviour('h')
+ c_tools:set_radiobox(true)
+ c_tools:hide(true)
+ 
++local MAX_SUBMENU_ROW_ITEMS = 8
++
++local function unselect_submenu_buttons(c_submenu, keep_btn)
++    if not c_submenu or not c_submenu.all_buttons then return end
++    for _, btn in ipairs(c_submenu.all_buttons) do
++        if btn ~= keep_btn and btn.selected then
++            btn:select(false)
++        end
++    end
++end
++
+ --  при переходе в игру
+ function M.init()
+     c_tools:destroy_children()        
+@@ -71,11 +82,11 @@ function M.init()
+ 
+     for k, menu in ipairs(D.buildings_index) do
+ 
+-        -- Подменю каждой категории
++        -- Подменю каждой категории (wraps into multiple rows so 16-17 buildings never clip off-screen)
+         local c_submenu
+         c_submenu = SA_UI.zero('left', 'bot', nil, C.offset, C.offset + C.bottom_menu_icon_wh + C.small_button_h)
+-        c_submenu:set_behaviour('h')                      
+-        c_submenu:set_radiobox(true)
++        c_submenu:set_behaviour('v', nil, 0)
++        c_submenu.all_buttons = {}
+         c_submenu:hide(true)
+             
+             -- Кнопки категорий
+@@ -84,7 +95,7 @@ function M.init()
+             b_menutype:set_text(LI[menu])
+             b_menutype:set_hotkey(k)
+             b_menutype:add_event('selected', function()                              
+-                c_submenu:unselect_radio()
++                unselect_submenu_buttons(c_submenu)
+                 if GAME.game_state == 'ghost' then 
+                     GAME.change_mode('building')
+                     require 'build.ghost'.destroy() 
+@@ -92,6 +103,7 @@ function M.init()
+                 c_submenu:hide(false) 
+             end)
+             b_menutype:add_event('unselected', function()                
++                unselect_submenu_buttons(c_submenu)
+                 c_submenu:hide(true)    
+             end)
+             b_menutype.c_submenu = c_submenu -- связываем кнопку и ее контейнер  
+@@ -104,13 +116,23 @@ function M.init()
+         -- c_tools:update()       
+             
+         -- Выбор здания в категории и его карточка
+-        for k2, title in ipairs(D[menu.."_index"]) do    
++        local items = D[menu.."_index"] or {}
++        local rows = {}
++        local row_count = math.max(1, math.ceil(#items / MAX_SUBMENU_ROW_ITEMS))
++        for r = 1, row_count do
++            local row = SA_UI.zero()
++            row:set_behaviour('h', nil, 0)
++            rows[r] = row
++        end
++        for k2, title in ipairs(items) do    
+ 
+             -- Виды построек в категории
+             local b_submenu = SA_UI.small_button()            
+             b_submenu:set_selectable(true)
+             b_submenu:set_text(building_text.get_name(title))
+-            b_submenu:set_hotkey(k2) 
++            if k2 <= 9 then
++                b_submenu:set_hotkey(k2)
++            end
+             b_submenu.building_title = title
+             building_buttons[title] = b_submenu
+             b_submenu:add_event('selected', function() 
+@@ -118,17 +140,26 @@ function M.init()
+                     b_submenu:select(false)
+                     return
+                 end
+-                c_submenu:unselect_radio()                
++                unselect_submenu_buttons(c_submenu, b_submenu)
+                 GAME.change_mode('ghost')
+                 require 'build.ghost'.create(title)                
+                 card.show(title)                    
+             end)                            
+             b_submenu:add_event('unselected', function() 
+-                require 'build.ghost'.destroy()                      
+-                card.hide() 
++                if not c_submenu.all_buttons then return end
++                local any_selected = false
++                for _, other in ipairs(c_submenu.all_buttons) do
++                    if other.selected then any_selected = true break end
++                end
++                if not any_selected then
++                    require 'build.ghost'.destroy()                      
++                    card.hide()
++                end
+             end)                             
+ 
+-            c_submenu:add_children(b_submenu)                                    
++            local row_idx = math.floor((k2 - 1) / MAX_SUBMENU_ROW_ITEMS) + 1
++            rows[row_idx]:add_children(b_submenu)
++            c_submenu.all_buttons[k2] = b_submenu
+             
+             b_submenu:add_event('hidden', function() card.hide() end)
+             b_submenu:add_event('destroyed', function() card.hide() end)
+@@ -136,6 +167,10 @@ function M.init()
+             b_submenu:add_event('hovered_tooltip', function() show_tooltip(title, b_submenu.id) end)
+             b_submenu:add_event('unhovered_tooltip', function() MT.unset_tip(b_submenu.id) end)
+         end
++        -- Stack upper rows above Row 1 so items 1..8 stay directly above the category bar.
++        for r = row_count, 1, -1 do
++            c_submenu:add_children(rows[r])
++        end
+     end
+ 
+     M.refresh_menu()
+@@ -146,8 +181,8 @@ function M.refresh_menu()
+         if submenu_button.building_category then
+             submenu_button:set_text(LI[submenu_button.building_category] or submenu_button.building_category)
+         end
+-        if submenu_button.c_submenu then
+-            for _, building_button in ipairs(submenu_button.c_submenu.children) do
++        if submenu_button.c_submenu and submenu_button.c_submenu.all_buttons then
++            for _, building_button in ipairs(submenu_button.c_submenu.all_buttons) do
+                 local b = D.buildings[building_button.building_title]
+                 building_button:set_text(building_text.get_name(building_button.building_title))
+                 building_button:disable(is_building_disabled(building_button.building_title, b))
+@@ -176,7 +211,7 @@ local function clear_category_selection()
+     if not category_button then return false end
+ 
+     if category_button.c_submenu then
+-        category_button.c_submenu:unselect_radio()
++        unselect_submenu_buttons(category_button.c_submenu)
+     end
+     category_button:select(false)
+ 
+@@ -214,9 +249,10 @@ function M.keyboard_number_released(i)
+     if not c_tools:get_radio() then
+         if c_tools.children[i] then c_tools.children[i]:select(true) end    
+     else 
+-        local child = c_tools:get_radio().c_submenu.children[i]
++        local buttons = c_tools:get_radio().c_submenu.all_buttons
++        local child = buttons and buttons[i]
+         if child and not child.disabled then        
+-            c_tools:get_radio().c_submenu.children[i]:select(true) 
++            child:select(true) 
+         end
+     end
+ end

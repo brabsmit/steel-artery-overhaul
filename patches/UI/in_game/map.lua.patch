@@ -1,5 +1,5 @@
 diff --git a/UI/in_game/map.lua b/UI/in_game/map.lua
-index 9b2f5a1..15ffeb1 100644
+index 9b2f5a1..16a5576 100644
 --- a/UI/in_game/map.lua
 +++ b/UI/in_game/map.lua
 @@ -15,6 +15,10 @@ local content_registry = require 'data.game_modes.content_registry'
@@ -116,7 +116,7 @@ index 9b2f5a1..15ffeb1 100644
          b_city_set_route:hide(false)
      end
  
-@@ -983,15 +1037,290 @@ c_city:set_size(C.wraplimit_long, C.wraplimit_long, nil, nil)
+@@ -983,15 +1037,289 @@ c_city:set_size(C.wraplimit_long, C.wraplimit_long, nil, nil)
          end
      end
  
@@ -203,7 +203,6 @@ index 9b2f5a1..15ffeb1 100644
 +        c_batch:add_children(t_batch)
 +        for _, opt in ipairs({10, 50, 100, 'max'}) do
 +            local b_opt = SA_UI.small_button()
-+            b_opt:set_selectable(true)
 +            b_opt:set_text(opt == 'max' and LI.trade_batch_max or ('x' .. tostring(opt)))
 +            if trade_batch == opt then b_opt:select(true) end
 +            b_opt:add_event('released', function()
@@ -407,7 +406,7 @@ index 9b2f5a1..15ffeb1 100644
          end
      end
  
-@@ -1024,6 +1353,8 @@ function M.show_city(cell, cell_idx)
+@@ -1024,6 +1352,8 @@ function M.show_city(cell, cell_idx)
  
      c_route_content:hide(true)
      c_politics_content:hide(true)

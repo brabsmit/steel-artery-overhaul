@@ -1,0 +1,15 @@
+diff --git a/UI/in_game/tutorial/interface_highlight.lua b/UI/in_game/tutorial/interface_highlight.lua
+index e13aca1..da010c3 100644
+--- a/UI/in_game/tutorial/interface_highlight.lua
++++ b/UI/in_game/tutorial/interface_highlight.lua
+@@ -371,7 +371,9 @@ function M.attach(x, y, w, h)
+     local owner, owner_bounds = find_rect_owner(rectangle)
+     if owner and owner_bounds then
+         add_owner_rectangle(owner, owner_bounds, rectangle)
+-        remember_attach_cache(cache_key, 'owner', owner)
++        -- Do not cache 'owner' matches so newly shown higher-depth elements (e.g. Migration tab)
++        -- are matched directly on subsequent frames instead of sticking to a background panel.
++        attach_cache[cache_key] = nil
+         return true
+     end
+ 

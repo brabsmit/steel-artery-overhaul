@@ -1,5 +1,5 @@
 diff --git a/build/runtime_lists.lua b/build/runtime_lists.lua
-index 0ca18ef..1f88e50 100644
+index 0ca18ef..9f20509 100644
 --- a/build/runtime_lists.lua
 +++ b/build/runtime_lists.lua
 @@ -36,6 +36,9 @@ local function ensure_tables()
@@ -20,7 +20,18 @@ index 0ca18ef..1f88e50 100644
      T.minute_buildings = {}
      T.minute_building_slots = {}
      T.minute_buildings_dirty = false
-@@ -620,6 +624,7 @@ function M.remove_building(b)
+@@ -187,6 +191,10 @@ local function has_timed_lights(p)
+ 
+     local light_list = building_visuals.get_visual_descriptor(p).lights
+     if light_list then
++        if p.type == 'engine' and #light_list > 0 then
++            timed_light_titles[p.title] = true
++            return true
++        end
+         for _, light_data in ipairs(light_list) do
+             if light_data.work_time then
+                 timed_light_titles[p.title] = true
+@@ -620,6 +628,7 @@ function M.remove_building(b)
      ensure_tables()
  
      if not b or not b.id then return end
@@ -28,7 +39,7 @@ index 0ca18ef..1f88e50 100644
  
      remove_from_list(T.runtime_buildings, T.runtime_building_slots, b.id)
      remove_from_list(T.problem_indicator_buildings, T.problem_indicator_building_slots, b.id)
-@@ -649,6 +654,7 @@ function M.refresh_building(b)
+@@ -649,6 +658,7 @@ function M.refresh_building(b)
      ensure_tables()
  
      if not b or not b.id then return end
@@ -36,7 +47,7 @@ index 0ca18ef..1f88e50 100644
  
      if not S or not S.buildings or S.buildings[b.id] ~= b then
          M.remove_building(b)
-@@ -746,6 +752,7 @@ function M.rebuild_all()
+@@ -746,6 +756,7 @@ function M.rebuild_all()
  
      T.minute_buildings_dirty = false
      T.building_visibility_revision = 1

@@ -21,7 +21,7 @@
   powershell -ExecutionPolicy Bypass -File scripts\package_mod.ps1 -ModVersion 1.1.0 -ExePath "C:\Program Files (x86)\Steam\steamapps\common\Steel Artery Train City Builder\Steel Artery Train City Builder.exe"
 #>
 param(
-    [string]$ModVersion = '2.2.1',
+    [string]$ModVersion = '2.3.0',
     [string]$GameVersion = '1.0.6',
     [string]$LoveVersion = '11.5',
     [string]$Dest = '',

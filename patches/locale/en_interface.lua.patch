@@ -1,5 +1,5 @@
 diff --git a/locale/en_interface.lua b/locale/en_interface.lua
-index 58d1f4d..27507ef 100644
+index 58d1f4d..02e199a 100644
 --- a/locale/en_interface.lua
 +++ b/locale/en_interface.lua
 @@ -25,6 +25,7 @@ return {
@@ -20,15 +20,29 @@ index 58d1f4d..27507ef 100644
      newgame_presets_no_side_quest_timer = 'No side-quest timer',
        newgame_presets_no_side_quest_timer_desc = 'Reserved for future side quests.',
        newgame_presets_map_standard_xxl = 'XXL',
-@@ -819,6 +823,7 @@ Corpses and waste can now be carried directly to the furnace without requiring i
+@@ -813,17 +817,21 @@ Corpses and waste can now be carried directly to the furnace without requiring i
+     work_state_waiting_for_extract = 'waiting for extraction start',
+     work_state_returning_to_workplace = 'returning to the workplace',
+     work_state_away = 'absent',
++    work_state_off_duty = 'off duty',
+     work_state_waiting_for_engine_start = 'waiting for engine start',
+     work_state_keep_engine_running = 'keeps the engine running',
+     work_state_manages_train = 'manages the train',
      work_state_researching = 'researching',
      work_state_spreading_propaganda = 'spreading propaganda',
      reason_rich = 'feels rich',
 +    resigned_rich = '%s quit %s because they got rich (%d coins)',
++    resigned_unpaid = '%s quit %s because the workshop ran out of coins for wages!',
      reason_fatigue = 'fatigue',
      reason_sleep = 'sleep',
      reason_dying = 'dying',
-@@ -863,6 +868,112 @@ Corpses and waste can now be carried directly to the furnace without requiring i
+     reason_dead = 'dead',
+     reason_not_my_shift = 'shift not started',
++    reason_next_shift = 'next shift %02d:00',
+     reason_out_not_allow = 'going outside is forbidden',
+     work_state_out = 'outside the train',
+     work_state_unknown = 'working',
+@@ -863,6 +871,112 @@ Corpses and waste can now be carried directly to the furnace without requiring i
      production_reason_no_employees = 'no employees',
      production_reason_no_resources = 'not enough resources',
      production_reason_no_space_for_products = 'no storage space for products',
@@ -141,7 +155,7 @@ index 58d1f4d..27507ef 100644
      production_manual = 'strength points',
      production_costs = 'Costs',
      production_products = 'Products',
-@@ -1038,6 +1149,7 @@ Corpses and waste can now be carried directly to the furnace without requiring i
+@@ -1038,6 +1152,7 @@ Corpses and waste can now be carried directly to the furnace without requiring i
      tutorial_hide = 'Hide tutorial %s',
      tutorial_show = 'Show tutorial %s',
      tutorial_skip = 'Skip tutorial',
@@ -149,7 +163,7 @@ index 58d1f4d..27507ef 100644
      quest_panel_hide = 'Hide quests',
      quest_panel_show = 'Show quests',
      dashboard_hide = 'Hide Summary %s',
-@@ -1113,7 +1225,63 @@ Corpses and waste can now be carried directly to the furnace without requiring i
+@@ -1113,7 +1228,63 @@ Corpses and waste can now be carried directly to the furnace without requiring i
      city_tab_route = 'Route',
      city_tab_politics = 'Politics',
      city_tab_trade = 'Trade',
@@ -213,7 +227,7 @@ index 58d1f4d..27507ef 100644
      city_btn_complete = 'Complete',
      city_btn_show_quest = 'Show quest',
      city_no_quests = 'No city quests',
-@@ -1133,7 +1301,7 @@ Corpses and waste can now be carried directly to the furnace without requiring i
+@@ -1133,7 +1304,7 @@ Corpses and waste can now be carried directly to the furnace without requiring i
      infinite_region_resources = 'Infinite resources in region',
      teleport_train = 'Press [F2] to teleport the train',
      change_region = 'Change region',

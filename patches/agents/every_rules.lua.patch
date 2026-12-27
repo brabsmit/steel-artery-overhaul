@@ -1,5 +1,5 @@
 diff --git a/agents/every_rules.lua b/agents/every_rules.lua
-index 496a261..526f850 100644
+index 496a261..55500cc 100644
 --- a/agents/every_rules.lua
 +++ b/agents/every_rules.lua
 @@ -181,9 +181,15 @@ function M.every_minute(a)
@@ -21,3 +21,19 @@ index 496a261..526f850 100644
          end
      elseif statuses.rich then
          nps.remove_status(a, 'rich')
+@@ -196,9 +202,12 @@ function M.every_minute(a)
+         nps.remove_status(a, 'fatigue')
+     end
+ 
+-    -- Прерываем занятие и идем на работу
+-    if a.activity_state == 'sit' or a.activity_state == 'idle_wait' or a.activity_state == 'sleep' or a.activity_state == 'walk' or (a.activity_state == 'use_service' and components.is_sleep_service(a.target)) then
+-        if needs.energy.value >= C.energy_to_interrupt_activity then
++    -- Прерываем занятие и идем на работу (awake idle workers leave on time down to C.min_energy;
++    -- sleeping workers still wait until C.energy_to_interrupt_activity so cabins stay meaningful).
++    if a.activity_state == 'sit' or a.activity_state == 'idle_wait' or a.activity_state == 'walk' or a.activity_state == 'sleep' or (a.activity_state == 'use_service' and components.is_sleep_service(a.target)) then
++        local is_sleeping = (a.activity_state == 'sleep') or (a.activity_state == 'use_service' and components.is_sleep_service(a.target))
++        local min_e = is_sleeping and C.energy_to_interrupt_activity or C.min_energy
++        if needs.energy.value >= min_e then
+             if a.holdings.workplace and shift.go_to_work(a) then
+                 if move.to_workplace(a) then return end
+             end
