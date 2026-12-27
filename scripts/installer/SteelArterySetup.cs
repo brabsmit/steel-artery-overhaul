@@ -18,14 +18,14 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Steel Artery: Grand Rail-Empire Overhaul Setup")]
 [assembly: AssemblyDescription("Standalone clean-room installer for Steel Artery: Grand Rail-Empire Overhaul")]
 [assembly: AssemblyProduct("Steel Artery: Grand Rail-Empire Overhaul")]
-[assembly: AssemblyVersion("2.2.0.0")]
-[assembly: AssemblyFileVersion("2.2.0.0")]
+[assembly: AssemblyVersion("2.2.1.0")]
+[assembly: AssemblyFileVersion("2.2.1.0")]
 
 namespace SteelArterySetup
 {
     static class Program
     {
-        public const string ModVersion = "2.2.0";
+        public const string ModVersion = "2.2.1";
         public const string GameVersion = "1.0.6";
         public const string RepoUrl = "https://github.com/brabsmit/steel-artery-overhaul";
         public const string ReleasesApiUrl = "https://api.github.com/repos/brabsmit/steel-artery-overhaul/releases/latest";

@@ -7,7 +7,7 @@
   powershell -ExecutionPolicy Bypass -File scripts\package_workshop.ps1
 #>
 param(
-    [string]$ModVersion = '2.2.0',
+    [string]$ModVersion = '2.2.1',
     [string]$GameVersion = '1.0.6',
     [string]$PublishedFileId = '',
     [string]$Visibility = '2'
@@ -71,9 +71,25 @@ $vdfContent = @"
 "@
 [System.IO.File]::WriteAllText($vdfOut, $vdfContent, (New-Object System.Text.UTF8Encoding($false)))
 
-# 4. Build standalone release ZIP for portable/manual installs
+# 4. Build standalone release ZIP for portable/manual installs (POSIX forward-slash entries)
 if (Test-Path $zipOut) { Remove-Item -Force $zipOut }
-Compress-Archive -Path $contentDir -DestinationPath $zipOut -CompressionLevel Optimal
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zipStream = [System.IO.File]::Open($zipOut, [System.IO.FileMode]::Create)
+try {
+    $archive = New-Object System.IO.Compression.ZipArchive($zipStream, [System.IO.Compression.ZipArchiveMode]::Create)
+    try {
+        $baseParent = Split-Path -Parent $contentDir
+        foreach ($f in (Get-ChildItem -LiteralPath $contentDir -Recurse -File)) {
+            $relEntry = ($f.FullName.Substring($baseParent.Length).TrimStart('\', '/')) -replace '\\', '/'
+            [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $f.FullName, $relEntry, [System.IO.Compression.CompressionLevel]::Optimal)
+        }
+    } finally {
+        $archive.Dispose()
+    }
+} finally {
+    $zipStream.Dispose()
+}
 
 # 5. Compile standalone single-file Windows GUI installer (.exe)
 $installerScript = Join-Path $PSScriptRoot 'build_installer.ps1'

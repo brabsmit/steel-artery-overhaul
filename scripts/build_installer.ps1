@@ -12,7 +12,7 @@
   powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1
 #>
 param(
-    [string]$ModVersion = '2.2.0',
+    [string]$ModVersion = '2.2.1',
     [string]$GameVersion = '1.0.6'
 )
 $ErrorActionPreference = 'Stop'

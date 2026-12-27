@@ -128,8 +128,8 @@ if ($SkipPackage) {
     exit 0
 }
 
-# 4. Repackage distribution bundle, ZIP, VDF, and SHA256SUMS.txt
-Write-Stage "4/5 Repackage v2.0.0 release artifacts"
+# 4. Repackage distribution bundle, Setup EXE, ZIP, VDF, and SHA256SUMS.txt
+Write-Stage "4/5 Repackage release artifacts"
 & (Join-Path $PSScriptRoot 'package_workshop.ps1')
 if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "package_workshop.ps1 failed (exit $LASTEXITCODE)" }
 

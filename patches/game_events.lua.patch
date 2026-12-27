@@ -1,5 +1,5 @@
 diff --git a/game_events.lua b/game_events.lua
-index 534aabb..5253cb3 100644
+index 534aabb..8ac8d8b 100644
 --- a/game_events.lua
 +++ b/game_events.lua
 @@ -27,9 +27,12 @@ local panel_movement = require 'UI.in_game.panel_train.panel_train'
@@ -41,7 +41,7 @@ index 534aabb..5253cb3 100644
              elseif GAME.room == 'Game' and status_problem_panel.clear_heatmaps() then
                  return
              elseif GAME.room == 'Map' and not GAME.paused then
-@@ -577,6 +574,38 @@ function M.event_keypressed(key, scancode, isrepeat)
+@@ -577,14 +574,49 @@ function M.event_keypressed(key, scancode, isrepeat)
          if not GAME.paused then 
  
              if APP_DEBUG then debugbox.event_keyreleased(key, scancode, isrepeat) end
@@ -79,8 +79,25 @@ index 534aabb..5253cb3 100644
 +
              if S.is_sandbox_mode then sandbox_mode.event_keypressed(key, scancode, isrepeat) end
              
-             if (scancode == '1' or scancode == '2' or scancode == '3' or scancode == '4') and not (GAME.game_state == 'building' or GAME.game_state == 'ghost') then 
-@@ -706,6 +735,10 @@ end
+-            if (scancode == '1' or scancode == '2' or scancode == '3' or scancode == '4') and not (GAME.game_state == 'building' or GAME.game_state == 'ghost') then 
+-                panel_top.button_released(scancode)                
+-
+-            elseif scancode == 'space' and T.changing_region ~= 'coming' and T.changing_region ~= 'leaving' then 
+-                panel_top.button_released('space')           
+-                
++            local event_modal_open = panel_journey_event and panel_journey_event.is_open and panel_journey_event.is_open()
++            if not event_modal_open then
++                if (scancode == '1' or scancode == '2' or scancode == '3' or scancode == '4') and not (GAME.game_state == 'building' or GAME.game_state == 'ghost') then 
++                    panel_top.button_released(scancode)                
++
++                elseif scancode == 'space' and T.changing_region ~= 'coming' and T.changing_region ~= 'leaving' then 
++                    panel_top.button_released('space')           
++                    
++                end
+             end
+ 
+             if not T.hide_UI_mode and not T.camera_freeze_mode then                 
+@@ -706,6 +738,10 @@ end
  local ui_should_update = false
  
  function M.event_update(dt)

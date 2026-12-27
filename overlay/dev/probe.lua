@@ -4731,7 +4731,6 @@ function M.update(dt)
                 .. ', dirty_water=' .. tostring(sandfilter_b.storage.dirty_water) .. ')')
             love.event.quit(0)
         elseif now >= sandfilter_deadline then
-        elseif now >= sandfilter_deadline then
             print('[probe] sandfilter FAIL: no batch produced in 1200 game-min (water='
                 .. tostring(sandfilter_b and sandfilter_b.storage.water) .. ')')
             love.event.quit(1)

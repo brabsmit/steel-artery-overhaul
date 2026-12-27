@@ -54,10 +54,12 @@ end
 local function ensure_state()
     S.governance = S.governance or {
         active_edicts = {},
+        edict_order = {},
         unlocked_titles = {},
         last_asylum_hour = 0,
     }
     S.governance.active_edicts = S.governance.active_edicts or {}
+    S.governance.edict_order = S.governance.edict_order or {}
     S.governance.unlocked_titles = S.governance.unlocked_titles or {}
     return S.governance
 end
@@ -85,17 +87,64 @@ function M.get_max_active_edicts()
     return MAX_ACTIVE_EDICTS + extra
 end
 
+local function remove_edict_from_order(st, id)
+    if type(st.edict_order) ~= 'table' then return end
+    for i = #st.edict_order, 1, -1 do
+        if st.edict_order[i] == id then
+            table.remove(st.edict_order, i)
+        end
+    end
+end
+
+function M.enforce_edict_cap()
+    if not S then return end
+    local st = ensure_state()
+    local max_slots = M.get_max_active_edicts()
+    while M.get_active_edict_count() > max_slots do
+        local dropped_id = nil
+        -- Prefer revoking the most recently enacted edict first.
+        for i = #st.edict_order, 1, -1 do
+            local cid = st.edict_order[i]
+            if st.active_edicts[cid] then
+                dropped_id = cid
+                table.remove(st.edict_order, i)
+                break
+            end
+        end
+        if not dropped_id then
+            for i = #M.EDICTS, 1, -1 do
+                local cid = M.EDICTS[i].id
+                if st.active_edicts[cid] then
+                    dropped_id = cid
+                    break
+                end
+            end
+        end
+        if not dropped_id then break end
+        st.active_edicts[dropped_id] = nil
+        remove_edict_from_order(st, dropped_id)
+        local def = EDICTS_BY_ID[dropped_id]
+        if NOTIFY and def then
+            NOTIFY.new('Imperial Edict revoked (rank too low): ' .. def.name, 'warning')
+        end
+    end
+end
+
 function M.toggle_edict(id)
     if not EDICTS_BY_ID[id] then return false, 'edict_invalid' end
     local st = ensure_state()
+    M.enforce_edict_cap()
     if st.active_edicts[id] then
         st.active_edicts[id] = nil
+        remove_edict_from_order(st, id)
         return true, false
     end
     if M.get_active_edict_count() >= M.get_max_active_edicts() then
         return false, 'edict_max_active'
     end
     st.active_edicts[id] = true
+    remove_edict_from_order(st, id)
+    table.insert(st.edict_order, id)
     return true, true
 end
 
@@ -526,26 +575,14 @@ function M.every_hour()
         end
     end
 
+    M.enforce_edict_cap()
     M.check_titles()
 end
 
 function M.every_day()
     if not S then return end
     local st = ensure_state()
-    -- Enforce active edict slot cap if Grand Viceroy rank was lost.
-    local max_slots = M.get_max_active_edicts()
-    while M.get_active_edict_count() > max_slots do
-        local dropped = false
-        for _, e in ipairs(M.EDICTS) do
-            if st.active_edicts[e.id] then
-                st.active_edicts[e.id] = nil
-                if NOTIFY then NOTIFY.new('Imperial Edict revoked (rank too low): ' .. e.name, 'warning') end
-                dropped = true
-                break
-            end
-        end
-        if not dropped then break end
-    end
+    M.enforce_edict_cap()
 
     local ok_t, trade = pcall(require, 'train.trade')
     if not (ok_t and trade and trade.debit_coins) then return end

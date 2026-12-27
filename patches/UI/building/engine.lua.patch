@@ -1,5 +1,5 @@
 diff --git a/UI/building/engine.lua b/UI/building/engine.lua
-index 8affd51..30d21dd 100644
+index 8affd51..0ed81b5 100644
 --- a/UI/building/engine.lua
 +++ b/UI/building/engine.lua
 @@ -1,6 +1,7 @@
@@ -27,3 +27,16 @@ index 8affd51..30d21dd 100644
          end
  
          t_engine_warming_up_time:set_text(string.format(LI.engine_warming_up_time_title, time.format_duration(b.p.engine.warming_up_time)))
+@@ -54,8 +61,10 @@ function M.event_update()
+     local b = T.selected
+     if not b.p.engine then return end
+     
+-    c_fuel:set_current_drawbar('time', b.engine_time or 0, b.p.engine.engine_time)
+-    c_fuel:set_str('time', string.format('%s / %s', time.format_duration(b.engine_time or 0), time.format_duration(b.p.engine.engine_time)))
++    local cur_t = b.engine_time or 0
++    local max_t = math.max(b.p.engine.engine_time or 1, cur_t)
++    c_fuel:set_current_drawbar('time', cur_t, max_t)
++    c_fuel:set_str('time', string.format('%s / %s', time.format_duration(cur_t), time.format_duration(max_t)))
+     
+     b_current_power:set_drawbar(true, b.engine_power or 0, b.p.engine.power)
+     b_current_power:set_text((b.engine_power or 0)..' / '..b.p.engine.power..' '..LI.engine_power_unit)

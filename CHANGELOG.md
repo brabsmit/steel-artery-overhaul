@@ -2,6 +2,22 @@
 
 All notable changes for this community overhaul mod targeting **Steel Artery: Train City Builder v1.0.6**.
 
+## [2.2.1] — Dynamic Night Lighting & Launch Polish
+
+### Atmospheric Dynamic 2D Lighting (All 24 Superstructure & Locomotive Buildings)
+- **Dreadnought Bridge Searchlights (`cabin_t3`):** Added twin night searchlight cones (1,350 px golden prow headlamp + 900 px high-angle navigation beam) plus warm interior lighting across the glass Observation Bridge, Captain's War Room, Machinery Deck, and Crew Quarters (`19:00–05:00`).
+- **Engine & Industrial Glows:** Electric cyan aether core & copper coil lighting on **Leviathan Engine IV (`engine_t4`)**, twin blazing amber fireboxes on **Engine III (`engine_t3`)**, crackling cyan Tesla arcs on **Imperial Dynamo Generator**, glowing hearth/furnace lighting on **Automaton Foundry**, **Charcoal Kiln**, and **Small Forge**, and turquoise thermal pool illumination on the **Steaming Bathhouse**.
+- **Nighttime Civic & Monument Atmosphere:** Custom-placed warm chandeliers, stained-glass glows, stage footlights, conservatory lanterns, and cabin lamps across all 6 Grand Monuments and service buildings.
+
+### Gameplay, UX & Packaging Polish
+- **Journey Event Modal Safety:** Blocked speed hotkeys (`1`–`4`, `Space`) while a Rail Journey Event modal is open so time cannot be accidentally unpaused behind an encounter (`game_events.lua`).
+- **Engine Fuel Bar Overflow Fix:** Clamped the Engine inspector fuel drawbar max to `math.max(base_time, current_time)` so Pioneer/buffed fuel tanks never overflow past 100% (`UI/building/engine.lua`).
+- **Immediate Viceroy Edict Cap Enforcement:** Dropping below Grand Viceroy now trims the most recently enacted 3rd edict immediately (on the next hour check or toggle) instead of waiting until midnight (`train/governance.lua`).
+- **Cross-Platform Portable ZIP:** `package_workshop.ps1` now builds release `.zip` archives with POSIX forward-slash (`/`) paths for clean extraction on Steam Deck, Linux, macOS, and 7-Zip.
+- Fixed a duplicated `elseif` branch in the `sandfilter` dev probe (`dev/probe.lua`).
+
+---
+
 ## [2.2.0] — Handcrafted Steampunk Art Overhaul
 
 ### Complete Visual Overhaul (All 25 Modded Buildings)
